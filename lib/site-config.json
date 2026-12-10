@@ -819,9 +819,14 @@
       "google_sign_in"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-W4JQSJZ1XH",
     "clarity": "zqw12n2754",
-    "gtm": "GTM-MLN7PGT9"
+    "gtm": "GTM-MLN7PGT9",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "bank-statement-converter.net"
+    }
   }
 }
