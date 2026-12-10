@@ -6,462 +6,333 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Bank Statement Converter — Free PDF to Excel",
-    "description": "Free bank statement converter. A text-layer PDF becomes Excel or CSV in the browser, with a balance check before you download. No sign-up to try.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Converter",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "2ba55a41f5460488d1dc58caa0b7322b091a252db60097d7aaf31d5b935fea1c",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:07eeaa65db9a0d3419d96597c5c1c5adf9f541b03ece1e631e6d5b0cd30856c6",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Bank Statement Converter Pricing",
-    "description": "Free in the browser. Plus is $15 a month, $9 your first month, or $150 a year. Studio is $29 a month or $290 a year. A 200-page pack is $19 once.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "338764a433ac4c61f199e04bc6f7c06785fb256810b03525bfb9071a0642c63f",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:45e9378f320492e8c5d647e7d730e54a3b0e39873585245df91e1f1192adbca0",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy — Bank Statement Converter",
-    "description": "How Bank Statement Converter handles a text-based PDF, account data, and messages. Statement rows stay on your device. Contact the owner through the form.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1fbb0222306124c3b9693b012dfdb0967e5e3d6ac9b39ba6603ac0e9abbf4d54",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact — Bank Statement Converter",
-    "description": "Write to the owner of Bank Statement Converter through the form on this page. Include the input and the result you expected when a conversion looks wrong.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "83c644f93f6048203da027dcbab8ac9f5cbd7c0dc9253dea2775139fd74ff287",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:489e49191b771a967c2fa7f1de4ae174d211467bd5be9bfad8dcd46011379c33",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms — Bank Statement Converter",
-    "description": "Terms for Bank Statement Converter: a browser tool that reads a text-based PDF and returns rows you download as Excel or CSV. Independent, not a bank.",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:32761d3d3166254e4b02646440f79de4c33c4098ee6170da42c3ef2c08445dc4",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/refunds/",
-    "contentKey": "refunds",
-    "title": "Refunds — Bank Statement Converter",
-    "description": "Refund terms for Plus, Studio, and the 200-page pack on Bank Statement Converter. Cancel before renewal. Unused pack pages are not refunded as cash.",
-    "index": true,
-    "canonical": "/refunds/",
-    "navLabel": "Refunds",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1c9677e5b53e50fa48cb950a91dc4c685b0f0b3d97a9b6470190bb48f32a2f89",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookies — Bank Statement Converter",
-    "description": "Cookies on Bank Statement Converter. A signed-in session uses a strictly necessary cookie. The converter itself does not set a cookie to read your PDF.",
-    "index": true,
-    "canonical": "/cookies/",
-    "navLabel": "Cookies — Bank Statement Converter",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:3ca7e3afe7db10305a711f41ecd7e1590d81c7adf61f3ad5888e958b5579e3f0",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refund — Bank Statement Converter",
-    "description": "The refund terms for Bank Statement Converter are on the refunds page. This address points there so an older link still reaches them.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Refund — Bank Statement Converter",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:5d2a4b59eeaa306c6fd9e435645a6039920ea5c7354a2c684d718c4b6b67fdfe",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Bank Statement Converter — Free PDF to Excel",
+      "description": "Free bank statement converter. A text-layer PDF becomes Excel or CSV in the browser, with a balance check before you download. No sign-up to try.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Converter",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "2ba55a41f5460488d1dc58caa0b7322b091a252db60097d7aaf31d5b935fea1c",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:07eeaa65db9a0d3419d96597c5c1c5adf9f541b03ece1e631e6d5b0cd30856c6",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Bank Statement Converter Pricing",
+      "description": "Free in the browser. Plus is $15 a month, $9 your first month, or $150 a year. Studio is $29 a month or $290 a year. A 200-page pack is $19 once.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "338764a433ac4c61f199e04bc6f7c06785fb256810b03525bfb9071a0642c63f",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:45e9378f320492e8c5d647e7d730e54a3b0e39873585245df91e1f1192adbca0",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy — Bank Statement Converter",
+      "description": "How Bank Statement Converter handles a text-based PDF, account data, and messages. Statement rows stay on your device. Contact the owner through the form.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1fbb0222306124c3b9693b012dfdb0967e5e3d6ac9b39ba6603ac0e9abbf4d54",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact — Bank Statement Converter",
+      "description": "Write to the owner of Bank Statement Converter through the form on this page. Include the input and the result you expected when a conversion looks wrong.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "83c644f93f6048203da027dcbab8ac9f5cbd7c0dc9253dea2775139fd74ff287",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:489e49191b771a967c2fa7f1de4ae174d211467bd5be9bfad8dcd46011379c33",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms — Bank Statement Converter",
+      "description": "Terms for Bank Statement Converter: a browser tool that reads a text-based PDF and returns rows you download as Excel or CSV. Independent, not a bank.",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:32761d3d3166254e4b02646440f79de4c33c4098ee6170da42c3ef2c08445dc4",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/refunds/",
+      "contentKey": "refunds",
+      "title": "Refunds — Bank Statement Converter",
+      "description": "Refund terms for Plus, Studio, and the 200-page pack on Bank Statement Converter. Cancel before renewal. Unused pack pages are not refunded as cash.",
+      "index": true,
+      "canonical": "/refunds/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1c9677e5b53e50fa48cb950a91dc4c685b0f0b3d97a9b6470190bb48f32a2f89",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookies — Bank Statement Converter",
+      "description": "Cookies on Bank Statement Converter. A signed-in session uses a strictly necessary cookie. The converter itself does not set a cookie to read your PDF.",
+      "index": true,
+      "canonical": "/cookies/",
+      "navLabel": "Cookies — Bank Statement Converter",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:3ca7e3afe7db10305a711f41ecd7e1590d81c7adf61f3ad5888e958b5579e3f0",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund — Bank Statement Converter",
+      "description": "The refund terms for Bank Statement Converter are on the refunds page. This address points there so an older link still reaches them.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refund — Bank Statement Converter",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5d2a4b59eeaa306c6fd9e435645a6039920ea5c7354a2c684d718c4b6b67fdfe",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    }
+  ],
   "nav": [
-  {
-    "label": "Converter",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Converter",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#10243a",
-  "surface": "#f4efe4",
-  "text": "#1c1915",
-  "accent": "#9c2b2b",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "",
-  "navigationModel": "",
-  "heroComposition": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "dataDisplay": "",
-  "iconLanguage": "",
-  "sectionSequence": [
-    "tool",
-    "what-it-does",
-    "limits",
-    "try-it"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    ""
-  ],
-  "typeScale": 1.35,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 72,
-  "maxWidth": 1120,
-  "colors": {
     "background": "#10243a",
     "surface": "#f4efe4",
     "text": "#1c1915",
     "accent": "#9c2b2b",
-    "secondary": "#5c6b7a",
-    "gradient": {
-      "angle": 180,
-      "from": "#212538",
-      "to": "#3a2636"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "tool",
+      "what-it-does",
+      "limits",
+      "try-it"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      ""
+    ],
+    "typeScale": 1.35,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1120,
+    "colors": {
+      "background": "#10243a",
+      "surface": "#f4efe4",
+      "text": "#1c1915",
+      "accent": "#9c2b2b",
+      "secondary": "#5c6b7a",
+      "gradient": {
+        "angle": 180,
+        "from": "#212538",
+        "to": "#3a2636"
+      },
+      "font": "\"Source Sans 3\", \"Noto Sans SC\", sans-serif",
+      "headingFont": "\"Newsreader\", Georgia, \"Noto Serif SC\", serif"
     },
-    "font": "\"Source Sans 3\", \"Noto Sans SC\", sans-serif",
-    "headingFont": "\"Newsreader\", Georgia, \"Noto Serif SC\", serif"
-  },
-  "variantDefaults": {
-    "hero": "",
-    "tool": "",
-    "cards": "",
-    "nav": "",
-    "actions": "",
-    "faq": "",
-    "table": ""
-  },
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 0.9,
-      "group": 1.15,
-      "section": 1.3
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "cards": "",
+      "nav": "",
+      "actions": "",
+      "faq": "",
+      "table": ""
     },
-    "displayFloorBoost": 1.15,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.6,
-      "distance": 0.8,
-      "ease": "cubic-bezier(0.2,0.7,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "The statement becomes the sheet.",
-    "lede": "Drop a text-layer PDF. The page marks whether opening, movements, and closing agree before you download."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1.15,
+        "section": 1.3
       },
-      {
-        "type": "hero",
-        "variant": "一行标题加一句说明，贴内容边",
-        "source": "tool",
-        "emphasis": "lead"
-      },
-      {
-        "type": "tool",
-        "variant": "整宽对账单纸，投放在上，结果替换纸面",
-        "source": "tool",
-        "capability": "statement-converter"
-      },
-      {
-        "type": "toast",
-        "variant": "纸底一行活文本"
-      },
-      {
-        "type": "prose",
-        "variant": "阅读栏居中于容器",
-        "source": "what-it-does"
-      },
-      {
-        "type": "steps",
-        "variant": "编号与正文同字号",
-        "source": "what-it-does"
-      },
-      {
-        "type": "cards",
-        "variant": "无框定义行",
-        "source": "what-it-does"
-      },
-      {
-        "type": "media",
-        "variant": "栏宽图，图注在下",
-        "source": "what-it-does"
-      },
-      {
-        "type": "prose",
-        "source": "limits"
-      },
-      {
-        "type": "cards",
-        "variant": "无框定义行",
-        "source": "limits"
-      },
-      {
-        "type": "faq",
-        "source": "try-it"
-      },
-      {
-        "type": "actions",
-        "variant": "一个下划线动词，回到本页工具",
-        "source": "try-it"
-      },
-      {
-        "type": "footer"
+      "displayFloorBoost": 1.15,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.6,
+        "distance": 0.8,
+        "ease": "cubic-bezier(0.2,0.7,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行标题，月付年付切换在标题下",
-          "source": "plans",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "四档并排，Plus 以账本红带标出",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "对照表，推荐列浅色底",
-          "source": "comparison"
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "The statement becomes the sheet.",
+      "lede": "Drop a text-layer PDF. The page marks whether opening, movements, and closing agree before you download."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "source": "what-to-write-about",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "无框定义行",
-          "source": "what-to-write-about"
-        },
-        {
-          "type": "cards",
-          "variant": "无框定义行",
-          "source": "what-this-page-cannot-do"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -527,276 +398,430 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行标题，月付年付切换在标题下",
+            "source": "plans",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "四档并排，Plus 以账本红带标出",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "对照表，推荐列浅色底",
+            "source": "comparison"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "what-to-write-about",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "无框定义行",
+            "source": "what-to-write-about"
+          },
+          {
+            "type": "cards",
+            "variant": "无框定义行",
+            "source": "what-this-page-cannot-do"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行标题加一句说明，贴内容边",
+            "source": "tool",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "variant": "整宽对账单纸，投放在上，结果替换纸面",
+            "source": "tool",
+            "capability": "statement-converter"
+          },
+          {
+            "type": "toast",
+            "variant": "纸底一行活文本"
+          },
+          {
+            "type": "prose",
+            "variant": "阅读栏居中于容器",
+            "source": "what-it-does"
+          },
+          {
+            "type": "steps",
+            "variant": "编号与正文同字号",
+            "source": "what-it-does"
+          },
+          {
+            "type": "cards",
+            "variant": "无框定义行",
+            "source": "what-it-does"
+          },
+          {
+            "type": "media",
+            "variant": "栏宽图，图注在下",
+            "source": "what-it-does"
+          },
+          {
+            "type": "prose",
+            "source": "limits"
+          },
+          {
+            "type": "cards",
+            "variant": "无框定义行",
+            "source": "limits"
+          },
+          {
+            "type": "faq",
+            "source": "try-it"
+          },
+          {
+            "type": "actions",
+            "variant": "一个下划线动词，回到本页工具",
+            "source": "try-it"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "statement-converter",
-    "title": "Convert a statement",
-    "jtbd": "Read a text-layer bank statement PDF in the browser, return rows with date, description, debit, credit, and balance, mark whether opening balance, movements, and closing balance agree, and download Excel or CSV on this device.",
-    "inputs": [
-      {
-        "id": "statement",
-        "kind": "file",
-        "label": "Statement PDF",
-        "required": true,
-        "typical": {
-          "kind": "document",
-          "profile": "a 1 to 4 page text-layer bank or card statement PDF, under 8 MB"
+    {
+      "id": "statement-converter",
+      "title": "Convert a statement",
+      "jtbd": "Read a text-layer bank statement PDF in the browser, return rows with date, description, debit, credit, and balance, mark whether opening balance, movements, and closing balance agree, and download Excel or CSV on this device.",
+      "inputs": [
+        {
+          "id": "statement",
+          "kind": "file",
+          "label": "Statement PDF",
+          "required": true,
+          "typical": {
+            "kind": "document",
+            "profile": "a 1 to 4 page text-layer bank or card statement PDF, under 8 MB"
+          }
         }
-      }
-    ],
-    "output": {
-      "label": "Reconciled table",
-      "description": "Rows of date, description, debit, credit, and balance, plus Agree when opening minus debits plus credits equals closing, or Gap and the difference when it does not. Excel and CSV download on this devi"
-    },
-    "acceptance": [
-      {
-        "id": "basic",
-        "given": {},
-        "expect": [
-          {
-            "kind": "non-empty"
+      ],
+      "output": {
+        "label": "Reconciled table",
+        "description": "Rows of date, description, debit, credit, and balance, plus Agree when opening minus debits plus credits equals closing, or Gap and the difference when it does not. Excel and CSV download on this devi"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {},
+          "expect": [
+            {
+              "kind": "non-empty"
+            },
+            {
+              "kind": "contains",
+              "value": "126.00"
+            },
+            {
+              "kind": "contains",
+              "value": "INV-2026-001"
+            }
+          ],
+          "files": {
+            "statement": {
+              "name": "statement-sample.pdf",
+              "mimeType": "application/pdf",
+              "base64": "JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCA2MTIgNzkyXS9SZXNvdXJjZXM8PC9Gb250PDwvRjEgNCAwIFI+Pj4+L0NvbnRlbnRzIDUgMCBSPj4KZW5kb2JqCjQgMCBvYmoKPDwvVHlwZS9Gb250L1N1YnR5cGUvVHlwZTEvQmFzZUZvbnQvSGVsdmV0aWNhPj4KZW5kb2JqCjUgMCBvYmoKPDwvTGVuZ3RoIDI3Mz4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNDAgNzIwIFRkIChGSVJTVCBOQVRJT05BTCBCQU5LIC0gU3RhdGVtZW50IG9mIGFjY291bnQpIFRqIEVUCkJUIC9GMSAxMSBUZiA0MCA2OTYgVGQgKE9wZW5pbmcgYmFsYW5jZSAxLDAwMC4wMCkgVGogRVQKQlQgL0YxIDExIFRmIDQwIDY3MiBUZCAoMDEgSnVuIDIwMjYgSU5WLTIwMjYtMDAxIGNsaWVudCBwYXltZW50IDEyNi4wMCAxLDEyNi4wMCkgVGogRVQKQlQgL0YxIDExIFRmIDQwIDY0OCBUZCAoQ2xvc2luZyBiYWxhbmNlIDEsMTI2LjAwKSBUaiBFVAoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1NCAwMDAwMCBuIAowMDAwMDAwMTA1IDAwMDAwIG4gCjAwMDAwMDAyMTcgMDAwMDAgbiAKMDAwMDAwMDI4MCAwMDAwMCBuIAp0cmFpbGVyCjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjYwMgolJUVPRgo="
+            }
           },
-          {
-            "kind": "contains",
-            "value": "126.00"
-          },
-          {
-            "kind": "contains",
-            "value": "INV-2026-001"
-          }
-        ],
-        "files": {
-          "statement": {
-            "name": "statement-sample.pdf",
-            "mimeType": "application/pdf",
-            "base64": "JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCA2MTIgNzkyXS9SZXNvdXJjZXM8PC9Gb250PDwvRjEgNCAwIFI+Pj4+L0NvbnRlbnRzIDUgMCBSPj4KZW5kb2JqCjQgMCBvYmoKPDwvVHlwZS9Gb250L1N1YnR5cGUvVHlwZTEvQmFzZUZvbnQvSGVsdmV0aWNhPj4KZW5kb2JqCjUgMCBvYmoKPDwvTGVuZ3RoIDI3Mz4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNDAgNzIwIFRkIChGSVJTVCBOQVRJT05BTCBCQU5LIC0gU3RhdGVtZW50IG9mIGFjY291bnQpIFRqIEVUCkJUIC9GMSAxMSBUZiA0MCA2OTYgVGQgKE9wZW5pbmcgYmFsYW5jZSAxLDAwMC4wMCkgVGogRVQKQlQgL0YxIDExIFRmIDQwIDY3MiBUZCAoMDEgSnVuIDIwMjYgSU5WLTIwMjYtMDAxIGNsaWVudCBwYXltZW50IDEyNi4wMCAxLDEyNi4wMCkgVGogRVQKQlQgL0YxIDExIFRmIDQwIDY0OCBUZCAoQ2xvc2luZyBiYWxhbmNlIDEsMTI2LjAwKSBUaiBFVAoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1NCAwMDAwMCBuIAowMDAwMDAwMTA1IDAwMDAwIG4gCjAwMDAwMDAyMTcgMDAwMDAgbiAKMDAwMDAwMDI4MCAwMDAwMCBuIAp0cmFpbGVyCjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjYwMgolJUVPRgo="
-          }
-        },
-        "expectedState": "success"
-      }
+          "expectedState": "success"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "PDF.js reads the text layer in the browser. Rows, the check, and the Excel or CSV file never leave this device."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Read a text-layer bank statement PDF in the browser, return rows with date, description, debit, credit, and balance, mark whether opening balance, movements, and closing balance agree, and download Excel or CSV on this device."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "PDF.js reads the text layer in the browser. Rows, the check, and the Excel or CSV file never leave this device."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Read a text-layer bank statement PDF in the browser, return rows with date, description, debit, credit, and balance, mark whether opening balance, movements, and closing balance agree, and download Excel or CSV on this device."],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "9a9a3a08e29ca6afc7e2aad60425abd9effe8f7856d2408a76f12b2fb4b72369",
   "assetPlan": [
-  {
-    "path": "/images/ledger-desk.png",
-    "subject": "An open ledger and a pen on a bookkeeper's desk in daylight",
-    "purpose": "",
-    "alt": "An open ledger and a pen on a wooden desk in daylight.",
-    "source": "https://images.pexels.com/photos/6927340/pexels-photo-6927340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/coins-on-a-wooden-table-6927340/",
-    "license": "pexels-license",
-    "attribution": "Polina Tankilevitch via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "what-it-does",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set full column width under the column explanation, no frame, a short caption beneath, warm daylight left as the library shot it.",
-    "caption": "The sheet is reviewed at the desk before any figure is posted."
-  },
-  {
-    "path": "/images/entities/pages.svg",
-    "subject": "Pages",
-    "purpose": "",
-    "alt": "Pages",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "pages",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/file-length.svg",
-    "subject": "Longest file",
-    "purpose": "",
-    "alt": "Longest file",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "file-length",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/files-per-drop.svg",
-    "subject": "Files in one drop",
-    "purpose": "",
-    "alt": "Files in one drop",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "files-per-drop",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/wait.svg",
-    "subject": "Wait",
-    "purpose": "",
-    "alt": "Wait",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "wait",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/google-privacy-notice.svg",
-    "subject": "Google Privacy Policy",
-    "purpose": "",
-    "alt": "Google Privacy Policy",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "google-privacy-notice",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/stripe-privacy-center.svg",
-    "subject": "Stripe Privacy Center",
-    "purpose": "",
-    "alt": "Stripe Privacy Center",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "stripe-privacy-center",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/stripe-cookies.svg",
-    "subject": "Stripe cookies",
-    "purpose": "",
-    "alt": "Stripe cookies",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "stripe-cookies",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/ledger-desk.png",
+      "subject": "An open ledger and a pen on a bookkeeper's desk in daylight",
+      "purpose": "",
+      "alt": "An open ledger and a pen on a wooden desk in daylight.",
+      "source": "https://images.pexels.com/photos/6927340/pexels-photo-6927340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/coins-on-a-wooden-table-6927340/",
+      "license": "pexels-license",
+      "attribution": "Polina Tankilevitch via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "what-it-does",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set full column width under the column explanation, no frame, a short caption beneath, warm daylight left as the library shot it.",
+      "caption": "The sheet is reviewed at the desk before any figure is posted."
+    },
+    {
+      "path": "/images/entities/pages.svg",
+      "subject": "Pages",
+      "purpose": "",
+      "alt": "Pages",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "pages",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/file-length.svg",
+      "subject": "Longest file",
+      "purpose": "",
+      "alt": "Longest file",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "file-length",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/files-per-drop.svg",
+      "subject": "Files in one drop",
+      "purpose": "",
+      "alt": "Files in one drop",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "files-per-drop",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/wait.svg",
+      "subject": "Wait",
+      "purpose": "",
+      "alt": "Wait",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "wait",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/google-privacy-notice.svg",
+      "subject": "Google Privacy Policy",
+      "purpose": "",
+      "alt": "Google Privacy Policy",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "google-privacy-notice",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/stripe-privacy-center.svg",
+      "subject": "Stripe Privacy Center",
+      "purpose": "",
+      "alt": "Stripe Privacy Center",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "stripe-privacy-center",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/stripe-cookies.svg",
+      "subject": "Stripe cookies",
+      "purpose": "",
+      "alt": "Stripe cookies",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "stripe-cookies",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#10243a;--surface:#f4efe4;--text:#10243a;--accent:#9c2b2b;--secondary:#5c6b7a;--heading-font:\"Newsreader\",Georgia,serif;--font:\"Source Sans 3\",\"Noto Sans SC\",sans-serif;--ink:#1c1915;--paper:#f7f1e6;--field:#fffdf8;--line:#c9bfb0;--agree:#1f6b45;--gap:#9c2b2b;--space:8px;--content:1120px;--measure:72ch}html,body{margin:0;background:var(--background);color:var(--paper);font-family:var(--font);font-size:18px;line-height:1.6}body{color:var(--ink)}h1,h2,h3{font-family:var(--heading-font);font-weight:600;letter-spacing:0;text-wrap:balance}p,li{text-wrap:pretty}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "statement-converter"
+    "executableCapabilityIds": [
+      "statement-converter"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Newsreader:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Newsreader:wght@400;700&display=swap"],
   "ogImage": "/images/ledger-desk.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Product",
-    "links": [
-      {
-        "label": "Converter",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Converter",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refunds/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Refund Policy",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Bank Statement Converter is an independent site run by its owner. It is not a bank and not affiliated with any bank it names. Figures are a reading of the text layer, not bookkeeping or tax advice.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   },
-  {
-    "title": "Trust",
-    "links": [
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Refunds",
-        "href": "/refunds/"
-      },
-      {
-        "label": "Cookies",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      }
-    ]
-  },
-  {
-    "title": "Legal",
-    "links": [
-      {
-        "label": "Refund Policy",
-        "href": "/refund/"
-      }
-    ]
+  "analyticsTags": {
+    "ga4": "G-W4JQSJZ1XH",
+    "clarity": "zqw12n2754",
+    "gtm": "GTM-MLN7PGT9"
   }
-],
-  "footerNote": "Bank Statement Converter is an independent site run by its owner. It is not a bank and not affiliated with any bank it names. Figures are a reading of the text layer, not bookkeeping or tax advice."
 }

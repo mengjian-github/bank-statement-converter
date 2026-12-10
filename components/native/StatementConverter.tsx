@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LimitCard } from "@/components/Paywall";
+// (no paywall card: the free-first launch links to /pricing/ instead)
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import {
   groupLines,
@@ -238,7 +238,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     }
   }, [convert, t]);
 
-  const ready = phase !== "working" && Boolean(remaining === null ? true : remaining > 0);
+  const exhausted = remaining !== null && remaining <= 0;
+  const ready = phase !== "working";
   const limitHit = outcome !== null && outcome.totalPages > outcome.pagesShown;
 
   return (
@@ -298,19 +299,18 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             aria-disabled={!ready}
             aria-busy={phase === "working"}
             onClick={() => {
-            if (!ready) {
+              if (phase === "working") return;
+              if (exhausted) {
+                setShowLimit(true);
+                return;
+              }
               inputRef.current?.click();
-              return;
-            }
-            if (outcome) setShowLimit(true);
-          }}
-        >
+            }}
+          >
           {phase === "working"
             ? formatMessage(t.convertWorking, { page: String(progress.done), total: String(progress.total || 1) })
-            : outcome
-              ? limitHit
-                ? formatMessage(t.convertAll, { total: String(outcome.totalPages) })
-                : t.convertAgain
+            : outcome && limitHit
+              ? t.convertAgain
               : t.convertReady}
         </button>
         {phase === "working" ? (
@@ -415,25 +415,16 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         </div>
       ) : null}
 
-      {limitHit && showLimit ? (
-        <LimitCard
-          id="st-limit"
-          offer={{
-            id: "pack150-entry",
-            tierId: "pack150",
-            button: t.paywallButton,
-            terms: t.paywallTerms,
-            href: "/api/pay/checkout?plan=pack150",
-          }}
-          title={formatMessage(t.paywallTitle, { total: String(outcome?.totalPages ?? 0) })}
-          limit={{ free: 3, paid: 150, unit: "page" }}
-          freeLabel={t.paywallFree}
-          paidLabel={t.paywallPaid}
-          formatValue={(value) => String(value)}
-          workaround={t.paywallWorkaround}
-        />
+      {exhausted && showLimit ? (
+        <div className="st-limit" role="status">
+          <p>
+            {formatMessage(t.freeLimitNote, { free: String(FREE_PAGES) })}{" "}
+            <a href="/pricing/">{t.seePlans}</a>
+          </p>
+          <p className="st-notice">{t.paywallWorkaround}</p>
+        </div>
       ) : null}
-      {phase === "done" && remaining !== null && remaining <= 0 && !limitHit ? (
+      {phase === "done" && exhausted && !showLimit ? (
         <p className="st-notice">
           {formatMessage(t.freeLimitNote, { free: String(FREE_PAGES) })}{" "}
           <a href="/pricing/">{t.seePlans}</a>
