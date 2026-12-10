@@ -2,7 +2,7 @@
   "title": "Bank Statement Converter — Free PDF to Excel",
   "description": "Free bank statement converter. A text-layer PDF becomes Excel or CSV in the browser, with a balance check before you download. No sign-up to try.",
   "h1": "Bank statement converter",
-  "heroText": "Drop a text-layer bank statement PDF and get a table with a transaction date, description, debit, credit, and balance. Before you download, the page marks whether the opening balance, the movements, and the closing balance agree. The file stays in the browser. Excel or CSV downloads to this device.",
+  "heroText": "Drop a text-layer bank statement PDF and get a checked table — Excel or CSV, on this device.",
   "ctas": [
     {
       "label": "Convert a statement",
@@ -24,7 +24,7 @@
     {
       "id": "what-it-does",
       "title": "Columns and the check",
-      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap.",
+      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one.",
       "items": [
         {
           "title": "Date and description",
@@ -84,7 +84,7 @@
     {
       "id": "try-it",
       "title": "Convert a statement now",
-      "body": "Drop the PDF above and read the mark before you download."
+      "body": "This bank statement to Excel converter is built for bookkeepers, small-business owners, and freelancers getting a statement ready to file. Drop the PDF above, read the balance mark, and download the sheet."
     }
   ],
   "faq": [
@@ -103,6 +103,14 @@
     {
       "question": "Can I convert several statements at once?",
       "answer": "The first conversion takes one file. Several files in one drop, and skipping the wait, are on [plans](/pricing/)."
+    },
+    {
+      "question": "Can I export a bank statement to Excel, CSV, or QBO/OFX?",
+      "answer": "Excel (XLSX), CSV, and QBO/OFX for QuickBooks import all download from the same result — one statement, four formats."
+    },
+    {
+      "question": "Does it work with Chase, Bank of America, Wells Fargo, HSBC, or Barclays statements?",
+      "answer": "Yes, and with other banks and credit card statements. It reads the table printed in the PDF, so it is not tied to one bank's format — if the text is selectable, the rows come out."
     }
   ],
   "schema": {
@@ -159,6 +167,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "The first conversion takes one file. Several files in one drop are on the plans page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export a bank statement to Excel, CSV, or QBO/OFX?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Excel (XLSX), CSV, and QBO/OFX all download from the same result."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with Chase, Bank of America, Wells Fargo, HSBC, or Barclays statements?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, and with credit card statements: it reads the table printed in the PDF, not one bank's format."
             }
           }
         ]

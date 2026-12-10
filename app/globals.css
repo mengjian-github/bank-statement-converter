@@ -677,6 +677,34 @@ table.st-table {
   color: var(--text-muted);
 }
 
+/* Free-page limit card: one bordered panel beside the result, like the
+   tool's other blocks */
+.st-limit {
+  border: 1.5px solid var(--secondary-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  padding: 1rem 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.st-limit p {
+  margin: 0;
+  font-size: 0.92rem;
+  max-width: 62ch;
+}
+
+.st-limit .st-notice {
+  font-size: 0.85rem;
+}
+
+.st-limit-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary-ink);
+}
+
 /* Display scale: the headline takes the share of the first screen the board's
    best take (frame-theme's :where() rules are raised, not fought). */
 :where(.ss-hero) h1 {

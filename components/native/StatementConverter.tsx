@@ -415,20 +415,26 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         </div>
       ) : null}
 
-      {exhausted && showLimit ? (
+      {exhausted && (showLimit || phase === "done") ? (
         <div className="st-limit" role="status">
-          <p>
-            {formatMessage(t.freeLimitNote, { free: String(FREE_PAGES) })}{" "}
-            <a href="/pricing/">{t.seePlans}</a>
-          </p>
+          {outcome ? (
+            <p className="st-limit-title">
+              {formatMessage(t.paywallTitle, { total: String(outcome.totalPages) })}
+            </p>
+          ) : null}
+          <p>{t.paywallFree}</p>
+          {outcome && outcome.totalPages > outcome.pagesShown ? (
+            <>
+              <p>{t.paywallPack}</p>
+              <p>{t.paywallSubs}</p>
+              <p>{t.paywallCompare}</p>
+            </>
+          ) : null}
           <p className="st-notice">{t.paywallWorkaround}</p>
+          <a className="fx-btn fx-btn-primary" href="/pricing/">
+            {t.seePlans}
+          </a>
         </div>
-      ) : null}
-      {phase === "done" && exhausted && !showLimit ? (
-        <p className="st-notice">
-          {formatMessage(t.freeLimitNote, { free: String(FREE_PAGES) })}{" "}
-          <a href="/pricing/">{t.seePlans}</a>
-        </p>
       ) : null}
     </div>
   );

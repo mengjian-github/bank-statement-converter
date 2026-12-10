@@ -56,13 +56,15 @@ const primary = {
   downloadQbo: "Download QBO (QuickBooks)",
   downloadOfx: "Download OFX",
 
-  // Free-page limit card
+  // Free-page limit card — the prices follow the pricing contract, and the
+  // card links to the plans page: the free-first launch sells nothing in the
+  // tool itself.
   paywallTitle: "Convert all {total} pages",
-  paywallFree: "Free today",
-  paywallPaid: "Pack — $9",
+  paywallFree: "Free: 3 pages a day, no account, and every page it converts is given in full.",
+  paywallPack: "Pack — $19 once · 200 pages, valid 12 months. Includes batch drops, scanned statements and QBO/OFX export.",
+  paywallSubs: "Plus $15/month (first month $9) · 500 pages. Studio $29/month · 1,500 pages. Billed yearly, about 17% less.",
+  paywallCompare: "For comparison: DocuClipper sells 60 pages for $29; the pack is 200 pages for $19, once.",
   paywallWorkaround: "Only need a few pages? Convert the rest tomorrow, or split the PDF first.",
-  paywallButton: "Get all 150 pages — $9",
-  paywallTerms: "One-time · 150 pages · valid 12 months",
   paywallBulletBatch: "Batch: several statements in one drop",
   paywallBulletScanned: "Scanned statements read by recognition",
   paywallBulletQbo: "QBO and OFX export for your books",
