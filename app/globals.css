@@ -487,7 +487,8 @@ table.conv-table {
 /* Primary action: one shape and one hue through its states; not ready keeps
    the fill and fades it, ready is the solid accent, working keeps the fill. */
 .st-primary {
-  width: 100%;
+  min-width: 16rem;
+  justify-self: center;
   min-height: 52px;
   padding: 12px 24px;
   border: none;
@@ -497,6 +498,13 @@ table.conv-table {
   font: 700 1.0625rem var(--font);
   cursor: pointer;
   transition: background 120ms ease, opacity 120ms ease;
+}
+
+@media (max-width: 480px) {
+  .st-primary {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .st-primary:hover {
@@ -703,6 +711,33 @@ table.st-table {
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--primary-ink);
+}
+
+/* Page head and reading prose: one display h1, one lead measure, one prose
+   measure — shared rules so every page's title and text keep one rhythm. */
+.st-pagehead {
+  display: grid;
+  gap: 14px;
+}
+
+.st-pagehead h1 {
+  font-size: var(--text-display);
+  line-height: 1.1;
+}
+
+.st-pagehead .st-lede,
+p.ss-lead {
+  max-inline-size: var(--ss-lead, 880px);
+  text-wrap: balance;
+}
+
+.st-page main p {
+  max-inline-size: 66ch;
+}
+
+.st-page main p.st-lede,
+.st-page main p.st-figure {
+  max-inline-size: none;
 }
 
 /* Display scale: the headline takes the share of the first screen the board's

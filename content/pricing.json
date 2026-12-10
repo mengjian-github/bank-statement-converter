@@ -2,7 +2,7 @@
   "title": "Bank Statement Converter Pricing",
   "description": "Free in the browser, 3 pages a day, no sign-up. A 200-page pack is $19 once, good for 12 months. Plus is $15 a month for 500 pages ($150 billed yearly), Studio $29 a month for 1,500 ($290 billed yearly).",
   "h1": "Pricing",
-  "heroText": "Free converts 3 pages a day in your browser, no account, and the pages it converts are given in full. The 200-page pack is the cheapest way past that. Subscriptions are for a monthly pile of statements.",
+  "heroText": "The free tool is the product today. Paid plans are for a catch-up run or a monthly pile of statements.",
   "ctas": [
     {
       "label": "Start free",
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The pack is the entry price: $19 once for 200 pages, good for 12 months, and it includes batch drops, scanned statements and QBO/OFX export. For comparison, DocuClipper sells 60 pages for $29. Subscriptions buy a monthly pile.",
+      "body": "The cards below are the whole price list. For comparison, DocuClipper sells 60 pages for $29. Subscriptions buy a monthly pile.",
       "items": [
         {
           "title": "Free",
@@ -22,7 +22,7 @@
         },
         {
           "title": "200-page pack",
-          "body": "Recommended for a catch-up run. $19 once, 200 pages, valid 12 months. Includes batch files in one drop, scanned statements, and QBO/OFX export. No renewal."
+          "body": "Recommended for a catch-up run. Includes batch files in one drop, scanned statements, and QBO/OFX export. No renewal."
         },
         {
           "title": "Plus",
@@ -108,8 +108,7 @@
             "recordKey": "exports",
             "observedAt": "2026-12-11"
           }
-        ],
-        "lastCheckedAt": "2026-12-11"
+        ]
       }
     },
     {
