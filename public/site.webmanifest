@@ -1,0 +1,16 @@
+{
+  "name": "Bank Statement Converter",
+  "short_name": "Bank Statement Converter",
+  "description": "Convert a text-layer bank statement PDF to Excel or CSV in your browser. See whether the opening balance, transactions, and closing balance agree before you download.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#10243a",
+  "theme_color": "#10243a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

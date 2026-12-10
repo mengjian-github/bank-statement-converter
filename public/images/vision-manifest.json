@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-10T14:14:05.651Z",
+  "assets": {
+    "/images/ledger-desk.png": {
+      "path": "/images/ledger-desk.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Overhead view of a wooden desk with a partial white keyboard, scattered euro coins, and an open grid notebook with a black pen.",
+      "subjectTags": [
+        "desk",
+        "notebook",
+        "pen",
+        "coins",
+        "keyboard",
+        "bookkeeping"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-10T14:14:05.651Z",
+      "sourceEtag": "7d01340dc98e226df7fdb269c4d8d410"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-10T14:14:05.651Z"
+  }
+}

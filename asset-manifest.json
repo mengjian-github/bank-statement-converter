@@ -1,0 +1,14 @@
+{
+  "available": [
+    "/images/ledger-desk.png",
+    "/images/vision-manifest.json",
+    "/images/entities/pages.svg",
+    "/images/entities/file-length.svg",
+    "/images/entities/files-per-drop.svg",
+    "/images/entities/wait.svg",
+    "/images/entities/google-privacy-notice.svg",
+    "/images/entities/stripe-privacy-center.svg",
+    "/images/entities/stripe-cookies.svg"
+  ],
+  "missing": []
+}

@@ -1,0 +1,25 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+- 2026-12-10 · 上传银行或信用卡对账单 PDF，导出 Excel（XLSX）、CSV 和 QBO/OFX；能读文字的 PDF 在浏览器里解析且流水不出浏览器，每份结果核对期初加交易是否等于期末，对不上就提示并交模型兜底，扫描件识别为付费。 — owner's words: "工具：上传银行或信用卡对账单 PDF，导出 Excel(XLSX)、CSV、QBO/OFX。能读文字的 PDF 在浏览器里解析，流水不出浏览器（主打隐私）。每份结果做余额核对：期初 + 交易 = 期末，核不上就提示并交给模型兜底；扫描件走识别（付费）。" — why: 这是站长已定的工具能力、隐私和核对方式，后面不能改成默认上云或去掉余额核对。 (from owner)
+- 2026-12-10 · 免费不用注册，每天 3 页且转完的页完整给出；在「转换全部 N 页」时出付费卡：入门 $9 一次性 150 页、12 个月有效（含批量、扫描件、QBO/OFX），订阅 $15/月 500 页、$29/月 1500 页、年付约七折，并对比 DocuClipper 60 页 $29；不做假倒计时，不编评价。 — owner's words: "收费：免费不用注册，每天 3 页，转完的页完整给出；在「转换全部 N 页」这一刻出一张卡：入门 $9 一次性 150 页、12 个月有效（含批量、扫描件、QBO/OFX 导出）；第二行订阅 $15/月 500 页、$29/月 1500 页，年付约 7 折。对比 DocuClipper 60 页 $29。不做假倒计时，不编评价。" — why: 站长已定收费、付费出现的时刻和诚实边界，后面不能改价或编造倒计时和评价。 (from owner)
+- 2026-12-10 · 目标用户是记账员、小企业主和要报税的自由职业者。 — owner's words: "目标用户：记账员、小企业主、自由职业者报税。" — why: 站长已定受众，后面的文案和取舍要服务这三类人，不能改成面向普通个人用户。 (from owner)
+
+## Never do
+_(none yet)_
+
+## Product decisions
+_(none yet)_
+
+## Open issues
+_(none yet)_
+
+## Lessons
+_(none yet)_

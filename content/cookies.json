@@ -1,0 +1,137 @@
+{
+  "title": "Cookies — Bank Statement Converter",
+  "description": "Cookies on Bank Statement Converter. A signed-in session uses a strictly necessary cookie. The converter itself does not set a cookie to read your PDF.",
+  "h1": "Cookies",
+  "heroText": "Bank Statement Converter does not use a cookie to read your statement. A cookie is set only when you sign in, so the session can stay open, or when Stripe Checkout needs one to take a payment.",
+  "ctas": [
+    {
+      "label": "Read the privacy page",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is-set",
+      "title": "What is set",
+      "body": "The converter runs in the browser and does not need a cookie to return rows or to save Excel or CSV. The table is limited to what Stripe's cookie policy states. The session and the choice cookie are this site's own.",
+      "items": [
+        {
+          "title": "Session",
+          "body": "Set by Bank Statement Converter after you choose to sign in, so the visit stays signed in until you sign out. No fixed expiry is published."
+        },
+        {
+          "title": "Cookie choice",
+          "body": "Remembers that you accepted or refused the optional measurement cookie. A fixed period for that choice is not published."
+        }
+      ],
+      "table": {
+        "caption": "What Stripe's cookie policy states",
+        "columns": [
+          "Cookie",
+          "Who sets it",
+          "Why",
+          "How long"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Stripe cookies",
+              "Stripe",
+              "To detect and prevent fraud during checkout",
+              "Stripe does not publish one period that applies to every cookie."
+            ],
+            "status": "working",
+            "recordKey": "stripe-cookies",
+            "evidenceRefs": [
+              "ev_582"
+            ],
+            "observedAt": "2026-12-10",
+            "sourceUrl": "https://stripe.com/cookies-policy/legal"
+          }
+        ],
+        "lastCheckedAt": "2026-12-10"
+      }
+    },
+    {
+      "id": "optional-measurement",
+      "title": "Optional measurement",
+      "body": "If a measurement cookie is offered, it counts page views on this site. It is off until you accept it, and refusing it does not change the converter.",
+      "items": [
+        {
+          "title": "What it does not collect",
+          "body": "It is not used to read a PDF, a description, a debit, a credit, or a running balance. Those stay in the browser."
+        },
+        {
+          "title": "Changing your mind",
+          "body": "You can refuse the optional cookie in the notice, or clear cookies in your browser. The session cookie, if you are signed in, is separate and strictly necessary."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does converting a statement set a tracking cookie?",
+      "answer": "No. Reading a text-based PDF and downloading Excel or CSV does not set a cookie. A cookie appears only for a sign-in session or for Stripe Checkout."
+    },
+    {
+      "question": "Can I use the tool if I block cookies?",
+      "answer": "Yes. The conversion does not depend on a cookie. Blocking cookies can stop sign-in and checkout, which need a session."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/cookies/#webpage",
+        "url": "https://site.example/cookies/",
+        "name": "Cookies — Bank Statement Converter",
+        "description": "Cookies on Bank Statement Converter: a session cookie when you sign in, and Stripe cookies at checkout.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "about": {
+          "@id": "https://site.example/#organization"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does converting a statement set a tracking cookie?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Reading a text-based PDF and downloading Excel or CSV does not set a cookie. A cookie appears only for a sign-in session or for Stripe Checkout."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the tool if I block cookies?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The conversion does not depend on a cookie. Blocking cookies can stop sign-in and checkout, which need a session."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

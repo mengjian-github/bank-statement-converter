@@ -1,0 +1,96 @@
+{
+  "title": "Contact — Bank Statement Converter",
+  "description": "Write to the owner of Bank Statement Converter through the form on this page. Include the input and the result you expected when a conversion looks wrong.",
+  "h1": "Contact",
+  "heroText": "Write to the owner of Bank Statement Converter through the form on this page. The site keeps the message so it can be answered.",
+  "ctas": [
+    {
+      "label": "Send a message",
+      "href": "#message-form",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "Use the form for one of these. A message about a plan or a charge is easier to match when it names the plan.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include the input and the result you expected. If a balance does not tie, name the opening figure, the closing balance, and the row that looks off."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say what you needed the converter to return, and the file type you started from. A scanned page is outside the current tool, so say if that is the gap."
+        },
+        {
+          "title": "A paid plan or a charge",
+          "body": "Name the plan and the date of the charge. Plan prices and page allowances are on the [pricing page](/pricing/). A refund question belongs with the [refund policy](/refunds/)."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Say whether you want a copy, a correction, or deletion, and include the email on the account. What the site holds is set out on the [privacy page](/privacy/)."
+        }
+      ]
+    },
+    {
+      "id": "what-this-page-cannot-do",
+      "title": "What this page cannot do",
+      "body": "The form reaches the owner of this site. It is not a channel to your bank, to Stripe, or to a card issuer.",
+      "items": [
+        {
+          "title": "Your bank",
+          "body": "Bank Statement Converter does not open, close, or correct an account at your bank. A figure on a statement is the bank's record."
+        },
+        {
+          "title": "A card dispute",
+          "body": "A chargeback is handled by the card issuer. The owner can look up a charge made for a plan on this site, not a charge from another merchant."
+        },
+        {
+          "title": "Legal or tax advice",
+          "body": "The rows are a reading of the text layer. They are not bookkeeping advice, and a message here does not create an engagement."
+        }
+      ]
+    },
+    {
+      "id": "message-form",
+      "title": "The form",
+      "body": "Write the message in the form on this page. Include the email you want the reply sent to, and enough of the input for the owner to see what went wrong."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://site.example/contact/#webpage",
+        "url": "https://site.example/contact/",
+        "name": "Contact — Bank Statement Converter",
+        "description": "Write to the owner of Bank Statement Converter through the form on this page.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "about": {
+          "@id": "https://site.example/#organization"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      }
+    ]
+  }
+}

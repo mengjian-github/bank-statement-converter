@@ -1,0 +1,195 @@
+{
+  "title": "Privacy — Bank Statement Converter",
+  "description": "How Bank Statement Converter handles a text-based PDF, account data, and messages. Statement rows stay on your device. Contact the owner through the form.",
+  "h1": "Privacy",
+  "heroText": "Bank Statement Converter reads a text-based PDF in your browser and returns rows with date, description, debit, credit, and balance. The statement file and those rows stay on your device. This page says what the site does keep, and what it does not.",
+  "ctas": [
+    {
+      "label": "Ask a privacy question",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-stays-on-your-device",
+      "title": "What stays on your device",
+      "body": "A conversion reads the text layer of a text-based PDF locally and builds the table on that same device. Nothing in that file is sent to the site to produce the rows.",
+      "items": [
+        {
+          "title": "The file",
+          "body": "The PDF you open is read in the browser. It is not uploaded for conversion and is not stored as a copy on the site."
+        },
+        {
+          "title": "The rows",
+          "body": "Date, description, debit, credit, and balance are produced on your device. The Excel or CSV file is saved there when you download it."
+        },
+        {
+          "title": "The balance check",
+          "body": "Whether the opening balance, the movements, and the closing balance agree is calculated in that same local pass. The check is not sent anywhere."
+        }
+      ]
+    },
+    {
+      "id": "what-the-site-keeps",
+      "title": "What the site keeps",
+      "body": "Payment and sign-in providers publish their own notices. The table covers only those two. A message you send is kept separately, as the item under the table states.",
+      "items": [
+        {
+          "title": "A message you send",
+          "body": "The contact form keeps the message for the owner until the request is closed. No fixed retention period is published."
+        }
+      ],
+      "table": {
+        "caption": "What the provider notices actually say",
+        "columns": [
+          "Notice",
+          "What it states",
+          "What this page does not add"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Google Privacy Policy",
+              "Google publishes a privacy policy for people who use Google services.",
+              "No retention date for a sign-in on this site."
+            ],
+            "status": "working",
+            "recordKey": "google-privacy-notice",
+            "evidenceRefs": [
+              "ev_581"
+            ],
+            "observedAt": "2026-12-10",
+            "sourceUrl": "https://policies.google.com/privacy"
+          },
+          {
+            "cells": [
+              "Stripe Privacy Center",
+              "Stripe publishes a privacy center for personal data handled in its payment services, including Checkout.",
+              "No retention period for a charge on this site."
+            ],
+            "status": "working",
+            "recordKey": "stripe-privacy-center",
+            "evidenceRefs": [
+              "ev_559"
+            ],
+            "observedAt": "2026-12-10",
+            "sourceUrl": "https://stripe.com/legal/privacy-center"
+          }
+        ],
+        "lastCheckedAt": "2026-12-10"
+      }
+    },
+    {
+      "id": "payments-and-sign-in",
+      "title": "Payments and sign-in",
+      "body": "Card numbers are entered in Stripe Checkout, not on this site. Google sign-in is used only to identify the account you choose to open.",
+      "items": [
+        {
+          "title": "Stripe",
+          "body": "Stripe processes the payment, the receipt, and any refund. Its notice is the [Stripe Privacy Center](https://stripe.com/legal/privacy-center)."
+        },
+        {
+          "title": "Google",
+          "body": "If you sign in with Google, the site receives the account identifier, name, and email Google returns for that sign-in, and uses them only to open your account. Google's notice is the [Google Privacy Policy](https://policies.google.com/privacy)."
+        },
+        {
+          "title": "No sale",
+          "body": "The site does not sell personal information and does not share it for cross-context advertising."
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "title": "Access, correction, and deletion",
+      "body": "Write through the form on the [contact page](/contact/). Say whether you want a copy, a correction, or deletion, and include the email on the account so the owner can match the request.",
+      "items": [
+        {
+          "title": "What deletion covers",
+          "body": "A deletion request removes the account record and stored messages the site holds. Stripe keeps the billing record it is required to keep."
+        },
+        {
+          "title": "What the site cannot erase",
+          "body": "A PDF or a downloaded Excel or CSV file that never left your device is yours to delete. The site has no copy of it."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Google sign-in send my statement to Google?",
+      "answer": "No. Google receives the sign-in, not the PDF. The statement is not part of the account data Google returns."
+    },
+    {
+      "question": "Who can read a message I send?",
+      "answer": "The site keeps the message for the owner of Bank Statement Converter. It is not published, and it is not added to a mailing list."
+    },
+    {
+      "question": "Can I use the converter without an account?",
+      "answer": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account is used when you buy a plan or ask the site to remember one."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/privacy/#webpage",
+        "url": "https://site.example/privacy/",
+        "name": "Privacy — Bank Statement Converter",
+        "description": "How Bank Statement Converter handles a text-based PDF, account data, and messages.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "about": {
+          "@id": "https://site.example/#organization"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Google sign-in send my statement to Google?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Google receives the sign-in, not the PDF. The statement is not part of the account data Google returns."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who can read a message I send?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The site keeps the message for the owner of Bank Statement Converter. It is not published, and it is not added to a mailing list."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the converter without an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account is used when you buy a plan or ask the site to remember one."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

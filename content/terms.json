@@ -1,0 +1,156 @@
+{
+  "title": "Terms — Bank Statement Converter",
+  "description": "Terms for Bank Statement Converter: a browser tool that reads a text-based PDF and returns rows you download as Excel or CSV. Independent, not a bank.",
+  "h1": "Terms",
+  "heroText": "These terms cover use of Bank Statement Converter. The tool reads a text-based PDF in your browser and returns rows you can download. It is an independent site run by its owner, and it is not a bank.",
+  "ctas": [
+    {
+      "label": "Read the refund terms",
+      "href": "/refunds/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-service",
+      "title": "The service",
+      "body": "Bank Statement Converter reads the text layer of a text-based PDF on your device. It returns rows with date, description, debit, credit, and balance, and it marks whether the opening balance, the movements, and the closing balance agree.",
+      "items": [
+        {
+          "title": "What you receive",
+          "body": "A table on this device, and an Excel or CSV download of those rows. The download is produced locally."
+        },
+        {
+          "title": "What you do not receive",
+          "body": "The tool does not connect to a bank, move money, or certify that a row is the bank's own posting. You check the output before you rely on it."
+        },
+        {
+          "title": "Files the tool cannot read",
+          "body": "A scan or a photo has no text layer, so the converter does not return rows from it. That limit is part of the tool, not a fault in your file."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "A paid plan is billed by Stripe. The price, the monthly page allowance, and the file limits are the figures on the [pricing page](/pricing/).",
+      "items": [
+        {
+          "title": "Plus",
+          "body": "Plus is $15 a month, or $150 a year. It includes 80 pages a month, up to 30 pages in one file, and up to 20 files in one drop. New customers pay $9 for the first month."
+        },
+        {
+          "title": "Studio",
+          "body": "Studio is $29 a month, or $290 a year. It includes 250 pages a month, up to 50 pages in one file, and up to 50 files in one drop."
+        },
+        {
+          "title": "The 200-page pack",
+          "body": "The 200-page pack is $19 once, for 200 pages, with up to 30 pages in one file and up to 20 files in one drop."
+        }
+      ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your files",
+      "body": "You confirm you have the right to open the PDF you convert. The site does not claim any right in your statement or in the rows.",
+      "items": [
+        {
+          "title": "No copy kept",
+          "body": "Because the conversion runs in the browser, the site does not receive a copy of the PDF to store, license, or reuse."
+        },
+        {
+          "title": "Your download",
+          "body": "The Excel or CSV file is yours. Keep it where your own record-keeping requires."
+        }
+      ]
+    },
+    {
+      "id": "independence",
+      "title": "Independence",
+      "body": "Bank Statement Converter is not affiliated with, endorsed by, or sponsored by any bank, card network, or software maker named in a comparison. Names are used only to identify a file type or a product.",
+      "items": [
+        {
+          "title": "Stripe and Google",
+          "body": "Stripe processes checkout. Google provides optional sign-in. Neither relationship makes this site their product."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do these terms make the output official?",
+      "answer": "No. The rows are a reading of the text layer in your PDF. Your bank's own statement remains the record of the account."
+    },
+    {
+      "question": "Can the owner change a plan's page allowance?",
+      "answer": "A change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
+    },
+    {
+      "question": "What law applies to a dispute about a charge?",
+      "answer": "Billing disputes follow the refund policy and the card rules Stripe applies. Other questions about these terms can be sent through the contact form."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/terms/#webpage",
+        "url": "https://site.example/terms/",
+        "name": "Terms — Bank Statement Converter",
+        "description": "Terms for Bank Statement Converter, an independent browser tool for text-based PDF statements.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "about": {
+          "@id": "https://site.example/#organization"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do these terms make the output official?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The rows are a reading of the text layer in your PDF. Your bank's own statement remains the record of the account."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the owner change a plan's page allowance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What law applies to a dispute about a charge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Billing disputes follow the refund policy and the card rules Stripe applies. Other questions about these terms can be sent through the contact form."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

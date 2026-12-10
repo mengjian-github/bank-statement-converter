@@ -1,0 +1,222 @@
+{
+  "title": "Bank Statement Converter Pricing",
+  "description": "Free in the browser. Plus is $15 a month, $9 your first month, or $150 a year. Studio is $29 a month or $290 a year. A 200-page pack is $19 once.",
+  "h1": "Pricing",
+  "heroText": "Plans are for owner-operators and part-time bookkeepers who convert text-layer bank statement PDFs every month. Free runs in the browser. Paid plans add pages, several files in one drop, and no wait.",
+  "ctas": [
+    {
+      "label": "Start free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Get Plus",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "plus",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Plus yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "plus-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Buy the 200-page pack",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pack-200",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Free is the try. Plus is the monthly plan for one or two banks. The 200-page pack is one catch-up, with no renewal. Yearly billing sits behind the toggle, which opens on monthly.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "A full conversion on this device, at $0. Sign up is optional. The first conversion needs no account."
+        },
+        {
+          "title": "Plus",
+          "body": "Recommended for one or two banks. Skip the wait and drop this month's statements in together. $9 your first month, for new customers, then $15 a month. Billed $150 yearly, $12.50 a month, save 17%."
+        },
+        {
+          "title": "Studio",
+          "body": "For a part-time bookkeeper clearing several clients in one sitting. Clear a pile of client statements without waiting. $29 a month. Billed $290 yearly, $24.17 a month, save 17%."
+        },
+        {
+          "title": "200-page pack",
+          "body": "Finish one catch-up without a subscription. 200 pages that never expire. $19 once. $0.095 a page."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What changes between plans",
+      "body": "Page counts, file length, and how many files one drop takes are the differences.",
+      "table": {
+        "caption": "Limits by plan",
+        "columns": [
+          "Limit",
+          "Free",
+          "Plus",
+          "Studio",
+          "200-page pack"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Pages",
+              "8 a month",
+              "80 a month",
+              "250 a month",
+              "200, never expire"
+            ],
+            "status": "working",
+            "recordKey": "pages",
+            "observedAt": "2026-12-11"
+          },
+          {
+            "cells": [
+              "Longest file",
+              "4 pages",
+              "30 pages",
+              "50 pages",
+              "30 pages"
+            ],
+            "status": "working",
+            "recordKey": "file-length",
+            "observedAt": "2026-12-11"
+          },
+          {
+            "cells": [
+              "Files in one drop",
+              "1",
+              "20",
+              "50",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "files-per-drop",
+            "observedAt": "2026-12-11"
+          },
+          {
+            "cells": [
+              "Wait",
+              "Standard",
+              "Skip the wait",
+              "Skip the wait",
+              "Skip the wait while the pages last"
+            ],
+            "status": "working",
+            "recordKey": "wait",
+            "observedAt": "2026-12-11"
+          }
+        ],
+        "lastCheckedAt": "2026-12-11"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Checkout is hosted. Cancel anytime from the billing portal. Refund terms are on the [refunds](/refunds/) page."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What do I pay today?",
+      "answer": "Plus is $9 your first month for a new customer, then $15 a month. Studio is $29 a month. Yearly Plus is billed $150, and yearly Studio is billed $290. The 200-page pack is $19 once, with no renewal. Any tax is stated at checkout."
+    },
+    {
+      "question": "Do monthly pages reset?",
+      "answer": "Plus and Studio pages reset each month. Pack pages never expire. Cancelling a subscription keeps the pages already paid for until the end of that period."
+    },
+    {
+      "question": "Can I cancel?",
+      "answer": "Yes. Cancel anytime from the billing portal. Cancelling stops the next charge. It does not remove pages already paid for."
+    },
+    {
+      "question": "How do refunds work?",
+      "answer": "Eligibility, the request, and the timing are on the [refunds](/refunds/) page. Write through the form on the [contact](/contact/) page and name the plan and the charge date. This site does not store card numbers."
+    },
+    {
+      "question": "What does the first month offer cover?",
+      "answer": "$9 your first month is for new customers on monthly Plus. It is not applied again after you cancel. Yearly plans and the 200-page pack have no introductory price."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Bank Statement Converter Plus",
+        "description": "Page allowance for converting text-layer bank statement PDFs.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Bank Statement Converter"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Plus",
+            "price": "15",
+            "priceCurrency": "USD",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plus yearly",
+            "price": "150",
+            "priceCurrency": "USD",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "29",
+            "priceCurrency": "USD",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio yearly",
+            "price": "290",
+            "priceCurrency": "USD",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "200-page pack",
+            "price": "19",
+            "priceCurrency": "USD",
+            "url": "https://site.example/pricing/"
+          }
+        ]
+      }
+    ]
+  }
+}

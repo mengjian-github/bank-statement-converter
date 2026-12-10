@@ -1,0 +1,56 @@
+{
+  "title": "Refund — Bank Statement Converter",
+  "description": "The refund terms for Bank Statement Converter are on the refunds page. This address points there so an older link still reaches them.",
+  "h1": "Refund",
+  "heroText": "The refund terms live on the refunds page. This address is kept so a link that uses the shorter path still reaches them.",
+  "ctas": [
+    {
+      "label": "Read the refund terms",
+      "href": "/refunds/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "where-the-terms-are",
+      "title": "Where the terms are",
+      "body": "How to cancel before renewal, what a one-time pack does not refund, and how a refund is paid are written once, on the [refunds page](/refunds/)."
+    },
+    {
+      "id": "if-you-need-a-person",
+      "title": "If you need a person",
+      "body": "A charge that looks wrong goes through the form on the [contact page](/contact/). Include the date, the amount, and the plan name. Do not send a card number."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/refund/#webpage",
+        "url": "https://site.example/refund/",
+        "name": "Refund — Bank Statement Converter",
+        "description": "Pointer to the refund terms for Bank Statement Converter.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      }
+    ]
+  }
+}

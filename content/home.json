@@ -1,0 +1,168 @@
+{
+  "title": "Bank Statement Converter — Free PDF to Excel",
+  "description": "Free bank statement converter. A text-layer PDF becomes Excel or CSV in the browser, with a balance check before you download. No sign-up to try.",
+  "h1": "Bank statement converter",
+  "heroText": "Drop a text-layer bank statement PDF and get a table with a transaction date, description, debit, credit, and balance. Before you download, the page marks whether the opening balance, the movements, and the closing balance agree. The file stays in the browser. Excel or CSV downloads to this device.",
+  "ctas": [
+    {
+      "label": "Convert a statement",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "See plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert a statement",
+      "body": "Give it a text-layer bank statement PDF. You get the rows, the balance check, and an Excel or CSV file on this device."
+    },
+    {
+      "id": "what-it-does",
+      "title": "Columns and the check",
+      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap.",
+      "items": [
+        {
+          "title": "Date and description",
+          "body": "The transaction date and the line text stay as printed, so a rent payment is still a rent payment in the sheet."
+        },
+        {
+          "title": "Debit and credit",
+          "body": "Money out sits in the debit column. Money in sits in the credit column. Nothing is folded into one signed number."
+        },
+        {
+          "title": "Balance on the line",
+          "body": "The balance printed beside each movement is its own column, so a later line can be checked against the one above it."
+        },
+        {
+          "title": "The mark",
+          "body": "Agree, or a gap, is marked on the page before the file leaves. The sheet is yours to review either way."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Read the text",
+          "body": "A text-layer bank statement already carries selectable text. [PDF.js](https://mozilla.github.io/pdf.js/getting_started/) reads that text in the browser. A scan or a photo has no text layer, so it is not read."
+        },
+        {
+          "title": "Leave a bad line out",
+          "body": "A line that will not sit in a column is shown as unread and left out of the sum. The other rows still download."
+        },
+        {
+          "title": "Download",
+          "body": "Excel or CSV saves to this device. Open it in a spreadsheet and review the rows before you rely on them."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What it will not read",
+      "body": "A scan, a photo, and a statement with no selectable text are out. So is a password on the file. This site is independent and not affiliated with any bank it names.",
+      "items": [
+        {
+          "title": "No bank login",
+          "body": "There is no connection to online banking. The file you already have is the only input."
+        },
+        {
+          "title": "No bookkeeping import",
+          "body": "Nothing is sent to bookkeeping software. The download is a spreadsheet you import yourself."
+        },
+        {
+          "title": "No accuracy promise",
+          "body": "The mark says whether the printed figures agree. It does not certify the statement or the bank."
+        },
+        {
+          "title": "A wrong result",
+          "body": "If a row looks wrong, write through the form on the [contact](/contact/) page with the input and the result you expected."
+        }
+      ]
+    },
+    {
+      "id": "try-it",
+      "title": "Convert a statement now",
+      "body": "Drop the PDF above and read the mark before you download."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need an account for the first conversion?",
+      "answer": "No. The first conversion runs before any sign-in. An account is for a paid plan, its receipts, and a billing question you send later."
+    },
+    {
+      "question": "Which file should I bring?",
+      "answer": "A bank statement PDF whose text you can select. If you cannot highlight a date or an amount, there is no text layer to read, and the page will not invent one."
+    },
+    {
+      "question": "Does a gap block the download?",
+      "answer": "No. You can still save the sheet. Read the unread lines yourself before you post any figure to your books."
+    },
+    {
+      "question": "Can I convert several statements at once?",
+      "answer": "The first conversion takes one file. Several files in one drop, and skipping the wait, are on [plans](/pricing/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "description": "Free bank statement converter for a text-layer PDF, with a balance check before download."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Bank Statement Converter",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Reads a text-layer bank statement PDF in the browser and downloads Excel or CSV after a balance check."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need an account for the first conversion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The first conversion runs before any sign-in."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which file should I bring?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A bank statement PDF whose text you can select."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a gap block the download?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. You can still save the sheet. Read the unread lines before you post any figure."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert several statements at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The first conversion takes one file. Several files in one drop are on the plans page."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
