@@ -1,1 +1,8 @@
-{}
+{
+  "/images/ledger-desk.png": {
+    "src": "/images/derived/share/ledger-desk.fb6f6a0c.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "fb6f6a0c8bad6c096075922e4877ed09e6dd883fbd5cb95d578a44dffb97dc47"
+  }
+}

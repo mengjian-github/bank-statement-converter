@@ -1,56 +1,25 @@
 {
-  "title": "Refund — Bank Statement Converter",
-  "description": "The refund terms for Bank Statement Converter are on the refunds page. This address points there so an older link still reaches them.",
-  "h1": "Refund",
-  "heroText": "The refund terms live on the refunds page. This address is kept so a link that uses the shorter path still reaches them.",
-  "ctas": [
-    {
-      "label": "Read the refund terms",
-      "href": "/refunds/",
-      "primary": true
-    }
-  ],
+  "title": "Refund Policy — Bank Statement Converter",
+  "description": "Refund Policy for Bank Statement Converter: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for Bank Statement Converter. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "where-the-terms-are",
-      "title": "Where the terms are",
-      "body": "How to cancel before renewal, what a one-time pack does not refund, and how a refund is paid are written once, on the [refunds page](/refunds/)."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "if-you-need-a-person",
-      "title": "If you need a person",
-      "body": "A charge that looks wrong goes through the form on the [contact page](/contact/). Include the date, the amount, and the plan name. Do not send a card number."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": "https://site.example/refund/#webpage",
-        "url": "https://site.example/refund/",
-        "name": "Refund — Bank Statement Converter",
-        "description": "Pointer to the refund terms for Bank Statement Converter.",
-        "isPartOf": {
-          "@id": "https://site.example/#website"
-        },
-        "inLanguage": "en"
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://site.example/#organization",
-        "name": "Bank Statement Converter",
-        "url": "https://site.example/"
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://site.example/#website",
-        "name": "Bank Statement Converter",
-        "url": "https://site.example/",
-        "publisher": {
-          "@id": "https://site.example/#organization"
-        }
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "dateModified": "2026-12-10"
   }
 }

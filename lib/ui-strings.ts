@@ -6,30 +6,84 @@
 // footer's own words. A component never writes a sentence inline.
 //
 // How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// (siteConfig.language) and passes `uiStringsFor(language)` to its
+// "use client" tool as a prop; the tool renders `t.someKey`. This module
+// imports nothing, so a client component that does import it ships only
+// these strings, never lib/site-config.json.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  brand: "Bank Statement Converter",
+  skipToContent: "Skip to content",
+  menuOpen: "Open menu",
+  menuClose: "Close menu",
+  footerTagline: "Statement PDF to Excel, CSV — with a balance check before you download.",
+
+  // Tool states
+  dropHint: "PDF with selectable text, up to 8 MB",
+  chooseFile: "Choose PDF file",
+  trySample: "Try a sample",
+  convertReady: "Convert to Excel",
+  convertNotReady: "Choose a PDF first",
+  convertWorking: "Reading page {page} of {total}…",
+  convertAgain: "Convert another statement",
+  convertAll: "Convert all {total} pages",
+
+  // Errors
+  errorTooLarge: "This file is over 8 MB. Trim it or pick a smaller one.",
+  errorFormat: "This file could not be opened as a PDF. Check that it is a bank or card statement in PDF format.",
+  errorNoText: "No selectable text found. A scan or photo cannot be read in the browser — the paid pack reads scanned statements.",
+  errorUnreadable: "The PDF could not be read. Try the original file your bank sent you.",
+
+  // Result
+  rowsLabel: "{count} rows",
+  pagesShown: "showing pages {shown} of {total}",
+  colDate: "Date",
+  colDescription: "Description",
+  colDebit: "Debit",
+  colCredit: "Credit",
+  colBalance: "Balance",
+  noRows: "No transaction rows were found on the pages read.",
+  unreadNote: "{count} lines could not be read into columns and are left out of the sum.",
+  checkAgree: "Balance check agrees: opening + movements = closing",
+  checkGap: "Balance check: gap of {diff} between the movements and the closing balance",
+  checkUnknown: "Balance check could not run: opening or closing balance not found on the pages read.",
+  openingClosing: "Opening {opening} · Closing {closing}",
+  modelFallback: "A gap like this can go to a model check on the paid pack.",
+  seePlans: "See plans",
+  downloadExcel: "Download Excel (.xlsx)",
+  downloadCsv: "Download CSV",
+  downloadQbo: "Download QBO (QuickBooks)",
+  downloadOfx: "Download OFX",
+
+  // Free-page limit card
+  paywallTitle: "Convert all {total} pages",
+  paywallFree: "Free today",
+  paywallPaid: "Pack — $9",
+  paywallWorkaround: "Only need a few pages? Convert the rest tomorrow, or split the PDF first.",
+  paywallButton: "Get all 150 pages — $9",
+  paywallTerms: "One-time · 150 pages · valid 12 months",
+  paywallBulletBatch: "Batch: several statements in one drop",
+  paywallBulletScanned: "Scanned statements read by recognition",
+  paywallBulletQbo: "QBO and OFX export for your books",
+  freeLimitNote: "You have used today's {free} free pages.",
+
+  // Contact form
+  formEmailLabel: "Your email",
+  formMessageLabel: "Your message",
+  formSend: "Send message",
+  formSending: "Sending…",
+  formSent: "Message stored. We reply to the email you gave.",
+  formError: "The message could not be stored. Try again in a moment.",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
+/** Each secondary language, keyed by its locale code. Written for that
+ * market, not translated word for word. A key left out shows the primary
  * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
+const translations: Record<string, Partial<UiStrings>> = {};
 
 /** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {
@@ -38,17 +92,7 @@ export function uiStringsFor(language: string): UiStrings {
   return { ...primary, ...own } as UiStrings;
 }
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+/** Fill "{name}" slots: formatMessage(t.convertWorking, { page: 1, total: 4 }). */
 export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
-}
-
-/** A number as this language writes it (1,234.5 or 1.234,5). */
-export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(language || "en", options).format(value);
-}
-
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
-export function formatPrice(amount: number, currency: string, language: string): string {
-  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

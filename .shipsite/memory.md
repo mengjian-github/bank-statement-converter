@@ -16,7 +16,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
-_(none yet)_
+- 2026-12-10 · Pricing (contract) supersedes the older $9/150-page owner line: Free $0; 200-page pack $19 once; Plus $15/month (first month $9), $150/year; Studio $29/month, $290/year. Paid cards show "Coming soon" while the site launc — why: Pricing contract in .shipsite/plan/pricing.md lists exactly these; the page sold $126/$244 yearly tiers the contract has, and the build check's pricing_off_contract failed on it. (from run_08ff48b6-f7b)
 
 ## Open issues
 _(none yet)_

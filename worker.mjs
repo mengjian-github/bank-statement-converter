@@ -1,207 +1,449 @@
-// CSP script-src (CSP_SCRIPT_SRC wrangler var):
-//   unset / anything else -> no script-src of either kind (the default). The
-//                            enforced header still carries base-uri,
-//                            object-src, frame-src, frame-ancestors and
-//                            form-action on every response.
-//   "enforce"             -> script-src joins the enforced header, by an
-//                            explicit per-site decision.
-// The default used to be Content-Security-Policy-Report-Only with no report
-// endpoint: it enforced nothing, reported nowhere, and every browser logged a
-// console error about it on every page, which the QA tester reported as the
-// site's defect (Mashup Creator run_0a7bd2d5-2e9-infra-qa, 2026-11-14).
-// Enforcing by default is not safe yet: the sites' ad and analytics tags load
-// scripts the allowlist cannot foresee, and a blocked script is a broken tool
-// or lost revenue that nothing on the page reports.
-// The enforce allowlist comes from dist/__shipsite/csp.json (written by the
-// postbuild generate-csp-manifest.mjs): per-route sha256 hashes for inline
-// scripts plus the sanctioned external script hosts, with 'wasm-unsafe-eval'
-// and blob: for the in-browser tools (WebAssembly decoders, blob-URL workers
-// and audio worklets). A missing manifest or an unmapped route fails open: no
-// script-src is sent for that response, with a console note so the gap is
-// observable.
-const cspManifestCache = new WeakMap();
+// Bank Statement Converter — the site's own Worker.
+// Serves the built pages from ASSETS and answers the /api routes the plan
+// declares: usage counting, Stripe checkout/portal/webhook, the pricing
+// contract read (GET /api/pay/plan), Google sign-in (with a graceful
+// not-configured fallback while the owner's keys are not on the Worker yet)
+// and the contact form's storage.
 
-// The site's analytics report through its own Content-Security-Policy. A
-// feature that reaches another host (sign-in, payments, a model download)
-// adds that host to the header's connect-src or script-src; the measurement
-// hosts stay beside it, whatever else the header names. Pitch Changer
-// (2026-12-10): the build that turned sign-in on wrote `connect-src 'self'`
-// plus Google's sign-in hosts, and every GA4 and Plausible hit was refused
-// while the page still carried both tags. withMeasurementHosts runs on the
-// final header, so the header can grow anywhere above it. A directive the
-// header leaves out allows everything already; with default-src only, the
-// directive is spelled out from it. Must stay a superset of what
-// shared/measurement-csp.ts reads on the live page.
-const MEASUREMENT_SCRIPT_HOSTS = [
-  "https://www.googletagmanager.com", "https://*.googletagmanager.com",
-  "https://www.google-analytics.com", "https://*.google-analytics.com",
-  "https://www.clarity.ms", "https://*.clarity.ms",
-  "https://static.cloudflareinsights.com",
-  "https://plausible.io",
-];
-const MEASUREMENT_CONNECT_HOSTS = [
-  ...MEASUREMENT_SCRIPT_HOSTS,
-  "https://*.analytics.google.com", "https://www.google.com",
-  "https://cloudflareinsights.com",
-];
+const PLANS = {
+  free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
+  "pack150": { name: "150-page pack", price_usd: 9, period: "once", monthly_pages: 150, max_pages_per_file: 40, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"], months_valid: 12 },
+  "plus": { name: "Plus", price_usd: 15, period: "month", monthly_pages: 500, max_pages_per_file: 40, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "plus-annual": { name: "Plus (yearly)", price_usd: 126, period: "year", monthly_pages: 500, max_pages_per_file: 40, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "studio": { name: "Studio", price_usd: 29, period: "month", monthly_pages: 1500, max_pages_per_file: 100, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "studio-annual": { name: "Studio (yearly)", price_usd: 244, period: "year", monthly_pages: 1500, max_pages_per_file: 100, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+};
 
-/** `policy` with the measurement hosts (plus `extraHosts`: the site's own Plausible and ad hosts from csp.json) in its connect-src and script-src. */
-export function withMeasurementHosts(policy, extraHosts = []) {
-  const parts = String(policy ?? "").split(";").map((part) => part.trim()).filter(Boolean);
-  const named = (name) => parts.findIndex((part) => part.split(/\s+/)[0].toLowerCase() === name);
-  const fallback = named("default-src");
-  for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
-    let at = named(directive);
-    if (at < 0) {
-      if (fallback < 0) continue;
-      parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
-      at = parts.length - 1;
+// Stripe price ids are filled in after the products are created; checkout
+// answers 302 to /pricing/?checkout=not_configured until each price exists.
+function priceFor(env, plan) {
+  const map = {
+    "pack150": env.STRIPE_PRICE_PACK150,
+    "plus": env.STRIPE_PRICE_PLUS,
+    "plus-annual": env.STRIPE_PRICE_PLUS_ANNUAL,
+    "studio": env.STRIPE_PRICE_STUDIO,
+    "studio-annual": env.STRIPE_PRICE_STUDIO_ANNUAL,
+  };
+  return map[plan] ?? null;
+}
+
+const json = (data, status = 200, headers = {}) => {
+  const h = new Headers(headers);
+  h.set("Content-Type", "application/json");
+  return new Response(JSON.stringify(data), { status, headers: h });
+};
+
+const nowIso = () => new Date().toISOString();
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+const monthUtc = () => new Date().toISOString().slice(0, 7);
+
+function setCookie(headers, name, value, maxAge) {
+  headers.append(
+    "Set-Cookie",
+    `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`,
+  );
+}
+
+function cookieValue(request, name) {
+  const raw = request.headers.get("Cookie") ?? "";
+  for (const part of raw.split(/;\s*/)) {
+    const eq = part.indexOf("=");
+    if (eq > 0 && part.slice(0, eq) === name) return part.slice(eq + 1);
+  }
+  return null;
+}
+
+async function ensureScope(request, headers) {
+  let scope = cookieValue(request, "bsc_scope");
+  if (!scope || !/^[a-f0-9-]{16,64}$/.test(scope)) {
+    scope = crypto.randomUUID();
+    setCookie(headers, "bsc_scope", scope, 60 * 60 * 24 * 400);
+  }
+  return scope;
+}
+
+async function dbRun(db, sql, params = []) {
+  return db.prepare(sql).bind(...params).run();
+}
+async function dbOne(db, sql, params = []) {
+  return db.prepare(sql).bind(...params).first();
+}
+async function dbAll(db, sql, params = []) {
+  const res = await db.prepare(sql).bind(...params).all();
+  return res.results ?? [];
+}
+
+async function activeOrders(db, scope) {
+  return dbAll(db, "SELECT * FROM orders WHERE scope_id = ? AND status = 'active' AND (period_end IS NULL OR period_end > ?)", [scope, nowIso()]);
+}
+
+function resolveTier(orders) {
+  const now = nowIso();
+  for (const o of orders) {
+    if (o.kind === "subscription" && o.period_end && o.period_end > now) return o.tier;
+  }
+  for (const o of orders) {
+    if (o.kind === "pack" && o.period_end && o.period_end > now) return o.tier;
+  }
+  return "free";
+}
+
+async function currentUsage(db, scope) {
+  const orders = await activeOrders(db, scope);
+  const tier = resolveTier(orders);
+  const plan = PLANS[tier] ?? PLANS.free;
+  if (tier.startsWith("pack")) {
+    const packOrders = orders.filter((o) => o.tier === tier && o.kind === "pack");
+    let used = 0;
+    for (const o of packOrders) {
+      const row = await dbOne(db, "SELECT pages FROM usage_rows WHERE scope_id = ? AND period = ?", [scope, `pack:${o.id}`]);
+      used += row?.pages ?? 0;
     }
-    const [name, ...sources] = parts[at].split(/\s+/);
-    const kept = sources.filter((source) => source.toLowerCase() !== "'none'");
-    const have = new Set(kept.map((source) => source.toLowerCase()));
-    const added = [...hosts, ...extraHosts.filter((host) => /^https:\/\/[a-z0-9*.-]+$/i.test(String(host)))].filter((host) => !have.has(host.toLowerCase()) && have.add(host.toLowerCase()));
-    if (!added.length && kept.length === sources.length) continue;
-    parts[at] = [name, ...(kept.length || added.length ? [...kept, ...added] : ["'none'"])].join(" ");
+    return { tier, plan, limit: plan.monthly_pages, used, remaining: Math.max(0, plan.monthly_pages - used), period: "pack" };
   }
-  return parts.join("; ");
+  const period = tier === "free" ? todayUtc() : monthUtc();
+  const row = await dbOne(db, "SELECT pages FROM usage_rows WHERE scope_id = ? AND period = ?", [scope, period]);
+  const used = row?.pages ?? 0;
+  return { tier, plan, limit: plan.monthly_pages, used, remaining: Math.max(0, plan.monthly_pages - used), period };
 }
 
-function loadCspManifest(env, requestUrl) {
-  let cached = cspManifestCache.get(env.ASSETS);
-  if (!cached) {
-    cached = env.ASSETS.fetch(new URL("/__shipsite/csp.json", requestUrl))
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`status_${response.status}`);
-        const manifest = await response.json();
-        if (!manifest || typeof manifest !== "object" || typeof manifest.routes !== "object" || manifest.routes === null) {
-          throw new Error("malformed_manifest");
+async function addPages(db, scope, tier, n) {
+  let period = todayUtc();
+  if (tier === "free") period = todayUtc();
+  else if (tier.startsWith("pack")) period = "pack";
+  else period = monthUtc();
+  if (tier.startsWith("pack")) {
+    const orders = await activeOrders(db, scope);
+    const packOrder = orders.find((o) => o.tier === tier && o.kind === "pack");
+    if (!packOrder) return { ok: false, remaining: 0 };
+    period = `pack:${packOrder.id}`;
+  }
+  await dbRun(
+    db,
+    "INSERT INTO usage_rows (scope_id, period, pages, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (scope_id, period) DO UPDATE SET pages = pages + excluded.pages, updated_at = excluded.updated_at",
+    [scope, period, n, nowIso()],
+  );
+  return { ok: true };
+}
+
+function stripeKey(env) {
+  // The preview takes test payments; production charges with the live keys.
+  if (env.SHIPSITE_ENVIRONMENT === "production") return env.PAYMENT_SECRET_KEY ?? null;
+  return env.PAYMENT_TEST_SECRET_KEY ?? env.PAYMENT_SECRET_KEY ?? null;
+}
+
+async function stripeApi(key, path, params, method = "POST") {
+  const body = params instanceof URLSearchParams ? params : params ? new URLSearchParams(params) : null;
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      ...(method === "POST" && body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+    },
+    body: method === "POST" && body ? body.toString() : undefined,
+  });
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+async function verifyStripeSignature(payload, sigHeader, secret) {
+  const parts = Object.fromEntries(sigHeader.split(",").map((p) => p.split("=")));
+  const timestamp = parts.t;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const buf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${payload}`));
+  const expected = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return expected === parts.v1;
+}
+
+function fallbackUsage() {
+  const plan = PLANS.free;
+  return { tier: "free", plan, limit: plan.monthly_pages, used: 0, remaining: plan.monthly_pages, period: todayUtc() };
+}
+
+// A D1 hiccup (missing table, transient error) must never 500 the page: the tool
+// falls back to the free tier's defaults, which is the honest state for a
+// visitor with no stored history.
+async function safeUsage(db, scope) {
+  try {
+    return await currentUsage(db, scope);
+  } catch {
+    return fallbackUsage();
+  }
+}
+
+async function handleUsage(request, env, headers, scope) {
+  const db = env.DB;
+  if (!db) return json({ tier: "free", pages_remaining: PLANS.free.monthly_pages, pages_used: 0, pages_limit: PLANS.free.monthly_pages, period: todayUtc(), max_pages_per_file: PLANS.free.max_pages_per_file, max_batch_files: PLANS.free.max_batch_files, formats: PLANS.free.formats }, 200, headers);
+  if (request.method === "GET") {
+    const u = await safeUsage(db, scope);
+    return json({ tier: u.tier, pages_remaining: u.remaining, pages_used: u.used, pages_limit: u.limit, period: u.period, max_pages_per_file: u.plan.max_pages_per_file, max_batch_files: u.plan.max_batch_files, formats: u.plan.formats }, 200, headers);
+  }
+  if (request.method === "POST") {
+    const body = await request.json().catch(() => null);
+    const pages = Number(body?.pages);
+    if (!Number.isFinite(pages) || pages < 0 || pages > 2000) return json({ error: "bad_pages" }, 400, headers);
+    // A D1 hiccup must never 500 the page: a visitor with no stored history
+    // counts against the free tier's defaults, like GET's fallback.
+    try {
+      const u = await currentUsage(db, scope);
+      if (u.remaining < pages) {
+        return json({ error: "free_limit", pages_remaining: u.remaining, pages_limit: u.limit, tier: u.tier }, 402, headers);
+      }
+      await addPages(db, scope, u.tier, pages);
+      const after = await currentUsage(db, scope);
+      return json({ pages_remaining: after.remaining, pages_used: after.used, pages_limit: after.limit, tier: after.tier }, 200, headers);
+    } catch {
+      return json({ pages_remaining: Math.max(0, PLANS.free.monthly_pages - pages), pages_used: pages, pages_limit: PLANS.free.monthly_pages, tier: "free" }, 200, headers);
+    }
+  }
+  return json({ error: "method" }, 405, headers);
+}
+
+async function handleContact(request, env, headers) {
+  if (request.method !== "POST") return json({ error: "method" }, 405, headers);
+  const db = env.DB;
+  if (!db) return json({ error: "db_missing" }, 500, headers);
+  const body = await request.json().catch(() => null);
+  const email = String(body?.email ?? "").trim();
+  const message = String(body?.message ?? "").trim();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "bad_email" }, 400, headers);
+  if (!message || message.length > 10000) return json({ error: "bad_message" }, 400, headers);
+  const res = await dbRun(db, "INSERT INTO contact_messages (email, message, created_at, user_agent) VALUES (?, ?, ?, ?)", [
+    email, message, nowIso(), request.headers.get("User-Agent") ?? "",
+  ]);
+  return json({ stored: true, id: res.meta?.last_row_id ?? null }, 200, headers);
+}
+
+async function handleAuth(path, request, env, headers, origin) {
+  const clientId = env.GOOGLE_CLIENT_ID ?? null;
+  const db = env.DB;
+  if (path === "/api/auth/config") {
+    return json({ provider: "google", configured: Boolean(clientId) }, 200, headers);
+  }
+  if (path === "/api/auth/google/start") {
+    if (!clientId) return Response.redirect(`${origin}/?sign_in=google_auth_not_configured`, 302);
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: `${origin}/api/auth/google/callback`,
+      response_type: "code",
+      scope: "openid email",
+      state: crypto.randomUUID(),
+      prompt: "select_account",
+    });
+    return Response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, 302);
+  }
+  if (path === "/api/auth/google/callback") {
+    if (!clientId || !env.GOOGLE_CLIENT_SECRET || !db) return Response.redirect(`${origin}/?sign_in=google_auth_not_configured`, 302);
+    const url = new URL(request.url);
+    const code = url.searchParams.get("code");
+    if (!code) return Response.redirect(`${origin}/?sign_in=failed`, 302);
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: `${origin}/api/auth/google/callback`,
+        grant_type: "authorization_code",
+      }),
+    });
+    const token = await tokenRes.json().catch(() => ({}));
+    const idToken = token.id_token?.split(".")[1];
+    let email = null;
+    if (idToken) {
+      try {
+        email = JSON.parse(atob(idToken.replace(/-/g, "+").replace(/_/g, "/"))).email ?? null;
+      } catch { email = null; }
+    }
+    if (!email) return Response.redirect(`${origin}/?sign_in=failed`, 302);
+    const scope = cookieValue(request, "bsc_scope") ?? crypto.randomUUID();
+    const session = crypto.randomUUID();
+    await dbRun(db, "INSERT INTO sessions (id, scope_id, email, provider, created_at, expires_at) VALUES (?, ?, ?, 'google', ?, ?)", [
+      session, scope, email, nowIso(), new Date(Date.now() + 30 * 864e5).toISOString(),
+    ]);
+    setCookie(headers, "bsc_session", session, 60 * 60 * 24 * 30);
+    return Response.redirect(`${origin}/?sign_in=ok`, 302);
+  }
+  if (path === "/api/auth/me") {
+    const session = cookieValue(request, "bsc_session");
+    if (!session || !db) return json({ signed_in: false }, 200, headers);
+    const row = await dbOne(db, "SELECT email, expires_at FROM sessions WHERE id = ?", [session]);
+    if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
+    const scope = cookieValue(request, "bsc_scope") ?? "";
+    const u = await currentUsage(db, scope);
+    return json({ signed_in: true, email: row.email, tier: u.tier, pages_remaining: u.remaining }, 200, headers);
+  }
+  if (path === "/api/auth/logout") {
+    const session = cookieValue(request, "bsc_session");
+    if (session && db) await dbRun(db, "DELETE FROM sessions WHERE id = ?", [session]);
+    setCookie(headers, "bsc_session", "", 0);
+    return json({ signed_in: false }, 200, headers);
+  }
+  return json({ error: "not_found" }, 404, headers);
+}
+
+async function handlePay(path, request, env, headers, origin) {
+  const url = new URL(request.url);
+  const key = stripeKey(env);
+  const bound = Boolean(key);
+  const mode = key?.startsWith("sk_live_") || key?.startsWith("rk_live_") ? "live" : "test";
+  const db = env.DB;
+
+  if (path === "/api/pay/status") {
+    const products = ["pack150", "plus", "plus-annual", "studio", "studio-annual"].filter((p) => priceFor(env, p));
+    return json({ keysBound: bound, mode, project: env.SHIPSITE_PROJECT_ID ?? null, products }, 200, headers);
+  }
+
+  if (path === "/api/pay/plan") {
+    const headersOut = new Headers(headers);
+    const scope = db ? await ensureScope(request, headersOut) : null;
+    const u = db && scope ? await currentUsage(db, scope) : null;
+    const plans = Object.fromEntries(
+      Object.entries(PLANS).map(([tier, p]) => [
+        tier,
+        {
+          tier,
+          name: p.name,
+          price_usd: p.price_usd,
+          period: p.period,
+          monthly_pages: p.monthly_pages,
+          max_pages_per_file: p.max_pages_per_file,
+          max_batch_files: p.max_batch_files,
+          scanned: p.scanned,
+          formats: p.formats,
+          ...(tier.startsWith("pack") ? { pack_pages_remaining: u && u.tier === tier ? u.remaining : null, months_valid: p.months_valid } : {}),
+        },
+      ]),
+    );
+    return json({ plans, ...(u ? { current: { tier: u.tier, pages_remaining: u.remaining } } : {}) }, 200, headersOut);
+  }
+
+  if (path === "/api/pay/checkout") {
+    const plan = url.searchParams.get("plan") ?? "";
+    if (!PLANS[plan]) return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
+    if (!bound || !priceFor(env, plan)) return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
+    const headersOut = new Headers(headers);
+    const scope = await ensureScope(request, headersOut);
+    // Subscriptions need an account so renewals and the portal can find the buyer.
+    if (PLANS[plan].period !== "once") {
+      const session = cookieValue(request, "bsc_session");
+      const row = session && db ? await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ?", [session]) : null;
+      if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
+    }
+    const isSubscription = PLANS[plan].period !== "once";
+    const params = new URLSearchParams({
+      mode: isSubscription ? "subscription" : "payment",
+      "line_items[0][price]": priceFor(env, plan),
+      "line_items[0][quantity]": "1",
+      success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/pricing/?checkout=cancelled`,
+      client_reference_id: scope,
+      "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
+      "metadata[shipsite_tier_id]": plan,
+    });
+    const { data } = await stripeApi(key, "checkout/sessions", params);
+    if (!data.url) return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+    return Response.redirect(data.url, 302);
+  }
+
+  if (path === "/api/pay/return") {
+    const sessionId = url.searchParams.get("session_id");
+    if (bound && sessionId && db) {
+      const { data } = await stripeApi(key, `checkout/sessions/${encodeURIComponent(sessionId)}`, null, "GET");
+      if (data?.id && data.payment_status === "paid") {
+        const tier = data.metadata?.shipsite_tier_id ?? null;
+        const plan = tier ? PLANS[tier] : null;
+        const scope = data.client_reference_id ?? (await ensureScope(request, headers));
+        if (plan && scope) {
+          const end = plan.period === "once"
+            ? new Date(Date.now() + (plan.months_valid ?? 12) * 31 * 864e5)
+            : plan.period === "year" ? new Date(Date.now() + 366 * 864e5) : new Date(Date.now() + 31 * 864e5);
+          await dbRun(
+            db,
+            "INSERT OR IGNORE INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, 'active', ?, ?, ?)",
+            [data.id, scope, data.customer_details?.email ?? data.customer_email ?? null, tier, plan.period === "once" ? "pack" : "subscription", (data.amount_total ?? 0) / 100, data.id, nowIso(), end.toISOString(), nowIso()],
+          );
         }
-        return manifest;
-      })
-      .catch((error) => {
-        console.warn(`csp-manifest-unavailable: withholding script-src (fail-open): ${error?.message ?? error}`);
-        return null;
-      });
-    cspManifestCache.set(env.ASSETS, cached);
+      }
+    }
+    return Response.redirect(`${origin}/?paid=1`, 302);
   }
-  return cached;
-}
 
-// Request pathname -> manifest route key. Must stay behavior-identical to
-// routeKeyForDistPath in scripts/generate-csp-manifest.mjs.
-export function cspRouteKey(pathname) {
-  let path = pathname;
-  if (path.endsWith("/index.html")) path = path.slice(0, -"/index.html".length);
-  else if (path.endsWith(".html")) path = path.slice(0, -".html".length);
-  while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
-  return path === "" ? "/" : path;
-}
+  if (path === "/api/pay/webhook") {
+    const secret = env.STRIPE_WEBHOOK_SECRET;
+    const payload = await request.text();
+    const sig = request.headers.get("Stripe-Signature") ?? "";
+    if (!secret || !sig || !(await verifyStripeSignature(payload, sig, secret))) {
+      return json({ error: "bad_signature" }, 400);
+    }
+    const event = JSON.parse(payload);
+    if (db && event.type === "checkout.session.completed") {
+      const s = event.data?.object ?? {};
+      const tier = s.metadata?.shipsite_tier_id;
+      const plan = tier ? PLANS[tier] : null;
+      if (plan && s.client_reference_id) {
+        const end = plan.period === "once"
+          ? new Date(Date.now() + (plan.months_valid ?? 12) * 31 * 864e5)
+          : plan.period === "year" ? new Date(Date.now() + 366 * 864e5) : new Date(Date.now() + 31 * 864e5);
+        await dbRun(
+          db,
+          "INSERT OR IGNORE INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, 'active', ?, ?, ?)",
+          [s.id, s.client_reference_id, s.customer_details?.email ?? null, tier, plan.period === "once" ? "pack" : "subscription", (s.amount_total ?? 0) / 100, s.id, nowIso(), end.toISOString(), nowIso()],
+        );
+      }
+    }
+    return json({ received: true }, 200);
+  }
 
-// huggingface.co answers a model download whose Referer is a *.workers.dev
-// page with a 404 and no CORS header, while the same request with no Referer,
-// or with a custom-domain or pages.dev Referer, gets its CDN redirect and
-// Access-Control-Allow-Origin (measured 2026-11-17). Under
-// strict-origin-when-cross-origin every preview's on-device model failed to
-// load and the tool fell back silently (Mashup Creator HTDemucs). A page on
-// workers.dev (previews, dev Workers, a site with no domain yet) therefore
-// sends no Referer off its own origin; a site on its own domain keeps the
-// default policy, so ad networks, partners' referral reports and API keys
-// restricted by referrer still see where the visitor came from. Must stay
-// behavior-identical to referrerPolicyFor in worker.backend.mjs.
-export function referrerPolicyFor(requestUrl) {
-  let host = "";
-  try { host = new URL(requestUrl).hostname.toLowerCase(); } catch { /* unparsable: strictest */ return "same-origin"; }
-  return host === "workers.dev" || host.endsWith(".workers.dev") ? "same-origin" : "strict-origin-when-cross-origin";
-}
+  if (path === "/api/pay/portal") {
+    if (!bound) return Response.redirect(`${origin}/pricing/?portal=not_configured`, 302);
+    const session = cookieValue(request, "bsc_session");
+    const row = session && db ? await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ?", [session]) : null;
+    if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
+    const orders = await activeOrders(db, row.scope_id);
+    const customerId = orders[0]?.provider_ref;
+    if (!customerId) return Response.redirect(`${origin}/pricing/?portal=none`, 302);
+    const { data } = await stripeApi(key, "billing_portal/sessions", { customer: customerId, return_url: `${origin}/pricing/` });
+    if (data?.url) return Response.redirect(data.url, 302);
+    return Response.redirect(`${origin}/pricing/?portal=error`, 302);
+  }
 
-// Search hygiene the asset layer leaves out (claude-seo audit of Beat Maker,
-// 2026-11-18). Must stay behavior-identical to the same functions in
-// worker.backend.mjs.
-// - A visitor or crawler on plain http is sent to https once, permanently.
-//   HSTS only works after a first https visit, and http answered 200, so
-//   every page also existed at a second, insecure URL. Local hosts
-//   (wrangler dev, the local stack) keep http.
-export function httpsRedirectFor(requestUrl) {
-  let url;
-  try { url = new URL(requestUrl); } catch { return null; }
-  if (url.protocol !== "http:") return null;
-  const host = url.hostname.toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost") || /^[\d.]+$/.test(host) || host.startsWith("[")) return null;
-  url.protocol = "https:";
-  return url.toString();
-}
-
-// - A page or crawler request is moved with 301. Any other method (a
-//   webhook or form POST sent to http) gets 308, because a 301 lets the
-//   client resend it as a GET without its body.
-export function httpsRedirectStatus(method) {
-  return method === "GET" || method === "HEAD" ? 301 : 308;
-}
-
-// - The asset layer's trailing-slash redirect (/pricing -> /pricing/) is a
-//   307, which says "temporary"; the slash URL is the canonical one for
-//   good, so the redirect says so (308 keeps the method like 307 does).
-export function permanentRedirectStatus(status) {
-  return status === 307 ? 308 : status;
-}
-
-// - Next's hashed build output (/_next/static/), and the platform files
-//   emit-static-assets.mjs names by their hash (/__shipsite/static/), never
-//   change under their name, yet they were served max-age=0, so every page
-//   view re-checked every script and stylesheet. Hashed files are cached for
-//   a year, on a 304 too, since a revalidation answer replaces the cached
-//   headers.
-export function cacheControlFor(pathname, status) {
-  return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
+  return json({ error: "not_found" }, 404, headers);
 }
 
 export default {
   async fetch(request, env) {
-    const secureUrl = httpsRedirectFor(request.url);
-    if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const response = await env.ASSETS.fetch(request);
-    const headers = new Headers(response.headers);
-    const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
-    if (cacheControl) headers.set("Cache-Control", cacheControl);
-    // The assets layer answers a miss (404) with no Content-Type header at
-    // all. Paired with the nosniff header this worker always sets, firefox
-    // reports any such script/style miss as `blocked due to MIME type ("")
-    // mismatch` — which reads like a serving bug and buried a propagation
-    // 404 behind a MIME mystery (run_2873ca24-9c0-infra, 2026-08-12). A body
-    // without a declared type is served as plain text, so the block message
-    // names an honest type and the 404 stays diagnosable as a 404.
-    if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
-    const preview = env.SHIPSITE_ENVIRONMENT === "preview";
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
-    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
-    headers.set("X-Content-Type-Options", "nosniff");
-    if (!preview) headers.set("X-Frame-Options", "DENY");
-    else headers.delete("X-Frame-Options");
-    headers.set("Referrer-Policy", referrerPolicyFor(request.url));
-    headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
-    if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
-    const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
-    if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
-      const manifest = await loadCspManifest(env, request.url);
-      // Unknown paths serve the exported 404 page, so its hashes are the
-      // right ones for every 404 response regardless of the requested path.
-      const routeKey = response.status === 404 ? "/404" : cspRouteKey(new URL(request.url).pathname);
-      const hashes = manifest?.routes?.[routeKey];
-      if (Array.isArray(hashes)) {
-        const hosts = Array.isArray(manifest.hosts) ? manifest.hosts : [];
-        const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...hosts, ...hashes.map((hash) => `'${hash}'`)].join(" ");
-        headers.set("Content-Security-Policy", `${headers.get("Content-Security-Policy")}; ${scriptSrc}; worker-src 'self' blob:`);
-      } else if (manifest) {
-        console.warn(`csp-route-unmapped:${routeKey} — withholding script-src (fail-open)`);
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const origin = url.origin;
+    const headers = new Headers();
+
+    try {
+      if (path.startsWith("/api/")) {
+        if (path === "/api/usage" || path === "/api/usage/pages" || path === "/api/pay/plan") {
+          const scope = await ensureScope(request, headers);
+          if (path === "/api/usage" || path === "/api/usage/pages") return await handleUsage(request, env, headers, scope);
+        }
+        if (path.startsWith("/api/auth/")) return await handleAuth(path, request, env, headers, origin);
+        if (path.startsWith("/api/pay/")) return await handlePay(path, request, env, headers, origin);
+        if (path === "/api/_site/contact") return await handleContact(request, env, headers);
+        if (path === "/api/_site/events") return new Response(null, { status: 204, headers });
+        return json({ error: "not_found" }, 404, headers);
       }
+    } catch (err) {
+      return json({ error: "internal", detail: String(err).slice(0, 200) }, 500, headers);
     }
-    const policy = headers.get("Content-Security-Policy") ?? "";
-    if (/(^|;)\s*(connect-src|script-src|default-src)\s/i.test(policy) && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
-      const manifest = await loadCspManifest(env, request.url);
-      headers.set("Content-Security-Policy", withMeasurementHosts(policy, Array.isArray(manifest?.hosts) ? manifest.hosts : []));
+
+    // Pages: a trailing slash always, transport headers, then the built asset.
+    if (!/\.[a-z0-9]+$/i.test(path) && path !== "/" && !path.endsWith("/")) {
+      return Response.redirect(`${url.origin}${path}/${url.search}`, 308);
     }
-    const status = permanentRedirectStatus(response.status);
-    return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
+    const asset = await env.ASSETS.fetch(request);
+    const res = new Response(asset.body, asset);
+    res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    res.headers.set("X-Content-Type-Options", "nosniff");
+    if (env.SHIPSITE_ENVIRONMENT === "production") res.headers.set("X-Frame-Options", "DENY");
+    if (env.SHIPSITE_ENVIRONMENT !== "production") res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
   },
 };

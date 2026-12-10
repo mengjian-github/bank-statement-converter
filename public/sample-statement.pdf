@@ -1,0 +1,49 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Length 1034 >>
+stream
+BT /F1 10 Tf 14 TL 40 780 Td
+(FIRST NATIONAL BANK   Statement of account) Tj T*
+(Account holder: Alex Morgan        Statement period: 1 Jun 2026 - 30 Jun 2026) Tj T*
+(Account number: 1234 5678) Tj T*
+() Tj T*
+(Opening balance                         1,250.00) Tj T*
+() Tj T*
+(Date        Description                       Debit      Credit     Balance) Tj T*
+(01 Jun 2026 Salary deposit                                2,400.00   3,650.00) Tj T*
+(03 Jun 2026 Grocery Store                        86.40                 3,563.60) Tj T*
+(05 Jun 2026 Rent payment                      1,150.00                2,413.60) Tj T*
+(09 Jun 2026 INV-2026-001 client payment                 1,260.00     3,673.60) Tj T*
+(14 Jun 2026 Electric utility                     96.20                 3,577.40) Tj T*
+(20 Jun 2026 Card purchase - cafe                18.60                 3,558.80) Tj T*
+(26 Jun 2026 Transfer to savings             500.00                  3,058.80) Tj T*
+() Tj T*
+(Closing balance                         3,058.80) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1395
+%%EOF

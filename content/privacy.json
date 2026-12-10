@@ -113,6 +113,11 @@
           "body": "A PDF or a downloaded Excel or CSV file that never left your device is yours to delete. The site has no copy of it."
         }
       ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "faq": [

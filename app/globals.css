@@ -1,46 +1,695 @@
 @import "tailwindcss";
 @import "./frame-theme.css";
 
-/* This site's stylesheet. It is the site's own file: its engineer writes the
-   look here (the :root colour, font, radius and motion values, the base
-   styles, anything else). The geometry is the platform's: app/frame.css
-   (imported first, by app/layout.tsx and components/Layout.tsx) sets the
-   page's lines, the spacing and type scale and the control sizes, and the
-   line above swaps Tailwind's own scales for its names (p-group, gap-related,
-   text-2, max-w-content; app/frame-theme.css lists them), so p-4, max-w-5xl
-   and md: do not exist here. The block below names Tailwind colour and
-   radius utilities after the site's CSS variables (bg-accent → var(--accent),
-   rounded-control → var(--radius-control), …); a variable the site does not
-   define paints nothing. Rename, extend or delete it as the design needs. */
-@theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-alt: var(--surface-alt);
-  --color-foreground: var(--text);
-  --color-muted: var(--text-muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-on-accent: var(--on-accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-line: var(--accent-line);
-  --color-secondary: var(--secondary);
-  --color-secondary-ink: var(--secondary-ink);
-  --color-secondary-soft: var(--secondary-soft);
-  --color-secondary-line: var(--secondary-line);
-  --color-ok: var(--ok);
-  --color-warn: var(--warn);
-  --color-bad: var(--bad);
-  --color-ok-ink: var(--ok-ink);
-  --color-warn-ink: var(--warn-ink);
-  --color-bad-ink: var(--bad-ink);
-  --color-ok-soft: var(--ok-soft);
-  --color-warn-soft: var(--warn-soft);
-  --color-bad-soft: var(--bad-soft);
-  --color-ok-line: var(--ok-line);
-  --color-warn-line: var(--warn-line);
-  --color-bad-line: var(--bad-line);
+/* Bank Statement Converter — the site's own look.
+   Ground: warm paper (--paper), navy ink, one ledger-green accent (--accent),
+   red (--gap/--bad) for a gap or a failed check.
+   Headings: Newsreader; body: Source Sans 3. Geometry is app/frame.css. */
 
-  --radius-panel: var(--radius);
-  --radius-control: var(--radius-control);
+:root {
+  --background: #f7f1e6;
+  --band: #10243a;
+  --paper: #f7f1e6;
+  --surface: #f4efe4;
+  --surface-alt: #fdfaf3;
+  --field: #fffdf8;
+  --ink: #1c1915;
+  --text: #241f1a;
+  --text-muted: #5f564a;
+  --line: #cfc4b0;
+  --accent: #0e7c63;
+  --accent-ink: #0a5c4b;
+  --on-accent: #fffdf8;
+  --accent-soft: #dcefe8;
+  --accent-line: #9fc8bb;
+  --secondary: #35506b;
+  --secondary-ink: #26405a;
+  --secondary-soft: #e2e8ef;
+  --secondary-line: #b9c6d3;
+  --agree: #1f6b45;
+  --agree-soft: #e2efe7;
+  --agree-line: #b5d0c1;
+  --gap: #9c2b2b;
+  --gap-soft: #f3e0dc;
+  --gap-line: #d8b3ad;  --ok: #1f6b45;
+  --warn: #8a5a13;
+  --bad: #9c2b2b;
+  --ok-ink: #145233;
+  --warn-ink: #6d4510;
+  --bad-ink: #7d1f1f;
+  --ok-soft: #e2efe7;
+  --warn-soft: #f3e9d8;
+  --bad-soft: #f3e0dc;
+  --ok-line: #b5d0c1;
+  --warn-line: #d8c3a0;
+  --bad-line: #d8b3ad;
+  --heading-font: "Newsreader", Georgia, serif;
+  --font: "Source Sans 3", "Noto Sans SC", sans-serif;
+  --radius: 12px;
+  --radius-control: 10px;
+  --space: 8px;
+  --content: 1120px;
+  --measure: 72ch;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent-ink);
+  text-underline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- Chrome ---- */
+
+.ss-header {
+  background: var(--band);
+  color: var(--paper);
+}
+
+.ss-header-nav > a,
+.ss-header-menu > summary {
+  color: var(--paper);
+}
+
+.sc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--heading-font);
+  font-size: 1.11rem;
+  font-weight: 600;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.sc-brand img {
+  border-radius: 6px;
+}
+
+.sc-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sc-header-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sc-header-cta:hover {
+  background: var(--accent-ink);
+}
+
+.sc-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sc-footer-inner {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 40px 24px 28px;
+}
+
+.sc-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 28px 40px;
+}
+
+.sc-footer-title {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-family: var(--font);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sc-footer-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.sc-footer-links a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sc-footer-links a:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
+.sc-footer-note,
+.sc-smallprint {
+  margin: 24px 0 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.sc-smallprint {
+  margin-top: 10px;
+}
+
+/* ---- Tool surface (StatementConverter) ---- */
+
+.conv-drop {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 28px 20px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+  text-align: center;
+  cursor: pointer;
+}
+
+.conv-drop[data-over] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.conv-drop p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.conv-file-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conv-file-btn:hover {
+  border-color: var(--accent);
+}
+
+.conv-chosen {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ss-primary {
+  background: var(--accent);
+}
+
+.ss-primary:hover {
+  background: var(--accent-ink);
+}
+
+.ss-primary:active {
+  background: var(--accent-ink);
+}
+
+/* The result table */
+
+.conv-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+table.conv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.conv-table th,
+.conv-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.conv-table th {
+  background: var(--surface);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.conv-table td.num {
+  text-align: right;
+}
+
+.conv-table tr:last-child td {
+  border-bottom: none;
+}
+
+.conv-table td.unread {
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.conv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+}
+
+.conv-badge[data-verdict="agree"] {
+  background: var(--agree-soft);
+  border: 1.5px solid var(--agree-line);
+  color: var(--ok-ink);
+}
+
+.conv-badge[data-verdict="gap"] {
+  background: var(--gap-soft);
+  border: 1.5px solid var(--gap-line);
+  color: var(--bad-ink);
+}
+
+.conv-dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.conv-dl a,
+.conv-dl button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1.5px solid var(--secondary-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--secondary-ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.conv-dl a:hover,
+.conv-dl button:hover {
+  border-color: var(--secondary-ink);
+}
+
+/* Long copy */
+
+.ss-flow p {
+  max-width: 72ch;
+}
+
+/* Prose links read as links (axe link-in-text-block): underline inside reading text only. */
+.ss-flow p a,
+.ss-flow li a,
+.ss-flow span a,
+.ss-point span a,
+.st-page a:not(.fx-btn):not(.st-dl a) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A narrow header keeps its row inside the screen: the CTA and the account fold
+   away (the drawer holds the pages; overflow at 320px came from the CTA row). */
+@container ss-header (max-width: 63.99rem) {
+  .sc-header-actions {
+    display: none;
+  }
+}
+
+/* The tool is the first screen's protagonist: a roomy dropzone and a full-width
+   primary action, so the frame fills its feature line. */
+
+.st-tool {
+  display: grid;
+  gap: 18px;
+  padding: 26px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.st-input {
+  display: grid;
+  gap: 14px;
+}
+
+.st-drop {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: center;
+  min-height: 15rem;
+  padding: 40px 24px;
+  border: 2px dashed var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--field);
+  text-align: center;
+  color: var(--text-muted);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.st-drop-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.st-drop svg {
+  color: var(--accent-ink);
+}
+
+.st-drop-hint {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+}
+
+/* the native picker stays for keyboard use but is not drawn */
+.st-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.st-choose {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--accent-ink);
+  font: 600 1rem var(--font);
+  cursor: pointer;
+}
+
+.st-choose:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.st-choose:active {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+
+.st-sample {
+  justify-self: start;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-ink);
+  font: 600 0.92rem var(--font);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.st-sample:hover {
+  color: var(--accent);
+}
+
+/* Primary action: one shape and one hue through its states; not ready keeps
+   the fill and fades it, ready is the solid accent, working keeps the fill. */
+.st-primary {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 1.0625rem var(--font);
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.st-primary:hover {
+  background: var(--accent-ink);
+}
+
+.st-primary:active {
+  background: var(--accent-ink);
+}
+
+.st-primary-wait {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.st-primary-wait:hover {
+  background: var(--accent);
+}
+
+.st-primary[aria-busy="true"] {
+  cursor: progress;
+}
+
+.st-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.st-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 200ms ease;
+}
+
+.st-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--bad-soft);
+  border: 1.5px solid var(--bad-line);
+  color: var(--bad-ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* Result */
+
+.st-result {
+  display: grid;
+  gap: 12px;
+}
+
+.st-status {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.st-tablewrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+
+table.st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-table th,
+.st-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 34ch;
+  overflow-wrap: anywhere;
+}
+
+.st-table th {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+}
+
+.st-table td.st-money,
+.st-table th:nth-of-type(n + 3) {
+  text-align: right;
+}
+
+.st-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.st-unread {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--warn-ink);
+}
+
+.st-check {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.st-check-agree {
+  background: var(--agree-soft);
+  border: 1.5px solid var(--agree-line);
+  color: var(--ok-ink);
+}
+
+.st-check-gap {
+  background: var(--bad-soft);
+  border: 1.5px solid var(--bad-line);
+  color: var(--bad-ink);
+}
+
+.st-check:not(.st-check-agree):not(.st-check-gap) {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--text-muted);
+}
+
+.st-figures {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-model {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.st-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.st-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1.5px solid var(--secondary-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--secondary-ink);
+  font: 600 0.95rem var(--font);
+  cursor: pointer;
+}
+
+.st-download:hover {
+  border-color: var(--secondary-ink);
+}
+
+.st-notice {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* Display scale: the headline takes the share of the first screen the board's
+   best take (frame-theme's :where() rules are raised, not fought). */
+:where(.ss-hero) h1 {
+  font-size: clamp(2.5rem, 6.2vw, 4.25rem);
+  line-height: 1.05;
+}
+
+/* Free-launch states: paid plans are announced, nothing to buy today */
+.st-soon {
+  font-size: 0.85rem;
+  color: var(--text-muted, #5f564a);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0;
+  padding: 0.5rem 0;
 }

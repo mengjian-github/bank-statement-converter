@@ -38,9 +38,15 @@ enabled = true
 [env.preview.version_metadata]
 binding = "CF_VERSION_METADATA"
 
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "bsc-preview"
+database_id = "b34e7b27-bbb4-44a2-8092-650ea3173728"
+
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"
 
 [env.production]
 name = "bank-statement-converter"
@@ -58,6 +64,12 @@ enabled = true
 [env.production.version_metadata]
 binding = "CF_VERSION_METADATA"
 
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "bsc-production"
+database_id = "91d9e881-c1f2-4cc0-bec7-b642c59a9e27"
+
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"
