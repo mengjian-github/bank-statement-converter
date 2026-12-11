@@ -83,6 +83,90 @@
       ]
     },
     {
+      "id": "privacy",
+      "title": "Your statement never leaves this device",
+      "body": "Your statement PDF is parsed entirely inside your own browser tab. The file is never uploaded to a server — there is no upload step at all. The page uses PDF.js, a browser library, to read the text layer the bank already printed into the PDF, rebuilds the table from that text, and runs the balance check on the device. Nothing about your statement — the file, the rows, or the balances — leaves your computer before you press download.\n\nThat is the difference from most upload-style converters. On those, the PDF travels to someone else's server, is parsed there, and you trust their storage and retention policy with your banking history. Here there is no server holding the file to trust: the data path is the browser tab you already opened. You can load a statement with your Wi-Fi off, and it still converts exactly as it does with the connection on. What the site logs, and what it does not, is set out on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "supported-banks",
+      "title": "Banks and statements it reads",
+      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers, and online banks and credit unions. The only requirement: the PDF's text must be selectable. Guides for the five banks people ask about most:",
+      "items": [
+        {
+          "title": "Chase",
+          "body": "[Chase statement to Excel](/chase-bank-statement-to-excel/)."
+        },
+        {
+          "title": "Bank of America",
+          "body": "[Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/)."
+        },
+        {
+          "title": "Wells Fargo",
+          "body": "[Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/)."
+        },
+        {
+          "title": "Capital One",
+          "body": "[Capital One statement to Excel](/capital-one-bank-statement-to-excel/)."
+        },
+        {
+          "title": "Citi",
+          "body": "[Citi statement to Excel](/citi-bank-statement-to-excel/)."
+        },
+        {
+          "title": "Credit cards",
+          "body": "Card statements run a balance instead of a per-line one; the [credit card guide](/credit-card-statement-to-excel/) explains what that means for the check. Full coverage: [supported banks](/supported-banks/)."
+        }
+      ]
+    },
+    {
+      "id": "quickbooks-import",
+      "title": "Getting the rows into QuickBooks or Xero",
+      "body": "The download is a spreadsheet you import yourself, and both QuickBooks Online and Xero take the same CSV with the date, description, debit, credit and balance columns this tool saves.\n\nQuickBooks Online: Banking (Transactions > Banking), choose or add the account, **Update > Link bank > Upload from file**, map the columns, and review the lines before you accept them.\n\nXero: Accounting > Bank accounts, **Import a statement**, upload the same CSV, set the date format, map the columns, reconcile as usual.\n\nSeparate debit and credit columns keep each line on the right side of the ledger, and the totals trace back to the statement. The full walkthrough, with QBO and OFX formats, is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
+    },
+    {
+      "id": "methods",
+      "title": "Three ways to turn a statement into a spreadsheet",
+      "body": "There are three routes, and they trade your time against your data:",
+      "items": [
+        {
+          "title": "Retype it by hand",
+          "body": "Copying rows into Excel yourself costs the most time and errors, and nothing checks the result against the statement."
+        },
+        {
+          "title": "Use an upload-style converter",
+          "body": "You upload the PDF to someone else's server and trust their retention policy with your banking history. Nothing says whether the numbers still add up."
+        },
+        {
+          "title": "Convert it here, in the browser",
+          "body": "The PDF never leaves your device, the rows carry the printed balance, and the balance check marks whether the sheet agrees before you download. Free, no sign-up."
+        }
+      ]
+    },
+    {
+      "id": "who-uses-it",
+      "title": "Who converts statements with it",
+      "body": "Built for people whose books depend on a statement:",
+      "items": [
+        {
+          "title": "Bookkeepers",
+          "body": "A client emails a statement PDF; you need its rows in the ledger. The balance mark shows whether the sheet is safe to post."
+        },
+        {
+          "title": "Small-business owners",
+          "body": "A monthly export of the business account into QuickBooks or Xero, with the debit and credit columns already split, so categorising is the only work left."
+        },
+        {
+          "title": "Freelancers filing taxes",
+          "body": "A personal or business statement turned into a spreadsheet your accountant can filter, or a record of the year's transactions kept with the tax return."
+        }
+      ]
+    },
+    {
+      "id": "multi-page",
+      "title": "Multiple pages and several statements",
+      "body": "The free tool converts the first pages of a statement completely — every row on those pages downloads, not a preview. Clearing a whole file or a stack of files in one go (batch drop, all pages per file) is what the paid plans cover. Try the statement in front of you for free; full multi-page and multi-file runs are on [pricing](/pricing/). The per-page behaviour never changes between free and paid — the same parser, the same check, the same columns."
+    },
+    {
       "id": "try-it",
       "title": "Convert a statement now",
       "body": "This bank statement to Excel converter is built for bookkeepers, small-business owners, and freelancers getting a statement ready to file. Drop the PDF above, read the balance mark, and download the sheet."
