@@ -35,6 +35,14 @@ export default function ContactPage({ content }: NativeRouteProps) {
         <Container className="st-pagehead">
           <h1>{contact.h1}</h1>
           <p className="st-lede">{contact.heroText}</p>
+          {(contact as unknown as { lastUpdated?: string }).lastUpdated && (
+            <p className="st-updated">
+              Last updated{" "}
+              <time dateTime={(contact as unknown as { lastUpdated?: string }).lastUpdated}>
+                {(contact as unknown as { lastUpdated?: string }).lastUpdated}
+              </time>
+            </p>
+          )}
         </Container>
 
         {contact.sections

@@ -70,7 +70,7 @@
         },
         {
           "title": "Running balance column",
-          "body": "The balance Bank of America prints after each transaction is carried into the balance column and used for the check."
+          "body": "The sheet keeps the running balance from the statement, so you can see what the account held after each row without rebuilding the figure with a formula."
         },
         {
           "title": "Card accounts",
