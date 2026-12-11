@@ -52,7 +52,7 @@
     {
       "id": "limits",
       "title": "What the converter reads",
-      "body": "It parses PDFs with a text layer — the files your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here. Multi-page statements convert in one pass: drop the whole PDF and rows from every page come out in order. The free tier covers a daily page allowance; heavier use moves to a paid plan on the [pricing](/pricing/) page."
+      "body": "It parses PDFs with a text layer — the files your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here. Multi-page statements convert in one pass: drop the whole PDF and rows from every page come out in order. The free tier covers a daily page allowance; heavier use moves to a paid plan on the [pricing](/pricing/) page. Chase, Bank of America, Wells Fargo, Capital One, Citi and the rest are listed on the [supported banks](/supported-banks/) page."
     },
     {
       "id": "start",

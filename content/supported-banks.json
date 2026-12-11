@@ -11,14 +11,19 @@
   ],
   "sections": [
     {
+      "id": "which-banks-and-cards",
+      "title": "Which banks and cards are supported",
+      "body": "In practice that means the big US banks (Chase, Bank of America, Wells Fargo, Capital One, Citi), card issuers such as American Express and Discover, and the UK banks that generate statement PDFs (HSBC, Barclays, Lloyds, NatWest, Monzo, Starling). Checking, savings and credit card statements all parse the same way."
+    },
+    {
       "id": "how-it-reads",
       "title": "How a bank becomes \"supported\"",
       "body": "There is no per-bank integration to maintain: the converter reads the text layer of any well-formed statement PDF, so a bank is supported when it issues downloadable PDF statements — which all the major banks do. Parsing runs in your browser, so your statements never leave your device; the details are on the [privacy](/privacy/) page."
     },
     {
-      "id": "banks",
-      "title": "Banks and card issuers",
-      "body": "Each entry links to the page written for that institution's statements.",
+      "id": "bank-converter-pages",
+      "title": "Each bank's converter page",
+      "body": "Pick your bank here and open its preset converter: the statement is parsed locally in your browser and balance-checked before you download. Each page below is written for that institution's statements — where to download the PDF, what its layout does differently, and how the export fits its accounts.",
       "table": {
         "caption": "Statement PDFs the converter reads",
         "columns": [
@@ -80,9 +85,27 @@
       }
     },
     {
-      "id": "requirements",
-      "title": "What a statement needs",
-      "body": "A text layer: open the PDF and try to select a line of text. If it selects, the converter can read it. Statements downloaded from a bank's website or app always have one. Scanned paper and photographs do not, and are not read here — the free tier stays a text-layer tool."
+      "id": "per-bank-differences",
+      "title": "What differs from bank to bank",
+      "body": "The table shape is the same everywhere — a date, a description, money in, money out, a running balance — but each bank puts it in a slightly different place:",
+      "items": [
+        {
+          "title": "Where the download lives",
+          "body": "Every bank hides its statements somewhere different: Statements & Documents at Bank of America, Activity → Statements at Chase, Documents & Statements at Wells Fargo. The per-bank pages above walk to each one."
+        },
+        {
+          "title": "Column layouts and the balance column",
+          "body": "Some banks print one amount column signed, others separate debit and credit columns; most print a running balance after each transaction, which the converter carries into the check."
+        },
+        {
+          "title": "Statement periods and page counts",
+          "body": "A monthly statement runs from two to ten pages depending on the bank; the whole PDF converts in one pass, rows in page order."
+        },
+        {
+          "title": "Card statements",
+          "body": "Card issuers run a balance instead of a per-line one; payments and refunds come out as credits. The [credit card statement to Excel](/credit-card-statement-to-excel/) page explains what that means for the check."
+        }
+      ]
     },
     {
       "id": "credit-cards",
@@ -90,9 +113,24 @@
       "body": "Card statements parse like bank statements: transactions in, payments and credits out, one row each. If your card issuer is not listed above, the general converter still reads its PDF as long as the text layer is there."
     },
     {
-      "id": "start",
-      "title": "Try your bank's statement",
-      "body": "The fastest test is the tool itself: scroll to the [converter](/), drop one of your statements, and watch the rows come out with the balance check alongside. Free, no sign-up."
+      "id": "bank-own-export",
+      "title": "Is your bank's own export enough?",
+      "body": "Most banks offer a spreadsheet or accounting export of their own, and for some jobs it is fine. The PDF converter earns its keep when the export falls short: banks limit which periods export as CSV (full months are often PDF-only), the export may drop the running balance you reconcile against, accounting formats like QBO or QIF are not offered for every account, and you need one pass per account rather than one file per period. Downloading the PDF and converting it gives you the complete month, typed columns, and the balance check before download — in your browser, without uploading the statement anywhere."
+    },
+    {
+      "id": "requirements",
+      "title": "What a statement needs",
+      "body": "A text layer: open the PDF and try to select a line of text. If it selects, the converter can read it. Statements downloaded from a bank's website or app always have one. Scanned paper and photographs do not, and are not read here — the free tier stays a text-layer tool."
+    },
+    {
+      "id": "unlisted-banks",
+      "title": "What if your bank isn't listed",
+      "body": "A missing name is not a missing feature: the converter reads any statement PDF with a text layer, whatever the logo on it. Drop the file in and see — if the rows come out and the balance check passes, your bank works."
+    },
+    {
+      "id": "data-handling",
+      "title": "How your statement data is handled",
+      "body": "Parsing runs entirely in your browser: the PDF is read locally, the rows are built on your device, and neither the file nor the extracted data is uploaded to a server — there is no account to sign into for the free tier. Before download, the converter adds up the movements it extracted and compares them with the statement's opening and closing balances, so a dropped or misread row shows as a mismatch on screen rather than in your ledger. The method is written out on the [methodology](/methodology/) page, and the handling detail on the [privacy](/privacy/) page."
     }
   ],
   "faq": [
@@ -103,6 +141,10 @@
     {
       "question": "Do you upload my statement to identify the bank?",
       "answer": "No. Parsing happens in your browser; the statement never leaves your device. That is why there is no per-bank list to be on."
+    },
+    {
+      "question": "Which export formats can I download?",
+      "answer": "Excel (XLSX) and CSV are ready now; the converter is preset for Excel on each bank's page. QBO/OFX export is a planned paid capability, not on sale yet."
     }
   ]
 }

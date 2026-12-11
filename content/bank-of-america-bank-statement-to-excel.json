@@ -12,13 +12,52 @@
   "sections": [
     {
       "id": "getting-statement",
-      "title": "Getting the PDF out of Bank of America",
-      "body": "On bankofamerica.com, open the account, choose Statements & Documents, and download the statement PDF for the period you need. Bank of America's generated statements carry a text layer, so the converter reads them directly — no retyping. The site's spreadsheet export covers limited periods; the PDF statements cover full months."
+      "title": "Where to download the PDF statement in online banking",
+      "body": "On bankofamerica.com, sign in, open the account, and choose Statements & Documents. Each statement period is listed there as a PDF; pick the month you need and download it. The same path exists in the mobile app under the account's documents menu. Bank of America's generated statements carry a text layer, so the converter reads them directly — no retyping. The site's spreadsheet export covers limited periods; the PDF statements cover full months."
+    },
+    {
+      "id": "estatement-vs-pdf",
+      "title": "E-statements versus the PDF layout",
+      "body": "The PDF you download is the paper-faithful statement: the summary box with beginning and ending balance at the top, then the transaction table laid out across pages, with a running balance after every row. What the online screens show is a different view — an activity feed without the summary balances, and often paginated in ways that are hard to capture. Converting from the PDF is what makes the balance check possible, because the PDF is the one format that states the opening and closing balance the transactions must add up to."
+    },
+    {
+      "id": "bofa-own-export",
+      "title": "Bank of America's own QBO/QIF/CSV export, and its tradeoffs",
+      "body": "Bank of America offers spreadsheet and accounting exports of its own from the account's export menu — CSV for spreadsheets, QBO (QuickBooks) and QIF for accounting software. They are worth using when they cover your period and account type, but they fall short in predictable ways:",
+      "items": [
+        {
+          "title": "Limited periods",
+          "body": "Exports are capped to recent months; older periods are PDF-only. The PDF route converts any period you can download."
+        },
+        {
+          "title": "No running balance",
+          "body": "The CSV export drops the running balance column, which is what you reconcile against. Converting the PDF keeps it."
+        },
+        {
+          "title": "Format availability varies by account",
+          "body": "QBO or QIF is not offered for every account type; when the export menu does not list the format you need, the PDF conversion covers it."
+        }
+      ]
     },
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "Drop the Bank of America PDF below, preview the rows, correct any cell, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "body": "This page's preset converter: parse the Bank of America statement PDF locally, correct any cell, and download the Excel file after the balance check passes. Drop the PDF below, preview the rows, fix what needs fixing, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "balance-check",
+      "title": "The opening and closing balance check",
+      "body": "Before download, the converter adds up the movements it extracted and compares them with the statement's opening and closing balances: opening balance plus transactions should equal the closing balance the statement prints. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The running balance Bank of America prints after each transaction is carried into the balance column and used for the check. The method is on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "after-import",
+      "title": "Tidying the workbook after you import it into Excel",
+      "body": "The download opens straight in Excel with typed dates and numbers, so most of the cleanup is already done. What is left is the bookkeeping pass: sort by the date column to put a statement month in order, filter the description column for a payee, and add your own category column beside the debits and credits for your chart of accounts. Because the running balance is kept, a SUM check against it confirms the ledger you build from the sheet still ties to the bank."
+    },
+    {
+      "id": "multi-account",
+      "title": "Statements across several accounts",
+      "body": "A Bank of America relationship often spans checking, savings and a credit card, each issuing its own statement PDF. Each file converts in one pass — a multi-page monthly statement comes out as rows in page order. Convert one account per file so each result carries its own opening and closing balance for the check; card statements run a monthly balance rather than a per-line one, which the [credit card statement to Excel](/credit-card-statement-to-excel/) page explains."
     },
     {
       "id": "bofa-notes",
@@ -38,11 +77,6 @@
           "body": "Bank of America credit card statements parse the same way — see the [credit card statement to Excel](/credit-card-statement-to-excel/) page."
         }
       ]
-    },
-    {
-      "id": "balance-check",
-      "title": "The balance check before download",
-      "body": "The converter adds up the movements it extracted and compares them with the statement's opening and closing balances. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
     },
     {
       "id": "start",
