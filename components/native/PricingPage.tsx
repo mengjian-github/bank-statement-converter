@@ -18,6 +18,12 @@ const CHECKOUT_PLAN: Record<string, string> = {
   Plus: "plus",
   Studio: "studio",
 };
+// The yearly twins of the two subscriptions: every tier for sale carries its
+// own checkout link, monthly and annual alike (pricing contract).
+const ANNUAL_PLAN: Record<string, string> = {
+  Plus: "plus-annual",
+  Studio: "studio-annual",
+};
 type PricingTable = {
   caption: string;
   columns: string[];
@@ -70,7 +76,11 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 const free = item.title === "Free";
                 const lead = item.title === "200-page pack";
                 const plan = CHECKOUT_PLAN[item.title];
+                const annual = ANNUAL_PLAN[item.title];
                 const buy = pricing.ctas.find((c) => c.action === "checkout" && c.product === plan);
+                const buyAnnual = pricing.ctas.find(
+                  (c) => c.action === "checkout" && c.product === annual,
+                );
                 return (
                   <div key={item.title} className={lead ? "st-plan st-plan-lead" : "st-plan"}>
                     <h3>{item.title}</h3>
@@ -88,13 +98,26 @@ export default function PricingPage({ content }: NativeRouteProps) {
                         {pricing.ctas[0]?.label ?? "Start free"}
                       </a>
                     ) : plan ? (
-                      <a
-                        className="fx-btn fx-btn-primary"
-                        data-shipsite-checkout
-                        href={`/api/pay/checkout?plan=${plan}`}
-                      >
-                        {buy?.label ?? "Buy now"}
-                      </a>
+                      <>
+                        <a
+                          className="fx-btn fx-btn-primary"
+                          data-shipsite-checkout
+                          data-product={plan}
+                          href={`/api/pay/checkout?plan=${plan}`}
+                        >
+                          {buy?.label ?? "Buy now"}
+                        </a>
+                        {annual && buyAnnual ? (
+                          <a
+                            className="fx-btn"
+                            data-shipsite-checkout
+                            data-product={annual}
+                            href={`/api/pay/checkout?plan=${annual}`}
+                          >
+                            {buyAnnual.label}
+                          </a>
+                        ) : null}
+                      </>
                     ) : null}
                   </div>
                 );

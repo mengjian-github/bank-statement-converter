@@ -16,6 +16,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
+- 2026-12-11 · Selling is on: Stripe catalog matches the contract (Pack $19 once, Plus $15/mo $150/yr, Studio $29/mo $290/yr), Plus first-month-$9 intro is a real first-time-restricted promotion code (FIRSTMONTH9, coupon $6 off repeati — why: Turns sign-in and payments on for the owner; later runs must not recreate the catalog, coupons or webhook, and must reuse the same price ids/secrets. (from run_52c02144-603)
 - 2026-12-10 · Pricing (contract) supersedes the older $9/150-page owner line: Free $0; 200-page pack $19 once; Plus $15/month (first month $9), $150/year; Studio $29/month, $290/year. Paid cards show "Coming soon" while the site launc — why: Pricing contract in .shipsite/plan/pricing.md lists exactly these; the page sold $126/$244 yearly tiers the contract has, and the build check's pricing_off_contract failed on it. (from run_08ff48b6-f7b)
 
 ## Open issues
