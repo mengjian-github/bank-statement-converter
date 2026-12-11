@@ -21,6 +21,11 @@
       "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the first screen so you can fix it before the file leaves the page."
     },
     {
+      "id": "privacy",
+      "title": "Your statement never leaves your browser",
+      "body": "Parsing runs entirely on your machine. The PDF is not uploaded to a server at any point, which is why the free tier can run without an account. What this means for your data in detail is on the [privacy](/privacy/) page."
+    },
+    {
       "id": "text-layer",
       "title": "Text-layer PDFs only",
       "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. Say so plainly: if your PDF is an image, this tool cannot parse it."
@@ -45,6 +50,21 @@
         {
           "title": "Xero",
           "body": "In the bank account, choose 'Import a bank statement', upload the CSV, and confirm the date and amount column mapping in the import preview."
+        }
+      ]
+    },
+    {
+      "id": "who-uses",
+      "title": "Who converts statements to CSV",
+      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it.",
+      "items": [
+        {
+          "title": "A loan or mortgage application",
+          "body": "Lenders ask for statements as readable tables, not as a fifteen-page PDF. Converting the last three months to CSV gives the underwriter one clean file instead of a scan, and the balance check means the totals you hand over match the statement to the cent."
+        },
+        {
+          "title": "Rebuilding a missing month",
+          "body": "When an accounting file has a gap — a month nobody imported — the statement PDF for that month converts on its own and fills the hole without touching the rows already entered around it."
         }
       ]
     },
@@ -95,7 +115,7 @@
       "items": [
         {
           "title": "One card, one file",
-          "body": "Convert each card statement as its own file rather than merging several into one PDF first — the balance check runs per statement, so each file reconciles on its own and a mismatch points at the one card it came from."
+          "body": "Keep one file per card statement — the same per-statement rule the merge guide above gives for bank accounts applies to cards too."
         }
       ]
     },
@@ -108,7 +128,7 @@
   "faq": [
     {
       "question": "Does the converter work with scanned statements?",
-      "answer": "No. Only PDFs with a text layer are parsed — scanned paper statements and photos are not read."
+      "answer": "No. What to do instead: download the statement PDF from your bank's website rather than scanning or photographing the paper — banks generate those downloads with the text layer this tool reads."
     },
     {
       "question": "Where do the free and paid page limits live?",

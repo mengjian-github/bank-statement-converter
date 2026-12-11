@@ -368,6 +368,7 @@ async function handlePay(path, request, env, headers, origin) {
           price_usd: p.price_usd,
           period: p.period,
           monthly_pages: p.monthly_pages,
+          ...(p.daily_pages ? { daily_pages: p.daily_pages } : {}),
           max_pages_per_file: p.max_pages_per_file,
           max_batch_files: p.max_batch_files,
           scanned: p.scanned,
@@ -376,7 +377,22 @@ async function handlePay(path, request, env, headers, origin) {
         },
       ]),
     );
-    return json({ plans, ...(u ? { current: { tier: u.tier, pages_remaining: u.remaining } } : {}) }, 200, headersOut);
+    // Every caller sees the limits of their own plan — a signed-out visitor
+    // is on the free plan, so its limits (never null) answer with the usage
+    // row when there is one, and with the free plan's own numbers when not.
+    const tier = u && PLANS[u.tier] ? u.tier : "free";
+    const own = PLANS[tier];
+    const current = {
+      tier,
+      pages_remaining: u ? u.remaining : own.daily_pages ?? own.monthly_pages,
+      monthly_pages: own.monthly_pages,
+      daily_pages: own.daily_pages ?? null,
+      max_pages_per_file: own.max_pages_per_file,
+      max_batch_files: own.max_batch_files,
+      scanned: own.scanned,
+      formats: own.formats,
+    };
+    return json({ plans, current }, 200, headersOut);
   }
 
   if (path === "/api/pay/checkout") {
