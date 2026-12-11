@@ -8,7 +8,25 @@
     {
       "id": "refund",
       "title": "Refund",
-      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
+      "body": "Paid plans are not on sale yet. When they launch, the terms below will apply.",
+      "items": [
+        {
+          "title": "Where payment happens",
+          "body": "Payments will be taken by a hosted payment provider; this site will never see or store your card details. Prices and any tax that applies will be shown at checkout."
+        },
+        {
+          "title": "Billing and cancellation",
+          "body": "A subscription will be billed in advance for the period you choose and will renew until you cancel. You will be able to cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid."
+        },
+        {
+          "title": "Refunds",
+          "body": "Within 14 days of a charge, if you have not used the paid allowance that charge covers, you can ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion."
+        },
+        {
+          "title": "Your rights",
+          "body": "Nothing here limits the rights you have under the consumer law of where you live."
+        }
+      ]
     },
     {
       "id": "non-affiliation",

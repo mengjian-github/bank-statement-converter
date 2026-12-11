@@ -33,19 +33,19 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "A paid plan is billed by Stripe. The price, the monthly page allowance, and the file limits are the figures on the [pricing page](/pricing/).",
+      "body": "Paid plans are not on sale yet. When they launch they will be billed by Stripe, and the price, the monthly page allowance, and the file limits will be the figures on the [pricing page](/pricing/).",
       "items": [
         {
           "title": "Plus",
-          "body": "Plus is $15 a month, or $150 a year. It includes 80 pages a month, up to 30 pages in one file, and up to 20 files in one drop. New customers pay $9 for the first month."
+          "body": "Plus will be $15 a month, or $150 a year. It will include 80 pages a month, up to 30 pages in one file, and up to 20 files in one drop. New customers will pay $9 for the first month."
         },
         {
           "title": "Studio",
-          "body": "Studio is $29 a month, or $290 a year. It includes 250 pages a month, up to 50 pages in one file, and up to 50 files in one drop."
+          "body": "Studio will be $29 a month, or $290 a year. It will include 250 pages a month, up to 50 pages in one file, and up to 50 files in one drop."
         },
         {
           "title": "The 200-page pack",
-          "body": "The 200-page pack is $19 once, for 200 pages, with up to 30 pages in one file and up to 20 files in one drop."
+          "body": "When it launches, the 200-page pack will be $19 once, for 200 pages, with up to 30 pages in one file and up to 20 files in one drop."
         }
       ]
     },
@@ -83,7 +83,7 @@
     },
     {
       "question": "Can the owner change a plan's page allowance?",
-      "answer": "A change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
+      "answer": "Once paid plans are on sale, a change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
     },
     {
       "question": "What law applies to a dispute about a charge?",
@@ -138,7 +138,7 @@
             "name": "Can the owner change a plan's page allowance?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
+              "text": "Once paid plans are on sale, a change is shown on the pricing page before it applies to a new purchase. A period you have already paid for keeps the allowance you bought."
             }
           },
           {

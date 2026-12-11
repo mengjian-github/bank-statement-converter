@@ -1,8 +1,8 @@
 {
   "title": "Refunds — Bank Statement Converter",
-  "description": "Refund terms for Plus, Studio, and the 200-page pack on Bank Statement Converter. Cancel before renewal. Unused pack pages are not refunded as cash.",
+  "description": "Refund terms for the planned paid plans (Plus, Studio, and the 200-page pack) on Bank Statement Converter. Paid plans are not on sale yet; these terms apply when they launch.",
   "h1": "Refunds",
-  "heroText": "Paid plans are billed through Stripe. You can cancel a subscription before the next renewal, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
+  "heroText": "Paid plans are not on sale yet — the free tool needs no account or card. When they launch, billing runs through Stripe: you can cancel a subscription before the next renewal, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
   "ctas": [
     {
       "label": "Ask about a charge",
@@ -14,26 +14,26 @@
     {
       "id": "subscriptions",
       "title": "Subscriptions",
-      "body": "Plus and Studio renew until you cancel. Cancel in the billing portal before the next renewal date. Access continues through the end of the period you have already paid.",
+      "body": "When subscriptions launch, Plus and Studio will renew until you cancel. Cancel in the billing portal before the next renewal date. Access continues through the end of the period you have already paid.",
       "items": [
         {
           "title": "Plus",
-          "body": "Plus is $15 a month, or $150 a year. New customers pay $9 for the first month, then $15 a month. Cancelling stops the next renewal. It does not refund the month or year already under way."
+          "body": "Plus will be $15 a month, or $150 a year. New customers pay $9 for the first month, then $15 a month. Cancelling stops the next renewal. It does not refund the month or year already under way."
         },
         {
           "title": "Studio",
-          "body": "Studio is $29 a month, or $290 a year. The same cancel-before-renewal rule applies. Unused pages in a month are not refunded as cash."
+          "body": "Studio will be $29 a month, or $290 a year. The same cancel-before-renewal rule applies. Unused pages in a month are not refunded as cash."
         },
         {
           "title": "Where to cancel",
-          "body": "The billing portal is the Stripe customer portal linked from your account. Cancellation there is the record the owner uses."
+          "body": "The billing portal will be the Stripe customer portal linked from your account. Cancellation there is the record the owner uses."
         }
       ]
     },
     {
       "id": "the-pack",
       "title": "The 200-page pack",
-      "body": "The 200-page pack is a one-time charge of $19 for 200 pages. It does not renew.",
+      "body": "When it launches, the 200-page pack will be a one-time charge of $19 for 200 pages. It does not renew.",
       "items": [
         {
           "title": "Unused pages",
@@ -64,7 +64,7 @@
   "faq": [
     {
       "question": "Does writing about a charge cancel the plan?",
-      "answer": "No. A message about a charge is not a cancellation. Plus and Studio keep renewing until the cancellation is made in the billing portal."
+      "answer": "No. A message about a charge is not a cancellation. Once subscriptions are on sale, Plus and Studio will renew until the cancellation is made in the billing portal."
     },
     {
       "question": "Who should send the request?",
@@ -115,7 +115,7 @@
             "name": "Does writing about a charge cancel the plan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A message about a charge is not a cancellation. Plus and Studio keep renewing until the cancellation is made in the billing portal."
+              "text": "No. A message about a charge is not a cancellation. Once subscriptions are on sale, Plus and Studio will renew until the cancellation is made in the billing portal."
             }
           },
           {
