@@ -131,7 +131,7 @@
     },
     {
       "question": "Can I use the converter without an account?",
-      "answer": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account is used when you buy a plan or ask the site to remember one."
+      "answer": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account would be used to buy a plan once plans open, or to ask the site to remember one."
     }
   ],
   "schema": {
@@ -190,7 +190,7 @@
             "name": "Can I use the converter without an account?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account is used when you buy a plan or ask the site to remember one."
+              "text": "Yes. Opening a text-based PDF and downloading Excel or CSV does not require an account. An account would be used to buy a plan once plans open, or to ask the site to remember one."
             }
           }
         ]

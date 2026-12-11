@@ -19,7 +19,7 @@ _(none yet)_
 - 2026-12-10 · Pricing (contract) supersedes the older $9/150-page owner line: Free $0; 200-page pack $19 once; Plus $15/month (first month $9), $150/year; Studio $29/month, $290/year. Paid cards show "Coming soon" while the site launc — why: Pricing contract in .shipsite/plan/pricing.md lists exactly these; the page sold $126/$244 yearly tiers the contract has, and the build check's pricing_off_contract failed on it. (from run_08ff48b6-f7b)
 
 ## Open issues
-_(none yet)_
+- 2026-12-11 · Plus "first month $9" intro is copy-only: worker.mjs checkout has no coupon/promotion-code logic; a first-time-restricted Stripe coupon ($6 off first month, promotion code, metadata shipsite_intro) must be created and ap — why: grep of worker.mjs for promo/coupon/intro returns nothing; the pricing contract requires the intro made the platform's own way, first-time buyers only. (from run_89c8c341-274)
 
 ## Lessons
 _(none yet)_

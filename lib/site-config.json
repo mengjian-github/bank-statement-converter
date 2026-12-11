@@ -1,6 +1,6 @@
 {
   "title": "Bank Statement Converter",
-  "description": "Convert a text-layer bank statement PDF to Excel or CSV in your browser. See whether the opening balance, transactions, and closing balance agree before you download.",
+  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (200-page pack, Plus, Studio) are announced but not open for purchase yet.",
   "brandName": "Bank Statement Converter",
   "domain": "bank-statement-converter.shipsite-preview.dev",
   "language": "en",
@@ -48,7 +48,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Bank Statement Converter Pricing",
-      "description": "Free in the browser. Plus is $15 a month, $9 your first month, or $150 a year. Studio is $29 a month or $290 a year. A 200-page pack is $19 once.",
+      "description": "Free in the browser, 3 pages a day, no sign-up. The 200-page pack, Plus and Studio are announced with planned prices but are not open for purchase yet.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",

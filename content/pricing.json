@@ -1,6 +1,6 @@
 {
   "title": "Bank Statement Converter Pricing",
-  "description": "Free in the browser, 3 pages a day, no sign-up — that is what you can buy today. Paid plans (a $19 one-time 200-page pack, Plus $15 a month, Studio $29 a month) are planned and not on sale yet.",
+  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (a 200-page pack, Plus and Studio) are announced with their planned prices but are not open for purchase yet.",
   "h1": "Pricing",
   "heroText": "The free tool is the product today, and it is the only thing on sale. Paid plans are coming soon — the prices below are the plan, not a live checkout.",
   "ctas": [
@@ -15,7 +15,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The cards below are the whole price list. For comparison, DocuClipper sells 60 pages for $29. Subscriptions buy a monthly pile.",
+      "body": "The cards below are the planned prices. Paid checkout is not open yet — only Free is usable today. For comparison, DocuClipper sells 60 pages for $29.",
       "items": [
         {
           "title": "Free",
@@ -27,11 +27,11 @@
         },
         {
           "title": "Plus",
-          "body": "For one or two banks, every month. $15 a month, 500 pages; your first month is $9. Billed yearly at $150, about 17% less."
+          "body": "Planned for one or two banks, every month. $15 a month, 500 pages; the first month would be $9. Billed yearly at $150, about 17% less."
         },
         {
           "title": "Studio",
-          "body": "For a bookkeeper clearing several clients. $29 a month, 1,500 pages. Billed yearly at $290, about 17% less."
+          "body": "Planned for a bookkeeper clearing several clients. $29 a month, 1,500 pages. Billed yearly at $290, about 17% less."
         }
       ]
     },
@@ -115,13 +115,13 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Paid plans are not on sale yet, so there is no checkout today. When they launch, checkout is hosted by Stripe and refund terms are on the [refunds](/refunds/) page."
+      "body": "Paid plans are not on sale yet, so there is no checkout today. When they launch, checkout is hosted by Stripe and refund terms are on the [refunds](/refunds/) page. Data practices are on the [privacy](/privacy/) page, and the rules a paid plan follows are on the [terms](/terms/) page."
     }
   ],
   "faq": [
     {
       "question": "What do I pay today?",
-      "answer": "Today, nothing: the free tool needs no account and no card, and it is the only thing on sale. When the paid plans launch, the 200-page pack will be $19 once with nothing renewing, Plus $15 a month with the first month at $9, and Studio $29 a month; billed yearly they are $150 and $290, about 17% less. Tax will be stated at checkout."
+      "answer": "Nothing today: only the free tool is open, and it needs no sign-up. The paid plans below are announced but not open for purchase yet — when they open, their prices and checkout appear on this page."
     },
     {
       "question": "Do pages expire?",
@@ -137,7 +137,7 @@
     },
     {
       "question": "What does the pack include that Free does not?",
-      "answer": "Everything the free tier leaves out: file batches, image-only scans, and the QBO/OFX export — all included in the $19 pack, and in Plus and Studio."
+      "answer": "Everything the free tier leaves out: file batches, image-only scans, and the QBO/OFX export — all included in the paid plans once they open."
     }
   ],
   "schema": {
@@ -156,41 +156,6 @@
             "@type": "Offer",
             "name": "Free",
             "price": "0",
-            "priceCurrency": "USD",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "200-page pack",
-            "price": "19",
-            "priceCurrency": "USD",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Plus",
-            "price": "15",
-            "priceCurrency": "USD",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Plus yearly",
-            "price": "150",
-            "priceCurrency": "USD",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "29",
-            "priceCurrency": "USD",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio yearly",
-            "price": "290",
             "priceCurrency": "USD",
             "url": "https://site.example/pricing/"
           }

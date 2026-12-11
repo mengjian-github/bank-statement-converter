@@ -2,7 +2,7 @@
   "title": "Refunds — Bank Statement Converter",
   "description": "Refund terms for the planned paid plans (Plus, Studio, and the 200-page pack) on Bank Statement Converter. Paid plans are not on sale yet; these terms apply when they launch.",
   "h1": "Refunds",
-  "heroText": "Paid plans are not on sale yet — the free tool needs no account or card. When they launch, billing runs through Stripe: you can cancel a subscription before the next renewal, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
+  "heroText": "Paid plans, once checkout opens, are billed through Stripe. You can cancel a subscription before the next renewal, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
   "ctas": [
     {
       "label": "Ask about a charge",
@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Plus",
-          "body": "Plus will be $15 a month, or $150 a year. New customers pay $9 for the first month, then $15 a month. Cancelling stops the next renewal. It does not refund the month or year already under way."
+          "body": "Plus will be $15 a month, or $150 a year. New customers will pay $9 for the first month, then $15 a month. Cancelling stops the next renewal. It does not refund the month or year already under way."
         },
         {
           "title": "Studio",
