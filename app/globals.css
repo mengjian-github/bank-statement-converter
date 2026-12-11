@@ -632,6 +632,45 @@ table.st-table {
   border-bottom: none;
 }
 
+.st-list {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.st-list-item dt {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.st-list-item dd {
+  margin: 2px 0 0;
+  color: var(--muted, inherit);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.st-faq-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 0 0 8px;
+}
+
+.st-faq-item summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.st-faq-item[open] {
+  padding-bottom: 12px;
+}
+
+.st-faq-item p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+
 .st-unread {
   margin: 0;
   font-size: 0.88rem;

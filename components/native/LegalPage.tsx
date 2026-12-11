@@ -8,12 +8,25 @@ import siteConfig from "@/lib/site-config.json";
 import type { SiteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 
-type SectionBody = { id: string; title: string; body: string };
+type Item = { title: string; body: string };
+type TableSpec = {
+  caption: string;
+  columns: string[];
+  rows: { cells: string[] }[];
+};
+type SectionBody = {
+  id: string;
+  title: string;
+  body: string;
+  items?: Item[];
+  table?: TableSpec;
+};
 type LegalContent = {
   h1: string;
   heroText: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
+  faq?: { question: string; answer: string }[];
 };
 
 export default function LegalPage({ route, content }: NativeRouteProps) {
@@ -48,8 +61,59 @@ export default function LegalPage({ route, content }: NativeRouteProps) {
                 <Inline text={paragraph} />
               </p>
             ))}
+            {section.items?.length ? (
+              <dl className="st-list">
+                {section.items.map((item) => (
+                  <div key={item.title} className="st-list-item">
+                    <dt>{item.title}</dt>
+                    <dd>
+                      <Inline text={item.body} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {section.table ? (
+              <div className="fx-scroll">
+                <table className="st-table">
+                  <caption>{section.table.caption}</caption>
+                  <thead>
+                    <tr>
+                      {section.table.columns.map((col) => (
+                        <th key={col} scope="col">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.table.rows.map((row, i) => (
+                      <tr key={i}>
+                        {row.cells.map((cell, j) => (
+                          <td key={j}>
+                            <Inline text={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
           </Section>
         ))}
+        {page.faq?.length ? (
+          <Section id="faq" title="Questions and answers">
+            {page.faq.map((entry) => (
+              <details key={entry.question} className="st-faq-item">
+                <summary>{entry.question}</summary>
+                <p>
+                  <Inline text={entry.answer} />
+                </p>
+              </details>
+            ))}
+          </Section>
+        ) : null}
       </main>
       <SiteFooter config={siteConfig as unknown as SiteConfig} />
     </div>
