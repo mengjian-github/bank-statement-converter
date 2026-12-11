@@ -107,7 +107,7 @@
     },
     {
       "question": "Can I export a bank statement to Excel, CSV, or QBO/OFX?",
-      "answer": "Excel (XLSX), CSV, and QBO/OFX for QuickBooks import all download from the same result — one statement, four formats."
+      "answer": "Excel (XLSX) and CSV download from the same result today. QBO/OFX for QuickBooks import is part of the paid plans and is not on sale yet, so it is not offered as a download now."
     },
     {
       "question": "Does it work with Chase, Bank of America, Wells Fargo, HSBC, or Barclays statements?",
@@ -175,7 +175,7 @@
             "name": "Can I export a bank statement to Excel, CSV, or QBO/OFX?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Excel (XLSX), CSV, and QBO/OFX all download from the same result."
+              "text": "Excel (XLSX) and CSV download from the same result. QBO/OFX is a paid-plan capability and is not on sale yet."
             }
           },
           {

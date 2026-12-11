@@ -1,0 +1,108 @@
+{
+  "title": "Supported Banks and Statements — PDF Converter Coverage",
+  "description": "The banks and card issuers whose statement PDFs this converter reads, and what a statement needs to have — a text layer — for the browser-side parsing to work.",
+  "h1": "Supported Banks and Statements",
+  "heroText": "The converter parses statement PDFs with a text layer — the kind your bank generates when you download a statement online. That covers the major US and UK banks and card issuers listed below; what matters is the file, not the logo on it.",
+  "ctas": [
+    {
+      "label": "Convert a statement",
+      "href": "/#tool"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-reads",
+      "title": "How a bank becomes \"supported\"",
+      "body": "There is no per-bank integration to maintain: the converter reads the text layer of any well-formed statement PDF, so a bank is supported when it issues downloadable PDF statements — which all the major banks do. Parsing runs in your browser, so your statements never leave your device; the details are on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "banks",
+      "title": "Banks and card issuers",
+      "body": "Each entry links to the page written for that institution's statements.",
+      "table": {
+        "caption": "Statement PDFs the converter reads",
+        "columns": [
+          "Institution",
+          "Statements",
+          "Dedicated page"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Chase",
+              "Checking, savings and credit card PDFs",
+              "[Chase statement to Excel](/chase-bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "Bank of America",
+              "Checking, savings and credit card PDFs",
+              "[Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "Wells Fargo",
+              "Checking, savings and credit card PDFs",
+              "[Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "Capital One",
+              "360 bank accounts and card PDFs",
+              "[Capital One statement to Excel](/capital-one-bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "Citi",
+              "Banking and credit card PDFs",
+              "[Citi statement to Excel](/citi-bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "HSBC, Barclays, Lloyds, NatWest, Monzo, Starling",
+              "UK bank statement PDFs",
+              "The general [Excel converter](/bank-statement-to-excel/)"
+            ]
+          },
+          {
+            "cells": [
+              "Amex, Discover and other card issuers",
+              "Credit card statement PDFs",
+              "[Credit card statement to Excel](/credit-card-statement-to-excel/)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "requirements",
+      "title": "What a statement needs",
+      "body": "A text layer: open the PDF and try to select a line of text. If it selects, the converter can read it. Statements downloaded from a bank's website or app always have one. Scanned paper and photographs do not, and are not read here — the free tier stays a text-layer tool."
+    },
+    {
+      "id": "credit-cards",
+      "title": "Credit card statements",
+      "body": "Card statements parse like bank statements: transactions in, payments and credits out, one row each. If your card issuer is not listed above, the general converter still reads its PDF as long as the text layer is there."
+    },
+    {
+      "id": "start",
+      "title": "Try your bank's statement",
+      "body": "The fastest test is the tool itself: scroll to the [converter](/), drop one of your statements, and watch the rows come out with the balance check alongside. Free, no sign-up."
+    }
+  ],
+  "faq": [
+    {
+      "question": "My bank isn't listed — will it work?",
+      "answer": "Almost certainly yes, if your bank offers downloadable PDF statements with selectable text. Drop one in and see."
+    },
+    {
+      "question": "Do you upload my statement to identify the bank?",
+      "answer": "No. Parsing happens in your browser; the statement never leaves your device. That is why there is no per-bank list to be on."
+    }
+  ]
+}

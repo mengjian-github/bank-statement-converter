@@ -28,13 +28,15 @@ type ToolVariantContent = {
   faq: { question: string; answer: string }[];
 };
 
-export default function ToolVariantPage({ content }: NativeRouteProps) {
+export default function ToolVariantPage({ route, content }: NativeRouteProps) {
   const page = content as unknown as ToolVariantContent;
   const t = uiStringsFor(siteConfig.language ?? "en");
+  // The export the page's converter is preset for, named on the closing action.
+  const exportName = route.path.includes("excel") ? "Excel" : "CSV";
 
   return (
     <div className="st-page">
-      <SiteHeader config={siteConfig as unknown as SiteConfig} currentPath="/bank-statement-to-csv/" />
+      <SiteHeader config={siteConfig as unknown as SiteConfig} currentPath={route.path} />
       <main id="main">
         <HeroTool id="tool" title={page.h1} lead={page.heroText}>
           <StatementConverter t={t} />
@@ -52,7 +54,7 @@ export default function ToolVariantPage({ content }: NativeRouteProps) {
                   line={<Inline text={section.body} />}
                   action={
                     <a className="fx-btn fx-btn-primary" href="#tool">
-                      Convert to CSV
+                      Convert to {exportName}
                     </a>
                   }
                 />

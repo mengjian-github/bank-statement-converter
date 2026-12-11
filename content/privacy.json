@@ -22,7 +22,7 @@
         },
         {
           "title": "The rows",
-          "body": "Date, description, debit, credit, and balance are produced on your device. The Excel or CSV file is saved there when you download it."
+          "body": "Date, description, debit, credit, and balance are produced on your device. The Excel or CSV file is saved there when you download it — the same browser-only pass described on the [bank statement to Excel](/bank-statement-to-excel/) page."
         },
         {
           "title": "The balance check",

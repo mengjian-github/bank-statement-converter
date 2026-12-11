@@ -1,0 +1,59 @@
+{
+  "title": "Citi Statement to Excel — Convert PDF to XLSX",
+  "description": "Convert a Citi bank statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+  "h1": "Convert a Citi Statement to Excel",
+  "heroText": "Download your statement PDF from Citi, drop it here, and get an Excel workbook with date, description, debit, credit and running balance — parsed in your browser so the statement never leaves your device, and checked against the opening and closing balances before you download.",
+  "ctas": [
+    {
+      "label": "See plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "getting-statement",
+      "title": "Getting the PDF out of Citi",
+      "body": "On citi.com, open the account, choose Statements, and download the statement PDF. Citi's generated statements carry a text layer, so the converter reads them directly — no retyping."
+    },
+    {
+      "id": "converter",
+      "title": "The converter, preset for Excel",
+      "body": "Drop the Citi PDF below, preview the rows, correct any cell, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "citi-notes",
+      "title": "Citi details the converter handles",
+      "body": "Details from Citi statements the converter already handles.",
+      "items": [
+        {
+          "title": "Multi-page statements",
+          "body": "A Citi monthly statement runs several pages; drop the whole PDF and rows come out in page order."
+        },
+        {
+          "title": "Card accounts",
+          "body": "Citi credit card statements parse the same way — see the [credit card statement to Excel](/credit-card-statement-to-excel/) page."
+        }
+      ]
+    },
+    {
+      "id": "balance-check",
+      "title": "The balance check before download",
+      "body": "The converter adds up the movements it extracted and compares them with the statement's opening and closing balances. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "start",
+      "title": "Convert your statement now",
+      "body": "Scroll back to the converter, drop your Citi PDF, and download the Excel workbook."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does it read scanned Citi statements?",
+      "answer": "No — only text-layer PDFs. Statements downloaded from Citi online work; photographed or scanned paper does not."
+    },
+    {
+      "question": "Other banks?",
+      "answer": "Chase, Bank of America, Wells Fargo, Capital One and more are listed on the [supported banks](/supported-banks/) page."
+    }
+  ]
+}

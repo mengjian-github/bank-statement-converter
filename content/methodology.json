@@ -1,0 +1,68 @@
+{
+  "title": "Balance Check Methodology — How Conversions Are Verified",
+  "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
+  "h1": "How the Balance Check Works",
+  "heroText": "Every conversion is verified before you download: the movements the parser extracted are added up and compared with the opening and closing balances printed on the statement itself. This page writes out the method, so you know exactly what the check proves — and what it cannot.",
+  "ctas": [
+    {
+      "label": "Convert a statement",
+      "href": "/#tool"
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-check",
+      "title": "The check itself",
+      "body": "A bank statement states three things you can hold it to: the balance before the period, the balance after it, and a movement for each transaction. If the extraction is complete and correct, opening balance plus the signed sum of every movement must equal the closing balance. The converter runs that arithmetic on every conversion, in your browser, and shows the result before the download button matters."
+    },
+    {
+      "id": "pass",
+      "title": "When the check passes",
+      "body": "Opening plus movements equals closing, to the cent. That does not prove each description was read perfectly — it proves the money is accounted for: no row is missing its amount, none was invented, and the sign of each debit and credit agrees with the statement's own running balance."
+    },
+    {
+      "id": "fail",
+      "title": "When the check fails",
+      "body": "A mismatch is flagged on screen with the amounts: what the statement says the period moved, what the extracted rows sum to, and the difference. The usual causes are a row split across a page break, a balance-only line misread as a transaction, or a currency symbol eaten by the layout. Each is fixed on the preview before you download, and the check re-runs as you edit."
+    },
+    {
+      "id": "local",
+      "title": "Where the arithmetic runs",
+      "body": "Entirely in your browser, on the parsed text. The statement PDF is never uploaded — there is no server-side step to send it to — which is also why the free tier can run without an account. The privacy implications are on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "limits",
+      "title": "What the check cannot catch",
+      "body": "Known limits of the balance check, stated plainly.",
+      "items": [
+        {
+          "title": "Description typos",
+          "body": "A misread payee name that keeps its amount and date still passes the balance check. Scan the description column once before you commit the file."
+        },
+        {
+          "title": "Offsetting errors",
+          "body": "A debit read as a credit and another credit read as a debit can cancel out arithmetically. Rare, but the running-balance column comparison is the second line of defence."
+        },
+        {
+          "title": "Scanned statements",
+          "body": "No text layer, no extraction, no check — scanned files are outside this tool entirely."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Run it on your statement",
+      "body": "Scroll to the [converter](/), drop a statement, and watch the check report alongside the rows. It runs on every conversion, free, before you download."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do paid plans get a different check?",
+      "answer": "No — the same balance check runs on every conversion, free or paid. Paid plans change page allowances and export options, listed on the [pricing](/pricing/) page."
+    },
+    {
+      "question": "Why does the check matter more than row count?",
+      "answer": "A row count only tells you how many rows came out, not whether they are the right rows. The balance tie to the statement's own numbers is the only check that does not depend on trusting the parser."
+    }
+  ]
+}

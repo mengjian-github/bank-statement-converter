@@ -1,0 +1,54 @@
+{
+  "title": "Credit Card Statement to Excel — Convert PDF to XLSX",
+  "description": "Convert a credit card statement PDF to Excel in your browser. Nothing is uploaded; purchases, payments and credits in typed columns with a balance check before download.",
+  "h1": "Convert a Credit Card Statement to Excel",
+  "heroText": "Drop a text-layer credit card statement PDF and download an Excel workbook — purchases, payments, refunds and fees as typed rows with dates, descriptions and amounts, parsed in your browser so the statement never leaves your device, and checked against the balance the card prints before you download.",
+  "ctas": [
+    {
+      "label": "See plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "converter",
+      "title": "The converter, preset for Excel",
+      "body": "The tool below is set to XLSX export. Drop your card statement PDF, preview the rows, correct any cell, and download. Parsing runs on your device — the file is never uploaded, which is what lets the free tier run without an account. Data handling is on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "card-rows",
+      "title": "What card statements turn into",
+      "body": "Purchases, payments, refunds, interest and fees each become one row: date, description, and the amount as a debit (money out) or credit (money back). Card statements print a new balance rather than a running balance on many issuers; where a running balance is printed, the converter carries it into the balance column and uses it for the check."
+    },
+    {
+      "id": "issuers",
+      "title": "Issuers this covers",
+      "body": "Amex, Chase cards, Citi, Capital One, Bank of America, Discover and other issuers that generate downloadable PDF statements — the text layer is what matters, not the issuer. Issuer-specific pages live under [supported banks](/supported-banks/)."
+    },
+    {
+      "id": "who-uses",
+      "title": "Who converts card statements",
+      "body": "Small-business owners splitting personal and business spend on one card, bookkeepers reconciling company cards each month, and freelancers pulling a year of card statements into one sheet for tax time — categorising spend is easy once the rows are sortable."
+    },
+    {
+      "id": "balance-check",
+      "title": "The balance check before download",
+      "body": "The converter adds up the movements it extracted and compares them with the balances the statement prints. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "start",
+      "title": "Convert your statement now",
+      "body": "Scroll back to the converter, drop your card statement PDF, and download the Excel workbook."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I import the result into QuickBooks?",
+      "answer": "Yes — download CSV instead of XLSX and use QBO's file upload; the steps are on the [QuickBooks import guide](/bank-statement-to-quickbooks/)."
+    },
+    {
+      "question": "Does it read scanned card statements?",
+      "answer": "No — only text-layer PDFs. Statements downloaded from the issuer's site work; photographed or scanned paper does not."
+    }
+  ]
+}
