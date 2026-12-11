@@ -13,37 +13,52 @@
     {
       "id": "getting-statement",
       "title": "Getting the PDF out of Citi",
-      "body": "On citi.com, open the account, choose Statements, and download the statement PDF. Citi's generated statements carry a text layer, so the converter reads them directly — no retyping."
+      "body": "On citi.com, open the account, choose Statements, and download the statement PDF. Citi's generated statements carry a text layer, so the converter reads them directly — no retyping. Older statements sit in the same statement archive, so a prior year converts exactly like the current month."
     },
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "Drop the Citi PDF below, preview the rows, correct any cell, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "body": "The converter on this page reads a Citi statement PDF's text layer and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
     },
     {
-      "id": "citi-notes",
-      "title": "Citi details the converter handles",
-      "body": "Details from Citi statements the converter already handles.",
-      "items": [
-        {
-          "title": "Multi-page statements",
-          "body": "A Citi monthly statement runs several pages; drop the whole PDF and rows come out in page order."
-        },
-        {
-          "title": "Card accounts",
-          "body": "Citi credit card statements parse the same way — see the [credit card statement to Excel](/credit-card-statement-to-excel/) page."
-        }
-      ]
+      "id": "structure",
+      "title": "How a Citi statement is built: broken description lines and on-page subtotals",
+      "body": "Citi prints each account's transactions as a tight two-column table — a **date** and a **description**, with the money in **amount** plus a **balance** column on banking accounts — but three layout habits break a naive extraction to Excel. Long merchant names and reference numbers **wrap onto an indented second line**, so the continuation reads as its own row and the amount drifts to the wrong line. Each page of a multi-page statement repeats a **header block**, and many pages carry an on-page subtotal such as \"Total for page\". And transactions sometimes appear in blocks per category (withdrawals, then deposits, then fees) rather than strictly by date. A clean Citi statement to Excel conversion merges the wrapped lines back into the row above, skips the repeated headers and page subtotals, and keeps the blocks' order while carrying the running balance through. This converter applies those three rules itself; if you clean a table by hand, they are the first places to look when the totals stop matching."
+    },
+    {
+      "id": "multi-currency",
+      "title": "Multi-currency statements and foreign-transaction columns",
+      "body": "Citi is unusual in printing **foreign-currency transactions with two amounts**: the amount in the original currency and the US dollar equivalent after the exchange rate and the foreign transaction fee, on the same line or wrapped beneath it. Two columns of numbers on one row is exactly what a converter must not flatten into one cell. The rule this converter follows: the **USD amount is the transaction amount** — it is what the account was actually debited, and the only number that keeps the running balance consistent — while the original-currency figure stays in the description text, so nothing is lost. In the Excel workbook, keep that arrangement rather than inventing a currency column per row: a month with two foreign transactions does not need a multi-currency model, and a SUM over mixed currencies is meaningless anyway. If you do want the currency split out, search the description for the currency code and put it in its own formula column next to the amount."
+    },
+    {
+      "id": "misalignments",
+      "title": "Common misalignments after the transfer, and how to fix them",
+      "body": "The misreads a Citi PDF to Excel job produces are predictable. **A wrapped description becomes two rows**, the second with no amount — merge it upward, keeping the first line's date and amount. **A page subtotal becomes a transaction** and inflates the column sums — delete it; a real transaction never matches its own page's printed total. **A fee line merges into the purchase above it** when the extraction drops the newline between them — split it back out, because fees are usually deductible and the balance check will not pass while the amounts are fused. **The running balance breaks at a page turn** when a header row is read as a transaction with the new page's opening balance — remove it and the balance column heals itself. This converter applies each of these fixes during parsing, and the balance check afterwards catches anything that slipped through: if opening plus movements does not equal closing, the offending row is flagged on screen before download."
+    },
+    {
+      "id": "monthly-summary",
+      "title": "Monthly summaries and categories in Excel",
+      "body": "With the Citi statement in Excel as typed columns, a month-end summary is three formulas. A **month column**: `=TEXT(A2,\"yyyy-mm\")`. A **category column** keyed on Citi's descriptions, which carry the merchant and often the city and state: `=IFS(ISNUMBER(SEARCH(\"FEE\",B2)),\"Fees\",ISNUMBER(SEARCH(\"RESTAURANT\",B2)),\"Dining\",ISNUMBER(SEARCH(\"UBER\",B2)),\"Transport\",TRUE,\"Other\")`. A **summary block** with `=SUMIFS(D:D,C:C,\"2026-03\")` per month for withdrawals and the same over the credit column for deposits. Because debit and credit land in separate numeric columns rather than one text cell, the sums work immediately; and because the balance check has already tied opening plus movements to the closing balance, the monthly totals reconcile against the statement without a second pass."
     },
     {
       "id": "balance-check",
-      "title": "The balance check before download",
-      "body": "The converter adds up the movements it extracted and compares them with the statement's opening and closing balances. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
+      "title": "Balance check: opening, closing, and the per-page subtotals",
+      "body": "The converter compares the statement's **opening balance**, the movements it extracted, and the **closing balance**: opening + deposits − withdrawals = closing, to the cent. On a Citi statement the printed **per-page subtotals give you a second layer** of verification the balance check leans on: the rows extracted from each page should sum to that page's subtotal, so when the overall check fails, the page-level sums point at which page dropped a row. Use the same trick by hand after any manual cleanup — group the rows by page and compare each group to the subtotal Citi printed on it. A mismatch you cannot resolve in the preview is corrected there, before the workbook downloads. The method behind the check is on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "multi-account",
+      "title": "Multiple accounts and prior years",
+      "body": "A Citi household often means a checking account, a savings account and a credit card, each with its own statement PDF. Convert each **as its own file**: the balance check runs per statement, so each file reconciles alone and a mismatch points at the account it came from. Prior years come from the same statement archive on citi.com and convert identically — the text layer does not age. Keep the workbooks as one sheet per account and month when you combine them; do not append rows from two accounts into one table, because the running balance column then alternates between accounts and every SUM over it is wrong."
+    },
+    {
+      "id": "faq-block",
+      "title": "Common questions: scanned statements, encrypted PDFs, size limits",
+      "body": "**Scanned Citi statements?** Not read here — the converter needs a text layer, which statements downloaded from citi.com have and photographed paper does not. **Encrypted PDFs?** Citi statement downloads are not encrypted; a password-protected file cannot be parsed in the browser without its password, so export an unprotected copy from the bank first. **Size limits?** A monthly Citi statement is small and converts in seconds; what is limited is the page allowance — the free daily allowance and the paid limits are on the [pricing](/pricing/) page."
     },
     {
       "id": "start",
       "title": "Convert your statement now",
-      "body": "Scroll back to the converter, drop your Citi PDF, and download the Excel workbook."
+      "body": "Scroll back to the converter, drop your Citi statement PDF, and download the checked Excel workbook."
     }
   ],
   "faq": [

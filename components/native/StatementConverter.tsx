@@ -38,6 +38,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [csvDelimiter, setCsvDelimiter] = useState<"comma" | "semicolon" | "tab">("comma");
+  const [csvBom, setCsvBom] = useState(true);
   const [showLimit, setShowLimit] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -245,18 +247,20 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
 
   const downloadCsv = useCallback(() => {
     if (!outcome) return;
+    const delim = csvDelimiter === "semicolon" ? ";" : csvDelimiter === "tab" ? "\t" : ",";
     const cell = (v: string | number | null) => {
       const s = v === null ? "" : String(v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      return /["\n]/.test(s) || s.includes(delim) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
     const lines = [
-      [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance].map(cell).join(","),
+      [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance].map(cell).join(delim),
       ...outcome.rows.map((r) =>
-        [r.date, r.description, r.debit, r.credit, r.balance].map(cell).join(","),
+        [r.date, r.description, r.debit, r.credit, r.balance].map(cell).join(delim),
       ),
     ];
-    saveBlob(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }), ".csv");
-  }, [outcome, t]);
+    const body = (csvBom ? "\uFEFF" : "") + lines.join("\r\n");
+    saveBlob(new Blob([body], { type: "text/csv;charset=utf-8" }), ".csv");
+  }, [outcome, t, csvDelimiter, csvBom]);
 
   const loadSample = useCallback(async () => {
     try {
@@ -472,6 +476,31 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               <a href="/pricing/">{t.seePlans}</a>
             </p>
           ) : null}
+          <div className="st-csv-options">
+            <label>
+              CSV delimiter{" "}
+              <select
+                aria-label="CSV delimiter"
+                value={csvDelimiter}
+                onChange={(e) => setCsvDelimiter(e.target.value as "comma" | "semicolon" | "tab")}
+              >
+                <option value="comma">Comma ( , )</option>
+                <option value="semicolon">Semicolon ( ; )</option>
+                <option value="tab">Tab</option>
+              </select>
+            </label>
+            <label>
+              Encoding{" "}
+              <select
+                aria-label="CSV encoding"
+                value={csvBom ? "utf8-bom" : "utf8"}
+                onChange={(e) => setCsvBom(e.target.value === "utf8-bom")}
+              >
+                <option value="utf8-bom">UTF-8 with BOM (Excel-safe)</option>
+                <option value="utf8">UTF-8</option>
+              </select>
+            </label>
+          </div>
           <div className="st-downloads">
             <button type="button" className="st-download" data-tool-excel onClick={downloadXlsx}>
               {t.downloadExcel}

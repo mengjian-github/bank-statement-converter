@@ -1,6 +1,6 @@
 {
   "title": "Capital One Statement to Excel — Convert PDF to XLSX",
-  "description": "Convert a Capital One statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+  "description": "Convert a Capital One bank statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
   "h1": "Convert a Capital One Statement to Excel",
   "heroText": "Download your statement PDF from Capital One, drop it here, and get an Excel workbook with date, description, debit, credit and running balance — parsed in your browser so the statement never leaves your device, and checked against the opening and closing balances before you download.",
   "ctas": [
@@ -13,37 +13,52 @@
     {
       "id": "getting-statement",
       "title": "Getting the PDF out of Capital One",
-      "body": "On capitalone.com, open the account, choose Statements, and download the statement PDF. Capital One's generated statements carry a text layer, so the converter reads them directly — no retyping. This covers 360 Checking and savings as well as card accounts."
+      "body": "On capitalone.com, open the account, choose Statements, and download the statement PDF. Capital One's generated statements carry a text layer, so the converter reads them directly — no retyping. This covers 360 Checking and savings as well as card accounts. If you need more than the months the site keeps online, order the older statements from the same page; each PDF converts on its own."
     },
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "Drop the Capital One PDF below, preview the rows, correct any cell, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "body": "The converter on this page reads the text layer of a Capital One statement PDF and is preset to the .xlsx export, so you do not pick a format: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
     },
     {
-      "id": "co-notes",
-      "title": "Capital One details the converter handles",
-      "body": "Details from Capital One statements the converter already handles.",
-      "items": [
-        {
-          "title": "Multi-page statements",
-          "body": "A Capital One monthly statement runs several pages; drop the whole PDF and rows come out in page order."
-        },
-        {
-          "title": "Card statements",
-          "body": "Capital One card statements list purchases, payments and credits; each becomes one row. Card-specific pages: [credit card statement to Excel](/credit-card-statement-to-excel/)."
-        }
-      ]
+      "id": "column-structure",
+      "title": "Capital One statement columns: how date, description, amount and balance really sit",
+      "body": "A Capital One checking or savings statement prints its transactions in one table with a **date**, a **description**, and the money split across **withdrawals** and **deposits** — a running balance column follows on 360 accounts, while card statements use a single amount column with payments and credits shown as negative or in their own block. That split means a converter has to decide, per row, whether the number belongs in a debit or a credit column; a naive paste puts both into one \"amount\" cell as text and Excel refuses to sum it. To convert a Capital One statement to Excel cleanly, keep the two-column money layout in the workbook: this converter emits **date, description, debit, credit, balance**, so each figure lands in its own column as a number, and the balance column carries the running balance the statement printed. Deposits and withdrawals then sum separately, and a monthly total is one SUM per column rather than a formula full of IFs."
+    },
+    {
+      "id": "checking-vs-card",
+      "title": "Checking and savings statements versus card statements",
+      "body": "The two Capital One statement types are not shaped alike, and treating one like the other is the usual way a Capital One bank statement PDF to Excel job goes wrong. **Checking and savings (360)** statements carry an opening balance line, a transaction table with the running balance, and a closing balance — the three numbers the balance check lines up. **Card statements** instead open with an account summary block (previous balance, payments, purchases, cash advances, fees, new balance), then list transactions, and the \"balance\" is only printed once, at the end. On a card there is no running balance per row, so the check works from previous balance plus movements equals new balance instead. This converter handles both shapes; a card statement dropped here still produces a checked workbook. For the card-shaped pages in general, see [credit card statement to Excel](/credit-card-statement-to-excel/)."
+    },
+    {
+      "id": "misalignments",
+      "title": "Common misalignments after the transfer: broken descriptions and subtotal rows",
+      "body": "Two things consistently misplace rows when a Capital One PDF is converted. First, **descriptions wrap**: Capital One prints long merchant names and card prefixes on a second indented line, so a plain text extraction leaves the continuation as its own row and pushes the amount onto the wrong line. The fix is to merge a continuation line back into the row above before the amount is read. Second, **page subtotal rows sneak into the transactions**: multi-page statements repeat a header and a \"total deposits / total withdrawals\" line per page, and those totals must never land in the table as if they were transactions, or every downstream sum doubles. This converter joins wrapped description lines and drops the per-page subtotal lines itself, but the same rules apply if you are cleaning the table by hand: a row whose amount matches the page's printed total is a total, not a transaction. After the transfer, scan the top of each page's worth of rows for a stray total — that is where they hide."
+    },
+    {
+      "id": "monthly-summary",
+      "title": "Monthly summaries and spending categories as formula columns in Excel",
+      "body": "Once your Capital One statement is in Excel, the workbook earns its keep with a few formula columns rather than pivot tables you rebuild each month. Add a **month column** with `=TEXT(A2,\"yyyy-mm\")` and a **category column** driven by the description, for example `=IFS(ISNUMBER(SEARCH(\"GROCERY\",B2)),\"Groceries\",ISNUMBER(SEARCH(\"UTILIT\",B2)),\"Utilities\",ISNUMBER(SEARCH(\"CAPITAL ONE\",B2)),\"Card payment\",TRUE,\"Other\")` — Capital One descriptions carry the merchant and often a category tag in caps, so SEARCH on the text sorts most rows. Then one small summary block off to the side: `=SUMIFS(D:D,C:C,\"2026-03\")` gives that month's withdrawals, and the same with E:E gives deposits. Because the converter's output keeps dates as real dates and amounts as real numbers, these formulas work the day the file downloads; nothing needs to be re-entered."
     },
     {
       "id": "balance-check",
-      "title": "The balance check before download",
-      "body": "The converter adds up the movements it extracted and compares them with the statement's opening and closing balances. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
+      "title": "Balance check: verify every month with the opening and closing balance",
+      "body": "The strongest reason to convert a Capital One statement with a check attached is reconciliation you can trust later. The converter adds up the movements it extracted and compares them with the statement's opening and closing balances: **opening + deposits − withdrawals = closing**, to the cent. If a row was dropped or misread, the mismatch is flagged on screen, so you can correct the cell before the workbook leaves the page. Month by month, the check also chains: the closing balance of January is the opening balance of February, so a year of statements verifies itself in sequence. The method is set out on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "multi-account",
+      "title": "Multiple accounts and prior years",
+      "body": "Bookkeepers rarely hold one Capital One PDF: there is the 360 Checking, a savings account, and a card, and the tax file wants three prior years. Convert each statement as its **own file** rather than stacking PDFs — the balance check runs per statement, so each file reconciles on its own and a mismatch points at the one account it came from. For prior years, download the archived PDFs from Capital One's statement history and convert them the same way; text-layer PDFs from past years parse exactly like the current month's. When the workbooks must live together, copy each sheet into one workbook and keep one sheet per account and month — merging the rows themselves makes the running balance column meaningless."
+    },
+    {
+      "id": "faq-block",
+      "title": "Common questions: scanned statements, encrypted PDFs, file size limits",
+      "body": "**Does it read scanned Capital One statements?** No — to convert a Capital One statement to Excel here the PDF needs a text layer. Statements downloaded from capitalone.com have one; photographed or scanned paper does not, and the converter says so rather than guessing. **What about password-protected PDFs?** Capital One statement downloads are not encrypted, and an encrypted file cannot be read in the browser without the password — export an unprotected copy from the bank's site first. **Is there a file size limit?** A typical Capital One monthly statement is well under a megabyte and converts in seconds; the practical limit is the page allowance, and the free daily export allowance and larger paid limits are on the [pricing](/pricing/) page."
     },
     {
       "id": "start",
-      "title": "Convert your statement now",
-      "body": "Scroll back to the converter, drop your Capital One PDF, and download the Excel workbook."
+      "title": "Convert your Capital One statement now",
+      "body": "Scroll back to the converter, drop your Capital One statement PDF, and download the checked Excel workbook."
     }
   ],
   "faq": [

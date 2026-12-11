@@ -21,19 +21,9 @@
       "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the first screen so you can fix it before the file leaves the page."
     },
     {
-      "id": "privacy",
-      "title": "Your statement never leaves your browser",
-      "body": "Parsing runs entirely on your machine. The PDF is not uploaded to a server at any point, which is why the free tier can run without an account. What this means for your data in detail is on the [privacy](/privacy/) page."
-    },
-    {
       "id": "text-layer",
       "title": "Text-layer PDFs only",
       "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. Say so plainly: if your PDF is an image, this tool cannot parse it."
-    },
-    {
-      "id": "csv-vs-xlsx",
-      "title": "CSV or XLSX — which to take",
-      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without a import step. The same converter produces both; only the export choice differs."
     },
     {
       "id": "import",
@@ -59,19 +49,34 @@
       ]
     },
     {
-      "id": "who-uses",
-      "title": "Who converts statements to CSV",
-      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it.",
-      "items": [
-        {
-          "title": "A loan or mortgage application",
-          "body": "Lenders ask for statements as readable tables, not as a fifteen-page PDF. Converting the last three months to CSV gives the underwriter one clean file instead of a scan, and the balance check means the totals you hand over match the statement to the cent."
-        },
-        {
-          "title": "Rebuilding a missing month",
-          "body": "When an accounting file has a gap — a month nobody imported — the statement PDF for that month converts on its own and fills the hole without touching the rows already entered around it."
-        }
-      ]
+      "id": "delimiter-encoding",
+      "title": "CSV delimiter and encoding: opening in Excel without garbled text",
+      "body": "A bank statement CSV usually opens fine when you double-click it in Excel — but not always, and the two classic failures both have a setting-level fix. If your region uses a comma as the decimal separator (much of Europe), Excel expects the list separator to be a semicolon; a comma-separated file lands in one column. And if the description column carries accented names or a non-English character, a file without a BOM can show garbled text. The converter's CSV export has both settings on the download step: pick the delimiter (comma, semicolon or tab) and the encoding (UTF-8 with or without a BOM) before you download, and the file opens cleanly in your copy of Excel. The parsing itself still runs locally in the browser — the settings only shape the file that is written."
+    },
+    {
+      "id": "date-amount-formats",
+      "title": "How dates and amounts should be written in a CSV so they are not reformatted",
+      "body": "CSV carries text; it is Excel that rewrites what it thinks a value means. Two habits keep a converted bank statement CSV honest. Dates: keep the statement's own YYYY-MM-DD form. It sorts correctly as text and Excel reads it unambiguously, unlike 03/04/2026, which one locale calls March 4th and another April 3rd. Amounts: keep the minus sign with the number (−125.40) and leave currency symbols out of the cell — put USD in a header or a separate column if you need it. If a figure is wrapped in quotes because it contains a comma as a thousands separator, leave the quotes; the delimiter setting above decides how Excel splits the row, and a quoted cell survives it. After import, select the date and amount columns and set their format once, rather than letting Excel guess per cell."
+    },
+    {
+      "id": "multi-account-merge",
+      "title": "Merging several accounts into one CSV",
+      "body": "Bookkeepers often want a checking and a savings statement, or several clients' accounts, in one file. Convert each statement as its own CSV first — the balance check runs per statement, so each file reconciles on its own and a mismatch points at the one account it came from. Then stack the files: keep one header row, add an account column (the statement's account number or a name you choose) to every row, and paste the rows one under another. Sort by date only after the account column is in, or rows from different accounts interleave and the running balances stop meaning anything. Do not merge the balance column across accounts: a combined file keeps each row's own balance, and month-end totals come from filtering by account, not from one running column."
+    },
+    {
+      "id": "csv-vs-xlsx",
+      "title": "CSV or XLSX — which to take",
+      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs."
+    },
+    {
+      "id": "negatives-refunds-fees",
+      "title": "Negative amounts, refunds and fee rows",
+      "body": "Three row types trip up a bank statement CSV more than any other. Debits come out of the converter as negative amounts and credits as positive ones, so a column of amounts sums to the net movement — that is what the balance check relies on. A refund is a credit row like any deposit; do not delete it to 'clean up' the file, because the closing balance only reconciles with it in. Fees are their own rows, printed by the bank as small negative amounts with descriptions like 'monthly service charge' — keep them as rows and Excel's SUMIFS or a filter gives you the month's fee total in one cell. If a fee row's description is split across two lines in the PDF, the converter joins it into one cell; check the split-description cases flagged in the preview before you download."
+    },
+    {
+      "id": "when-not-csv",
+      "title": "When not to use CSV: importing into bookkeeping software",
+      "body": "CSV is the right format when you (or a spreadsheet formula) will read the rows. It is the wrong one when software can read the statement itself: QuickBooks Online and Xero both accept QBO (QuickBooks Online Connect) and OFX files, which carry the account identity, the dates' types and the signs the ledger expects, so the import maps itself instead of you matching columns by hand. CSV still works for a one-off import — the steps above cover it — but for a recurring monthly feed the typed formats save the mapping step every month. QBO/OFX export from this converter is a paid-plan capability and is not on sale yet; today the tool downloads Excel (XLSX) and CSV."
     },
     {
       "id": "limits",
@@ -82,16 +87,6 @@
       "id": "how-local",
       "title": "How the parsing stays on your machine",
       "body": "The converter carries a PDF text extractor that runs inside your browser tab, in JavaScript. When you drop a statement, the file is read from your disk into the tab's own memory, the text layer is decoded there, and the transaction rows are built there — there is no step in which the file, or any part of it, is sent over the network. You can watch it happen: open your browser's network panel, drop a statement, and no request carrying the file appears. This is the practical difference between this tool and the upload-based converters: those receive your statement on their server, parse it there, and hold it at least for the length of the job. Here the server never sees the page, which is also why the free tier needs no account — there is nothing stored that an account would be needed to reach. The data policy behind this is set out on the [privacy](/privacy/) page."
-    },
-    {
-      "id": "supported-banks",
-      "title": "Banks and card statements it reads",
-      "body": "Any statement that comes out of the bank as a text-layer PDF converts — the tool parses the printed table, not a particular bank's template. That covers the PDFs the major banks generate for download, including Chase, Bank of America, Wells Fargo, Citi, Capital One, HSBC and Barclays, in the US and the UK. Credit card statements work the same way: a card statement is a table of dates, descriptions and amounts like a bank statement is, and the balance check treats the card's closing balance exactly as it treats a bank's. If a statement is a scanned image or a photo, there is no text layer to read, and the tool says so rather than guessing. The full, page-level list lives on the [supported banks](/supported-banks/) page."
-    },
-    {
-      "id": "three-ways",
-      "title": "Three ways to get the table, compared",
-      "body": "There are three routes from a PDF statement to a spreadsheet, and they suit different moments. Your bank's own CSV export is best when the bank offers it for the exact date range you need — but most banks limit the range, and many only offer it in their app for recent months. Excel's own 'Get Data from PDF' is fine for a one-off: open the PDF from Power Query, pick the table, clean the merged date and amount cells by hand. This converter earns its keep when the statement is a PDF you were sent, the range is long, or you do this every month: the rows come out in order, each cell is editable before download, and the balance check tells you whether the extraction is complete before you save the file."
     },
     {
       "id": "credit-cards",
