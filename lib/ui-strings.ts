@@ -62,7 +62,7 @@ const primary = {
   paywallTitle: "Convert all {total} pages",
   paywallFree: "Free: 3 pages a day, no account, and every page it converts is given in full.",
   paywallPack: "Pack — $19 once · 200 pages, valid 12 months. Includes batch drops, scanned statements and QBO/OFX export.",
-  paywallSubs: "Plus $15/month (first month $9) · 500 pages. Studio $29/month · 1,500 pages. Billed yearly, about 17% less.",
+  paywallSubs: "Plus — $9 first month, then $15/month · 500 pages. Studio $29/month · 1,500 pages. Billed yearly, about 17% less.",
   paywallCompare: "For comparison: DocuClipper sells 60 pages for $29; the pack is 200 pages for $19, once.",
   paywallWorkaround: "Only need a few pages? Convert the rest tomorrow, or split the PDF first.",
   paywallBulletBatch: "Batch: several statements in one drop",
