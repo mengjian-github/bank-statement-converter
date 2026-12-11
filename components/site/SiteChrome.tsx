@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Header } from "@/components/Layout";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { SiteConfig } from "@/lib/site-config";
+import { AccountArea } from "@/components/AccountArea";
 
 function brandLogo(config: SiteConfig) {
   const t = uiStringsFor(config.language ?? "en");
@@ -48,6 +49,7 @@ export function SiteHeader({
           <a className="sc-header-cta" href="/#tool">
             {t.convertReady}
           </a>
+          <AccountArea />
         </span>
       }
         menuLabel={t.menuOpen}

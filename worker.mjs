@@ -380,6 +380,12 @@ async function handlePay(path, request, env, headers, origin) {
       if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
     }
     const isSubscription = PLANS[plan].period !== "once";
+    // Plus's first month $9 intro: a first-time-only promotion code, applied
+    // only when this visitor has never paid (Stripe also enforces the
+    // first-time restriction itself).
+    const paidBefore = isSubscription && db
+      ? (await dbOne(db, "SELECT id FROM orders WHERE scope_id = ? AND status = 'active' LIMIT 1", [scope])) !== null
+      : false;
     const params = new URLSearchParams({
       mode: isSubscription ? "subscription" : "payment",
       "line_items[0][price]": priceFor(env, plan),
@@ -390,6 +396,9 @@ async function handlePay(path, request, env, headers, origin) {
       "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
       "metadata[shipsite_tier_id]": plan,
     });
+    if (plan === "plus" && !paidBefore && env.STRIPE_PROMO_PLUS) {
+      params.set("discounts[0][promotion_code]", env.STRIPE_PROMO_PLUS);
+    }
     const { data } = await stripeApi(key, "checkout/sessions", params);
     if (!data.url) return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     return Response.redirect(data.url, 302);
@@ -450,7 +459,12 @@ async function handlePay(path, request, env, headers, origin) {
     const row = session && db ? await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ?", [session]) : null;
     if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
     const orders = await activeOrders(db, row.scope_id);
-    const customerId = orders[0]?.provider_ref;
+    let customerId = orders[0]?.provider_ref;
+    // provider_ref stores the checkout session id; the portal needs the customer.
+    if (customerId && !String(customerId).startsWith("cus_")) {
+      const { data: cs } = await stripeApi(key, `checkout/sessions/${customerId}`, null, "GET");
+      customerId = cs?.customer ?? null;
+    }
     if (!customerId) return Response.redirect(`${origin}/pricing/?portal=none`, 302);
     const { data } = await stripeApi(key, "billing_portal/sessions", { customer: customerId, return_url: `${origin}/pricing/` });
     if (data?.url) return Response.redirect(data.url, 302);

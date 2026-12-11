@@ -1,8 +1,8 @@
 // Pricing: four plan cards side by side, the limits table, the billing FAQ.
 // Copy is the approved content/pricing.json, set from the pricing contract
 // alone (monetization/1.3): Free, the 200-page pack, Plus and Studio, each
-// yearly price beside its monthly plan. The site launches free first, so the
-// paid plans carry no checkout control — a "Coming soon" note, nothing to buy.
+// yearly price beside its monthly plan. Every paid card carries its own
+// checkout link (data-shipsite-checkout → /api/pay/checkout?plan=<tier id>).
 
 import { Section, Container } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -13,6 +13,11 @@ import type { SiteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 
 type PlanItem = { title: string; body: string };
+const CHECKOUT_PLAN: Record<string, string> = {
+  "200-page pack": "pack200",
+  Plus: "plus",
+  Studio: "studio",
+};
 type PricingTable = {
   caption: string;
   columns: string[];
@@ -64,6 +69,8 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 const figure = FIGURES[item.title];
                 const free = item.title === "Free";
                 const lead = item.title === "200-page pack";
+                const plan = CHECKOUT_PLAN[item.title];
+                const buy = pricing.ctas.find((c) => c.action === "checkout" && c.product === plan);
                 return (
                   <div key={item.title} className={lead ? "st-plan st-plan-lead" : "st-plan"}>
                     <h3>{item.title}</h3>
@@ -80,12 +87,19 @@ export default function PricingPage({ content }: NativeRouteProps) {
                       <a className="fx-btn fx-btn-primary" href="/">
                         {pricing.ctas[0]?.label ?? "Start free"}
                       </a>
+                    ) : plan ? (
+                      <a
+                        className="fx-btn fx-btn-primary"
+                        data-shipsite-checkout
+                        href={`/api/pay/checkout?plan=${plan}`}
+                      >
+                        {buy?.label ?? "Buy now"}
+                      </a>
                     ) : null}
                   </div>
                 );
               })}
             </div>
-            <p className="st-soon">Coming soon — nothing to buy today.</p>
             <p className="st-trust">
               <Inline text={pricing.trustNote} /> <ResultsCount />
             </p>
