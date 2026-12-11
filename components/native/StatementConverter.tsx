@@ -476,6 +476,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               <a href="/pricing/">{t.seePlans}</a>
             </p>
           ) : null}
+          <div className="st-exportbar">
           <div className="st-csv-options">
             <label>
               CSV delimiter{" "}
@@ -514,6 +515,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             <button type="button" className="st-download" data-tool-ofx onClick={downloadOfx}>
               {t.downloadOfx}
             </button>
+          </div>
           </div>
         </div>
       ) : null}

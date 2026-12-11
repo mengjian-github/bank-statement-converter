@@ -593,6 +593,10 @@ table.conv-table {
 .st-tablewrap {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: auto;
+  /* Keep the whole tool loop on one desktop screen (P4): the preview table
+     scrolls inside its own box instead of growing with the row count. */
+  max-height: min(260px, 30vh);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--field);
@@ -765,10 +769,51 @@ td.st-money .st-cell {
   font: 500 0.92rem var(--font);
 }
 
+.st-exportbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .st-downloads {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+@media (min-width: 900px) {
+  /* Keep the whole tool loop on one desktop screen (P4): the export
+     settings and download buttons share one row below the result. */
+  .st-exportbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .st-downloads {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  /* Compact buttons so the settings and every download share one row
+     (P4: the whole tool loop stays on one 1440x900 screen). */
+  .st-download {
+    min-height: 38px;
+    padding: 6px 12px;
+    font: 600 0.88rem var(--font);
+    white-space: nowrap;
+  }
+
+  .st-csv-options {
+    margin-bottom: 0;
+    gap: 10px;
+  }
+
+  .st-csv-options select {
+    min-height: 32px;
+  }
 }
 
 .st-download {
