@@ -33,7 +33,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Paid plans are not on sale yet. When they launch they will be billed by Stripe, and the price, the monthly page allowance, and the file limits will be the figures on the [pricing page](/pricing/).",
+      "body": "Paid plans are announced on the pricing page, and checkout is not open yet. When open, a paid plan is billed by Stripe; the price, the monthly page allowance, and the file limits are the figures on the [pricing page](/pricing/).",
       "items": [
         {
           "title": "Plus",
