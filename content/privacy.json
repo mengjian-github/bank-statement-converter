@@ -117,7 +117,7 @@
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name. The [PDF to CSV](/bank-statement-to-csv/) converter runs that same local pass, preset for CSV export."
     }
   ],
   "faq": [

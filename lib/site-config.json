@@ -238,6 +238,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/bank-statement-to-csv/",
+      "contentKey": "bank-statement-to-csv",
+      "role": "tool_variant",
+      "title": "PDF Bank Statement to CSV — Convert Free in Your Browser",
+      "description": "Convert a PDF bank statement to CSV in your browser. Date, description, debit, credit and balance columns, a balance check before download, no upload.",
+      "index": true,
+      "navLabel": "PDF to CSV",
+      "lastModified": "2026-12-11",
+      "canonical": "/bank-statement-to-csv/"
     }
   ],
   "nav": [
@@ -248,6 +259,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "PDF to CSV",
+      "href": "/bank-statement-to-csv/"
     }
   ],
   "navGroups": [],
@@ -773,6 +788,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "PDF to CSV",
+          "href": "/bank-statement-to-csv/"
         }
       ]
     },
