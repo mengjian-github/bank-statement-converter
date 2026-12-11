@@ -782,8 +782,12 @@ table.st-table {
 }
 
 .st-pagehead h1 {
-  font-size: var(--text-display);
+  /* The design contract's display title: the type ladder's display size
+     boosted by the displayFloorBoost (design-direction.md), so a page's h1
+     reads as a display title over its lead, not the plain ladder step. */
+  font-size: calc(var(--text-display) * 1.15);
   line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 .st-pagehead .st-lede,
