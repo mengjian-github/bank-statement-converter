@@ -788,6 +788,20 @@ table.st-table {
   gap: 14px;
 }
 
+/* A page's own head container sits on the same feature line the page's
+   sections share — frame.css centres a bare .ss-container inside the track,
+   which left the pagehead 1 gutter further in than the sections. */
+.st-page main > .ss-container {
+  inline-size: auto;
+  margin-inline: 0;
+}
+
+.st-updated {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted, #5f564a);
+}
+
 .st-pagehead h1 {
   /* The design contract's display title: the type ladder's display size
      boosted by the displayFloorBoost (design-direction.md), so a page's h1
@@ -884,11 +898,15 @@ p.ss-lead {
 
 .st-figure {
   display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 10px;
+  align-items: baseline;
   gap: 2px;
   margin: 0;
 }
 
 .st-figure-big {
+  grid-column: 1;
   font-family: var(--heading-font);
   font-size: 2.2rem;
   font-weight: 600;
@@ -896,9 +914,20 @@ p.ss-lead {
   color: var(--accent-ink);
 }
 
+.st-figure-was {
+  grid-column: 2;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
 .st-figure-terms {
+  grid-column: 1 / -1;
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+.st-figure-annual {
+  margin-top: 2px;
 }
 
 /* Billing FAQ: container spacing around the already-styled items */
