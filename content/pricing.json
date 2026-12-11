@@ -1,8 +1,8 @@
 {
   "title": "Bank Statement Converter Pricing",
-  "description": "Free in the browser, 3 pages a day, no sign-up. A 200-page pack is $19 once, good for 12 months. Plus is $15 a month for 500 pages ($150 billed yearly), Studio $29 a month for 1,500 ($290 billed yearly).",
+  "description": "Free in the browser, 3 pages a day, no sign-up — that is what you can buy today. Paid plans (a $19 one-time 200-page pack, Plus $15 a month, Studio $29 a month) are planned and not on sale yet.",
   "h1": "Pricing",
-  "heroText": "The free tool is the product today. Paid plans are for a catch-up run or a monthly pile of statements.",
+  "heroText": "The free tool is the product today, and it is the only thing on sale. Paid plans are coming soon — the prices below are the plan, not a live checkout.",
   "ctas": [
     {
       "label": "Start free",
@@ -10,7 +10,7 @@
       "primary": true
     }
   ],
-  "trustNote": "Cancel anytime from the billing portal — refund terms are on the [refunds](/refunds/) page.",
+  "trustNote": "Paid plans are coming soon — nothing to buy today, and the free tool needs no account or card. Refund terms are on the [refunds](/refunds/) page.",
   "sections": [
     {
       "id": "plans",
@@ -115,21 +115,21 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Checkout is hosted. Cancel anytime from the billing portal. Refund terms are on the [refunds](/refunds/) page."
+      "body": "Paid plans are not on sale yet, so there is no checkout today. When they launch, checkout is hosted by Stripe and refund terms are on the [refunds](/refunds/) page."
     }
   ],
   "faq": [
     {
       "question": "What do I pay today?",
-      "answer": "The 200-page pack is $19 once — the cheapest paid way in, and nothing renews. Plus is $15 a month with the first month at $9, and Studio $29 a month; billed yearly they are $150 and $290, about 17% less. Any tax is stated at checkout."
+      "answer": "Today, nothing: the free tool needs no account and no card, and it is the only thing on sale. When the paid plans launch, the 200-page pack will be $19 once with nothing renewing, Plus $15 a month with the first month at $9, and Studio $29 a month; billed yearly they are $150 and $290, about 17% less. Tax will be stated at checkout."
     },
     {
       "question": "Do pages expire?",
-      "answer": "Pack pages last 12 months from purchase and do not renew. Plus and Studio pages reset each month. Cancelling a subscription keeps the pages already paid for until the end of that period."
+      "answer": "When the paid plans launch: pack pages will last 12 months from purchase and not renew, and Plus and Studio pages will reset each month. Cancelling a subscription will keep the pages already paid for until the end of that period."
     },
     {
       "question": "Can I cancel?",
-      "answer": "Yes. Cancel anytime from the billing portal. Cancelling stops the next charge. It does not remove pages already paid for."
+      "answer": "Yes, once subscriptions are on sale. You will be able to cancel anytime from the billing portal. Cancelling stops the next charge and does not remove pages already paid for."
     },
     {
       "question": "How do refunds work?",
