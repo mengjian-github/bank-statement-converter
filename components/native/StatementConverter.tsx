@@ -8,6 +8,7 @@ import {
   groupLines,
   parseStatement,
   formatMoney,
+  round2,
   type Line,
   type Row,
 } from "@/lib/statement-parse";
@@ -125,6 +126,31 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       }
     },
     [remaining, t],
+  );
+
+  // A cell edited in the preview updates the row and re-runs the balance check,
+  // so the visitor can fix a misread figure before the workbook leaves the page.
+  const updateRow = useCallback(
+    (index: number, field: "date" | "description" | "debit" | "credit" | "balance", raw: string) => {
+      setOutcome((prev) => {
+        if (!prev) return prev;
+        const rows = prev.rows.map((r, i) => {
+          if (i !== index) return r;
+          if (field === "date" || field === "description") return { ...r, [field]: raw };
+          const n = Number(raw.replace(/[,$\s]/g, ""));
+          return { ...r, [field]: raw.trim() === "" || !Number.isFinite(n) ? null : n };
+        });
+        let agree = prev.agree;
+        let diff = prev.diff;
+        if (prev.opening !== null && prev.closing !== null) {
+          const movements = rows.reduce((sum, r) => sum + (r.credit ?? 0) - (r.debit ?? 0), 0);
+          diff = round2(prev.closing - (prev.opening + movements));
+          agree = Math.abs(diff) <= 0.05;
+        }
+        return { ...prev, rows, agree, diff };
+      });
+    },
+    [],
   );
 
   const saveBlob = (blob: Blob, suffix: string) => {
@@ -359,11 +385,54 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               <tbody>
                 {outcome.rows.map((r, i) => (
                   <tr key={i} data-row={String(i)}>
-                    <td>{r.date}</td>
-                    <td>{r.description}</td>
-                    <td className="st-money">{r.debit === null ? "" : formatMoney(r.debit)}</td>
-                    <td className="st-money">{r.credit === null ? "" : formatMoney(r.credit)}</td>
-                    <td className="st-money">{r.balance === null ? "" : formatMoney(r.balance)}</td>
+                    <td>
+                      <input
+                        className="st-cell"
+                        type="text"
+                        value={r.date}
+                        aria-label={`${t.colDate} ${i + 1}`}
+                        onChange={(e) => updateRow(i, "date", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="st-cell"
+                        type="text"
+                        value={r.description}
+                        aria-label={`${t.colDescription} ${i + 1}`}
+                        onChange={(e) => updateRow(i, "description", e.target.value)}
+                      />
+                    </td>
+                    <td className="st-money">
+                      <input
+                        className="st-cell"
+                        type="text"
+                        inputMode="decimal"
+                        value={r.debit === null ? "" : String(r.debit)}
+                        aria-label={`${t.colDebit} ${i + 1}`}
+                        onChange={(e) => updateRow(i, "debit", e.target.value)}
+                      />
+                    </td>
+                    <td className="st-money">
+                      <input
+                        className="st-cell"
+                        type="text"
+                        inputMode="decimal"
+                        value={r.credit === null ? "" : String(r.credit)}
+                        aria-label={`${t.colCredit} ${i + 1}`}
+                        onChange={(e) => updateRow(i, "credit", e.target.value)}
+                      />
+                    </td>
+                    <td className="st-money">
+                      <input
+                        className="st-cell"
+                        type="text"
+                        inputMode="decimal"
+                        value={r.balance === null ? "" : String(r.balance)}
+                        aria-label={`${t.colBalance} ${i + 1}`}
+                        onChange={(e) => updateRow(i, "balance", e.target.value)}
+                      />
+                    </td>
                   </tr>
                 ))}
                 {outcome.rows.length === 0 ? (

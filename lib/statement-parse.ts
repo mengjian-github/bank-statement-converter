@@ -85,7 +85,7 @@ const CLOSING_LABEL = /(closing|ending|final balance|new balance)/i;
 const ROW_SKIP =
   /(page \d+ of|statement period|account number|account holder|customer service|member fdic|www\.|copyright|address:|phone:|date description|description.*balance)/i;
 
-function round2(n: number): number {
+export function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 

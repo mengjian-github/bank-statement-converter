@@ -638,6 +638,28 @@ table.st-table {
   border-bottom: none;
 }
 
+.st-cell {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  padding: 0;
+  text-align: inherit;
+}
+
+.st-cell:focus-visible {
+  outline: 2px solid var(--accent, #1c3a5e);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+td.st-money .st-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .st-list {
   margin: 12px 0 0;
   display: grid;
