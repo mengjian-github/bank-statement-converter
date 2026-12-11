@@ -7,6 +7,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import siteConfig from "@/lib/site-config.json";
 import type { SiteConfig } from "@/lib/site-config";
 import { ContactForm } from "./ContactForm";
+import { Inline } from "./inline";
 import type { NativeRouteProps } from "./registry";
 
 type SectionBody = {
@@ -43,16 +44,16 @@ export default function ContactPage({ content }: NativeRouteProps) {
               key={section.id}
               id={section.id}
               title={section.title}
-              lead={section.body}
+              lead={<Inline text={section.body} />}
             >
               {section.items && section.items.length > 0 && (
-                <Points items={section.items.map((item) => ({ title: item.title, text: item.body }))} />
+                <Points items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))} />
               )}
             </Section>
           ))}
 
         {formSection && (
-          <Section id={formSection.id} title={formSection.title} lead={formSection.body}>
+          <Section id={formSection.id} title={formSection.title} lead={<Inline text={formSection.body} />}>
             <ContactForm t={t} />
           </Section>
         )}

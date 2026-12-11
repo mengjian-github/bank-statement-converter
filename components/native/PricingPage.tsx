@@ -14,9 +14,13 @@ import type { NativeRouteProps } from "./registry";
 
 type PlanItem = { title: string; body: string };
 const CHECKOUT_PLAN: Record<string, string> = {
-  "200-page pack": "pack200",
+  "200-page pack": "pack-200",
   Plus: "plus",
   Studio: "studio",
+};
+const ANNUAL_PLAN: Record<string, string> = {
+  Plus: "plus-annual",
+  Studio: "studio-annual",
 };
 type PricingTable = {
   caption: string;
@@ -70,6 +74,10 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 const free = item.title === "Free";
                 const lead = item.title === "200-page pack";
                 const plan = CHECKOUT_PLAN[item.title];
+                const annualPlan = ANNUAL_PLAN[item.title];
+                const annual = annualPlan
+                  ? pricing.ctas.find((c) => c.action === "checkout" && c.product === annualPlan)
+                  : undefined;
                 const buy = pricing.ctas.find((c) => c.action === "checkout" && c.product === plan);
                 return (
                   <div key={item.title} className={lead ? "st-plan st-plan-lead" : "st-plan"}>
@@ -91,17 +99,33 @@ export default function PricingPage({ content }: NativeRouteProps) {
                       <a
                         className="fx-btn fx-btn-primary"
                         data-shipsite-checkout
+                        data-product={plan}
                         href={`/api/pay/checkout?plan=${plan}`}
                       >
                         {buy?.label ?? "Buy now"}
                       </a>
                     ) : null}
+                    {annual && (
+                      <a
+                        className="fx-btn"
+                        data-shipsite-checkout
+                        data-product={annualPlan}
+                        href={annual.href}
+                      >
+                        {annual.label}
+                      </a>
+                    )}
                   </div>
                 );
               })}
             </div>
             <p className="st-trust">
               <Inline text={pricing.trustNote} /> <ResultsCount />
+            </p>
+            <p className="st-trust">
+              <a data-shipsite-billing-portal="true" href="/api/pay/portal">
+                Manage or cancel your plan in the billing portal
+              </a>
             </p>
           </Section>
         )}

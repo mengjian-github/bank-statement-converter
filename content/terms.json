@@ -44,7 +44,11 @@
           "body": "Studio will be $29 a month, or $290 a year. It will include 250 pages a month, up to 50 pages in one file, and up to 50 files in one drop."
         },
         {
-          "title": "The 200-page pack",
+      "title": "Cancelling",
+      "body": "You can cancel a subscription any time from the billing portal, linked on the pricing page; the cancellation takes effect at the end of the period you have already paid for."
+    },
+    {
+      "title": "The 200-page pack",
           "body": "When it launches, the 200-page pack will be $19 once, for 200 pages, with up to 30 pages in one file and up to 20 files in one drop."
         }
       ]

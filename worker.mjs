@@ -7,7 +7,7 @@
 
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
-  "pack200": { name: "200-page pack", price_usd: 19, period: "once", monthly_pages: 200, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"], months_valid: 12 },
+  "pack-200": { name: "200-page pack", price_usd: 19, period: "once", monthly_pages: 200, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"], months_valid: 12 },
   "plus": { name: "Plus", price_usd: 15, period: "month", monthly_pages: 80, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
   "plus-annual": { name: "Plus (yearly)", price_usd: 150, period: "year", monthly_pages: 80, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
   "studio": { name: "Studio", price_usd: 29, period: "month", monthly_pages: 250, max_pages_per_file: 50, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
@@ -18,7 +18,7 @@ const PLANS = {
 // answers 302 to /pricing/?checkout=not_configured until each price exists.
 function priceFor(env, plan) {
   const map = {
-    "pack200": env.STRIPE_PRICE_PACK200,
+    "pack-200": env.STRIPE_PRICE_PACK200,
     "plus": env.STRIPE_PRICE_PLUS,
     "plus-annual": env.STRIPE_PRICE_PLUS_ANNUAL,
     "studio": env.STRIPE_PRICE_STUDIO,
@@ -339,7 +339,7 @@ async function handlePay(path, request, env, headers, origin) {
   const db = env.DB;
 
   if (path === "/api/pay/status") {
-    const products = ["pack200", "plus", "plus-annual", "studio", "studio-annual"].filter((p) => priceFor(env, p));
+    const products = ["pack-200", "plus", "plus-annual", "studio", "studio-annual"].filter((p) => priceFor(env, p));
     return json({ keysBound: bound, mode, project: env.SHIPSITE_PROJECT_ID ?? null, products }, 200, headers);
   }
 
