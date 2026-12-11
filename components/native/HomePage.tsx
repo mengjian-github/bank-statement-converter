@@ -75,7 +75,7 @@ export default function HomePage({ content }: NativeRouteProps) {
               );
             }
             return (
-              <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
+              <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
                 {section.items && section.items.length > 0 && (
                   <Points
                     items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
