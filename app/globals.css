@@ -567,6 +567,29 @@ table.conv-table {
   color: var(--text-muted);
 }
 
+.fx-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background: var(--accent, #1c3a5e);
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-200%);
+  transition: transform 120ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 .st-tablewrap {
   max-width: 100%;
   overflow-x: auto;

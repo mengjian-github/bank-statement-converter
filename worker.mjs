@@ -207,10 +207,15 @@ async function handleContact(request, env, headers) {
   const message = String(body?.message ?? "").trim();
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "bad_email" }, 400, headers);
   if (!message || message.length > 10000) return json({ error: "bad_message" }, 400, headers);
-  const res = await dbRun(db, "INSERT INTO contact_messages (email, message, created_at, user_agent) VALUES (?, ?, ?, ?)", [
-    email, message, nowIso(), request.headers.get("User-Agent") ?? "",
-  ]);
-  return json({ stored: true, id: res.meta?.last_row_id ?? null }, 200, headers);
+  const id = "msg_" + Array.from(crypto.getRandomValues(new Uint8Array(8)))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  const payload = JSON.stringify({ name: String(body?.name ?? "").trim(), email, message });
+  const res = await dbRun(
+    db,
+    "INSERT INTO shipsite_contact_messages (id, path, payload, email, message, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    [id, "/contact/", payload, email, message, request.headers.get("User-Agent") ?? "", nowIso()],
+  );
+  return json({ stored: true, id }, 200, headers);
 }
 
 // The funnel's own steps, stored so the site can count real results. The kit
@@ -227,8 +232,14 @@ async function handleEvents(request, env, headers) {
   if (!EVENT_NAMES.has(name)) return new Response(null, { status: 204, headers });
   const probe = body?.props?.probe === 1 ? 1 : 0;
   const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
+  const id = "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
   try {
-    await dbRun(db, "INSERT INTO site_events (name, probe, props, created_at) VALUES (?, ?, ?, ?)", [name, probe, attempt, nowIso()]);
+    await dbRun(
+      db,
+      "INSERT INTO shipsite_events (id, name, probe, props, path, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      [id, name, probe, JSON.stringify(body?.props ?? {}), typeof body?.path === "string" ? body.path : "", nowIso()],
+    );
   } catch { /* a D1 hiccup never turns a measurement ping into an error */ }
   return new Response(null, { status: 204, headers });
 }
@@ -242,8 +253,8 @@ async function handleStats(request, env, headers) {
   const db = env.DB;
   if (db) {
     try {
-      const v = await dbOne(db, "SELECT COUNT(*) AS n FROM site_events WHERE name = 'page_view' AND probe = 0 AND created_at >= ?", [since]);
-      const r = await dbOne(db, "SELECT COUNT(DISTINCT COALESCE(NULLIF(props, ''), printf('%s:%d', created_at, id))) AS n FROM site_events WHERE name = 'task_complete' AND probe = 0 AND created_at >= ?", [since]);
+      const v = await dbOne(db, "SELECT COUNT(*) AS n FROM shipsite_events WHERE name = 'page_view' AND probe = 0 AND created_at >= ?", [since]);
+      const r = await dbOne(db, "SELECT COUNT(DISTINCT COALESCE(NULLIF(json_extract(props, '$.attempt_id'), ''), printf('%s:%d', created_at, id))) AS n FROM shipsite_events WHERE name = 'task_complete' AND probe = 0 AND created_at >= ?", [since]);
       visits = Number(v?.n ?? 0);
       results = Number(r?.n ?? 0);
     } catch { /* zeros are the honest answer when the counter is down */ }

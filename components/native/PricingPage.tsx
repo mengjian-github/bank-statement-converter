@@ -80,13 +80,12 @@ export default function PricingPage({ content }: NativeRouteProps) {
                       <a className="fx-btn fx-btn-primary" href="/">
                         {pricing.ctas[0]?.label ?? "Start free"}
                       </a>
-                    ) : (
-                      <p className="st-soon">Coming soon — nothing to buy today.</p>
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
             </div>
+            <p className="st-soon">Coming soon — nothing to buy today.</p>
             <p className="st-trust">
               <Inline text={pricing.trustNote} /> <ResultsCount />
             </p>

@@ -28,8 +28,12 @@ export function SiteHeader({
   const path = currentPath ?? pathname ?? "/";
   const t = uiStringsFor(config.language ?? "en");
   return (
-    <Header
-      brand={brandLogo(config)}
+    <>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
+      <Header
+        brand={brandLogo(config)}
       links={config.nav.map((item: { label: string; href: string }) => (
         <a
           key={item.href}
@@ -46,8 +50,9 @@ export function SiteHeader({
           </a>
         </span>
       }
-      menuLabel={t.menuOpen}
-    />
+        menuLabel={t.menuOpen}
+      />
+    </>
   );
 }
 
