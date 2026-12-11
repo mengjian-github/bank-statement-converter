@@ -305,13 +305,25 @@ async function handleAuth(path, request, env, headers, origin) {
       } catch { email = null; }
     }
     if (!email) return Response.redirect(`${origin}/?sign_in=failed`, 302);
-    const scope = cookieValue(request, "bsc_scope") ?? crypto.randomUUID();
+    // Guest purchases stay recoverable: an order stores the customer email
+    // (webhook and return both write it), so on sign-in the account adopts
+    // the scope that email paid under and moves those orders onto it.
+    const claimed = db
+      ? await dbOne(db, "SELECT scope_id FROM orders WHERE email = ? ORDER BY created_at DESC LIMIT 1", [email])
+      : null;
+    const scope = claimed?.scope_id || cookieValue(request, "bsc_scope") || crypto.randomUUID();
+    if (db && claimed?.scope_id) {
+      await dbRun(db, "UPDATE orders SET scope_id = ? WHERE email = ? AND scope_id != ?", [scope, email, scope]);
+    }
     const session = crypto.randomUUID();
     await dbRun(db, "INSERT INTO sessions (id, scope_id, email, provider, created_at, expires_at) VALUES (?, ?, ?, 'google', ?, ?)", [
       session, scope, email, nowIso(), new Date(Date.now() + 30 * 864e5).toISOString(),
     ]);
     setCookie(headers, "bsc_session", session, 60 * 60 * 24 * 30);
-    return Response.redirect(`${origin}/?sign_in=ok`, 302);
+    setCookie(headers, "bsc_scope", scope, 60 * 60 * 24 * 400);
+    const resHeaders = new Headers(headers);
+    resHeaders.set("Location", `${origin}/?sign_in=ok`);
+    return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
     const session = cookieValue(request, "bsc_session");

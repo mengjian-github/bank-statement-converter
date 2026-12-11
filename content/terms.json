@@ -33,7 +33,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "A paid plan is billed by Stripe; the price, the monthly page allowance, and the file limits are the figures on the [pricing page](/pricing/).",
+      "body": "A paid plan is billed by Stripe; the price, the monthly page allowance, and the file limits are the figures on the [pricing page](/pricing/). You manage or cancel a subscription at any time from the billing portal, linked from the [pricing page](/pricing/) ([Manage or cancel your subscription](/api/pay/portal)).",
       "items": [
         {
           "title": "Plus",
@@ -87,7 +87,7 @@
     },
     {
       "question": "What law applies to a dispute about a charge?",
-      "answer": "Billing disputes follow the refund policy and the card rules Stripe applies. Other questions about these terms can be sent through the contact form."
+      "answer": "Billing disputes follow the refund policy and the card rules Stripe applies. You can cancel a subscription yourself at any time from the billing portal linked on the pricing page, before a charge becomes a dispute. Other questions about these terms can be sent through the contact form."
     }
   ],
   "schema": {

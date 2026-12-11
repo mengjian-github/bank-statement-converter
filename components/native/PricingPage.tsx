@@ -42,16 +42,22 @@ type PricingContent = {
   h1: string;
   heroText: string;
   trustNote: string;
+  lastUpdated?: string;
   ctas: Cta[];
   sections: SectionBody[];
   faq: { question: string; answer: string }[];
 };
 
-const FIGURES: Record<string, { big: string; terms: string }> = {
+const FIGURES: Record<string, { big: string; was?: string; terms: string }> = {
   Free: { big: "$0", terms: "no account needed" },
   "200-page pack": { big: "$19", terms: "once · 200 pages, valid 12 months" },
-  Plus: { big: "$15", terms: "a month · first month $9 · $150 billed yearly" },
+  Plus: { big: "$9", was: "$15", terms: "first month · then $15/mo" },
   Studio: { big: "$29", terms: "a month · $290 billed yearly" },
+};
+// The yearly twin's own figure: what a month under the yearly price works out
+// to, the share saved against the monthly plan, and the yearly bill.
+const ANNUAL_FIGURES: Record<string, { big: string; terms: string }> = {
+  "studio-annual": { big: "$24.16/mo", terms: "save 17% · billed $290 yearly" },
 };
 
 export default function PricingPage({ content }: NativeRouteProps) {
@@ -66,6 +72,12 @@ export default function PricingPage({ content }: NativeRouteProps) {
         <Container className="st-pagehead">
           <h1>{pricing.h1}</h1>
           <p className="st-lede">{pricing.heroText}</p>
+          {pricing.lastUpdated && (
+            <p className="st-updated">
+              Last updated{" "}
+              <time dateTime={pricing.lastUpdated}>{pricing.lastUpdated}</time>
+            </p>
+          )}
         </Container>
 
         {plans && (
@@ -87,6 +99,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
                     {figure && (
                       <p className="st-figure">
                         <span className="st-figure-big">{figure.big}</span>
+                        {figure.was && <s className="st-figure-was">{figure.was}</s>}
                         <span className="st-figure-terms">{figure.terms}</span>
                       </p>
                     )}
@@ -108,14 +121,22 @@ export default function PricingPage({ content }: NativeRouteProps) {
                           {buy?.label ?? "Buy now"}
                         </a>
                         {annual && buyAnnual ? (
-                          <a
-                            className="fx-btn"
-                            data-shipsite-checkout
-                            data-product={annual}
-                            href={`/api/pay/checkout?plan=${annual}`}
-                          >
-                            {buyAnnual.label}
-                          </a>
+                          <>
+                            <a
+                              className="fx-btn"
+                              data-shipsite-checkout
+                              data-product={annual}
+                              href={`/api/pay/checkout?plan=${annual}`}
+                            >
+                              {buyAnnual.label}
+                            </a>
+                            {ANNUAL_FIGURES[annual] && (
+                              <p className="st-figure st-figure-annual">
+                                <span className="st-figure-big">{ANNUAL_FIGURES[annual].big}</span>
+                                <span className="st-figure-terms">{ANNUAL_FIGURES[annual].terms}</span>
+                              </p>
+                            )}
+                          </>
                         ) : null}
                       </>
                     ) : null}
@@ -125,6 +146,11 @@ export default function PricingPage({ content }: NativeRouteProps) {
             </div>
             <p className="st-trust">
               <Inline text={pricing.trustNote} /> <ResultsCount />
+            </p>
+            <p className="st-trust">
+              <a data-shipsite-billing-portal href="/api/pay/portal">
+                Manage or cancel your subscription
+              </a>
             </p>
           </Section>
         )}

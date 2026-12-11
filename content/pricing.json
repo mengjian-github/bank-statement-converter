@@ -2,6 +2,7 @@
   "title": "Bank Statement Converter Pricing",
   "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (a 200-page pack, Plus and Studio) are on sale — checkout from this page.",
   "h1": "Pricing",
+  "lastUpdated": "2026-12-11",
   "heroText": "The free tool stays free: 3 pages a day, no sign-up. The 200-page pack, Plus and Studio are on sale now — each paid card below carries its checkout.",
   "ctas": [
     {
@@ -159,7 +160,11 @@
     },
     {
       "question": "Can I cancel?",
-      "answer": "Yes. Cancel anytime from the billing portal. Cancelling stops the next charge and does not remove pages already paid for."
+      "answer": "Yes. Cancel anytime from the billing portal — the [Manage or cancel your subscription](/api/pay/portal) link above the cards. Cancelling stops the next charge and does not remove pages already paid for."
+    },
+    {
+      "question": "I bought without signing in — where is my purchase?",
+      "answer": "The purchase is saved against the email you paid with. Sign in with that email and the plan moves to your account automatically, on this device or any other."
     },
     {
       "question": "How do refunds work?",
