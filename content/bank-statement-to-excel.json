@@ -65,6 +65,10 @@
     {
       "question": "Does it work with scanned statements?",
       "answer": "No — only PDFs with a text layer are parsed. See the limits section above."
+    },
+    {
+      "question": "Which banks are covered?",
+      "answer": "Any bank that issues downloadable PDF statements, including Chase, Bank of America, Wells Fargo, Capital One and Citi — the full list is on the [supported banks](/supported-banks/) page."
     }
   ]
 }
