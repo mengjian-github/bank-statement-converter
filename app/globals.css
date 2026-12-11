@@ -614,12 +614,19 @@ table.st-table {
   overflow-wrap: anywhere;
 }
 
+.st-updated {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted, inherit);
+}
+
 .st-table th {
   background: var(--surface);
   color: var(--text);
   font-weight: 700;
   position: sticky;
   top: 0;
+  min-width: 11rem;
 }
 
 .st-table td.st-money,

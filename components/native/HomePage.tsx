@@ -21,6 +21,7 @@ type SectionBody = {
 
 type HomeContent = {
   h1: string;
+  lastCheckedAt?: string;
   heroText: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
@@ -38,7 +39,19 @@ export default function HomePage({ content }: NativeRouteProps) {
         <HeroTool
           id="tool"
           title={home.h1}
-          lead={home.heroText}
+          lead={
+            <>
+              {home.heroText}
+              {home.lastCheckedAt ? (
+                <>
+                  {" "}
+                  <span className="st-updated">
+                    Last updated <time dateTime={home.lastCheckedAt}>{home.lastCheckedAt}</time>
+                  </span>
+                </>
+              ) : null}
+            </>
+          }
         >
           <StatementConverter t={t} />
         </HeroTool>
