@@ -70,6 +70,6 @@ database_name = "bsc-production"
 database_id = "91d9e881-c1f2-4cc0-bec7-b642c59a9e27"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://bank-statement-converter.net"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"

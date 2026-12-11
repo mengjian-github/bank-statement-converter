@@ -1,21 +1,51 @@
 {
   "title": "Bank Statement Converter Pricing",
-  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (a 200-page pack, Plus and Studio) are announced with their planned prices but are not open for purchase yet.",
+  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (a 200-page pack, Plus and Studio) are on sale — checkout from this page.",
   "h1": "Pricing",
-  "heroText": "The free tool is the product today, and it is the only thing on sale. Paid plans are coming soon — the prices below are the plan, not a live checkout.",
+  "heroText": "The free tool stays free: 3 pages a day, no sign-up. The 200-page pack, Plus and Studio are on sale now — each paid card below carries its checkout.",
   "ctas": [
     {
       "label": "Start free",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "Buy the 200-page pack — $19",
+      "action": "checkout",
+      "product": "pack200",
+      "href": "/api/pay/checkout?plan=pack200"
+    },
+    {
+      "label": "Get Plus — $15/mo, first month $9",
+      "action": "checkout",
+      "product": "plus",
+      "href": "/api/pay/checkout?plan=plus"
+    },
+    {
+      "label": "Get Studio — $29/mo",
+      "action": "checkout",
+      "product": "studio",
+      "href": "/api/pay/checkout?plan=studio"
+    },
+    {
+      "label": "Get Plus yearly, $150/yr",
+      "action": "checkout",
+      "product": "plus-annual",
+      "href": "/api/pay/checkout?plan=plus-annual"
+    },
+    {
+      "label": "Get Studio yearly, $290/yr",
+      "action": "checkout",
+      "product": "studio-annual",
+      "href": "/api/pay/checkout?plan=studio-annual"
     }
   ],
-  "trustNote": "Paid plans are coming soon — nothing to buy today, and the free tool needs no account or card. Refund terms are on the [refunds](/refunds/) page.",
+  "trustNote": "Cancel anytime from the billing portal — refund terms are on the [refunds](/refunds/) page. The free tool needs no account or card.",
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The cards below are the planned prices. Paid checkout is not open yet — only Free is usable today. For comparison, DocuClipper sells 60 pages for $29.",
+      "body": "The cards below are the prices today — every paid card carries its own checkout. For comparison, DocuClipper sells 60 pages for $29.",
       "items": [
         {
           "title": "Free",
@@ -27,11 +57,11 @@
         },
         {
           "title": "Plus",
-          "body": "Planned for one or two banks, every month. $15 a month, 500 pages; the first month would be $9. Billed yearly at $150, about 17% less."
+          "body": "For one or two banks, every month. $15 a month, 500 pages; the first month is $9. Billed yearly at $150, about 17% less."
         },
         {
           "title": "Studio",
-          "body": "Planned for a bookkeeper clearing several clients. $29 a month, 1,500 pages. Billed yearly at $290, about 17% less."
+          "body": "For a bookkeeper clearing several clients. $29 a month, 1,500 pages. Billed yearly at $290, about 17% less."
         }
       ]
     },
@@ -115,21 +145,21 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Paid plans are not on sale yet, so there is no checkout today. When they launch, checkout is hosted by Stripe and refund terms are on the [refunds](/refunds/) page. Data practices are on the [privacy](/privacy/) page, and the rules a paid plan follows are on the [terms](/terms/) page."
+      "body": "Checkout is hosted by Stripe, and refund terms are on the [refunds](/refunds/) page. Data practices are on the [privacy](/privacy/) page, and the rules a paid plan follows are on the [terms](/terms/) page."
     }
   ],
   "faq": [
     {
       "question": "What do I pay today?",
-      "answer": "Nothing today: only the free tool is open, and it needs no sign-up. The paid plans below are announced but not open for purchase yet — when they open, their prices and checkout appear on this page."
+      "answer": "Only what you choose: the free tool is 3 pages a day with no sign-up, and every paid plan below carries its own checkout button at the price on its card."
     },
     {
       "question": "Do pages expire?",
-      "answer": "When the paid plans launch: pack pages will last 12 months from purchase and not renew, and Plus and Studio pages will reset each month. Cancelling a subscription will keep the pages already paid for until the end of that period."
+      "answer": "Pack pages last 12 months from purchase and do not renew, and Plus and Studio pages reset each month. Cancelling a subscription keeps the pages already paid for until the end of that period."
     },
     {
       "question": "Can I cancel?",
-      "answer": "Yes, once subscriptions are on sale. You will be able to cancel anytime from the billing portal. Cancelling stops the next charge and does not remove pages already paid for."
+      "answer": "Yes. Cancel anytime from the billing portal. Cancelling stops the next charge and does not remove pages already paid for."
     },
     {
       "question": "How do refunds work?",
@@ -137,7 +167,7 @@
     },
     {
       "question": "What does the pack include that Free does not?",
-      "answer": "Everything the free tier leaves out: file batches, image-only scans, and the QBO/OFX export — all included in the paid plans once they open."
+      "answer": "Everything the free tier leaves out: file batches, image-only scans, and the QBO/OFX export — all included in the paid plans."
     }
   ],
   "schema": {

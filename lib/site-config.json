@@ -1,6 +1,6 @@
 {
   "title": "Bank Statement Converter",
-  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (200-page pack, Plus, Studio) are announced but not open for purchase yet.",
+  "description": "Free in the browser, 3 pages a day, no sign-up. Paid plans (200-page pack, Plus, Studio) are on sale — checkout from each paid plan.",
   "brandName": "Bank Statement Converter",
   "domain": "bank-statement-converter.shipsite-preview.dev",
   "language": "en",
@@ -48,7 +48,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Bank Statement Converter Pricing",
-      "description": "Free in the browser, 3 pages a day, no sign-up. The 200-page pack, Plus and Studio are announced with planned prices but are not open for purchase yet.",
+      "description": "Free in the browser, 3 pages a day, no sign-up. The 200-page pack, Plus and Studio are on sale now, with checkout on each plan.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -590,9 +590,9 @@
       "Read a text-layer bank statement PDF in the browser, return rows with date, description, debit, credit, and balance, mark whether opening balance, movements, and closing balance agree, and download Excel or CSV on this device."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -813,13 +813,6 @@
   ],
   "footerNote": "Bank Statement Converter is an independent site run by its owner. It is not a bank and not affiliated with any bank it names. Figures are a reading of the text layer, not bookkeeping or tax advice.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-W4JQSJZ1XH",
     "clarity": "zqw12n2754",

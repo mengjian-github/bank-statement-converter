@@ -835,3 +835,148 @@ p.ss-lead {
   font-size: 0.9rem;
   color: var(--text-muted, #5f564a);
 }
+
+/* ---- Owner ask (orq_rzrdsed17r): the classes below had no styles; these
+   follow the site's own look — paper, navy ink, ledger-green accent. ---- */
+
+/* Pricing cards */
+.st-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 640px) {
+  .st-plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+.st-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 20px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgb(28 25 21 / 0.06);
+}
+
+.st-plan h3 {
+  margin: 0;
+}
+
+.st-plan-lead {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 10px rgb(28 25 21 / 0.08);
+}
+
+.st-plan-body {
+  flex: 1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.st-figure {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.st-figure-big {
+  font-family: var(--heading-font);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--accent-ink);
+}
+
+.st-figure-terms {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Billing FAQ: container spacing around the already-styled items */
+.st-faq {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+
+.st-faq .st-faq-item {
+  margin: 0;
+}
+
+/* Brand logo: logo and site name stay on one row */
+.brand-logo {
+  display: block;
+  flex: none;
+}
+
+/* Buttons */
+.fx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--accent-ink);
+  font: 600 1rem var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fx-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.fx-btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.fx-btn-primary:hover {
+  border-color: transparent;
+  background: var(--accent-ink);
+  color: var(--on-accent);
+}
+
+/* StatementConverter action row */
+.capability-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Primary action states */
+.st-primary-ready {
+  cursor: pointer;
+}
+
+.st-primary-ready:hover {
+  background: var(--accent-ink);
+}
+
+/* Footer nav group: heading + link list block */
+.sc-footer-group {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+
+.sc-footer-group .sc-footer-title {
+  margin: 0 0 8px;
+}
