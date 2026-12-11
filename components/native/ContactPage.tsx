@@ -46,7 +46,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
               lead={section.body}
             >
               {section.items && section.items.length > 0 && (
-                <Points items={section.items.map((item) => ({ title: item.title, body: item.body }))} />
+                <Points items={section.items.map((item) => ({ title: item.title, text: item.body }))} />
               )}
             </Section>
           ))}

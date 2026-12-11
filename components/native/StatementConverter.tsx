@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 // (no paywall card: the free-first launch links to /pricing/ instead)
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { track } from "@/lib/shipsite-events";
 import {
   groupLines,
   parseStatement,
@@ -59,6 +60,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       setShowLimit(false);
       setError(null);
       setPhase("working");
+      track("task_start");
       setProgress({ done: 0, total: 0 });
       try {
         if (file.size > MAX_BYTES) throw new Error("too_large");
@@ -98,6 +100,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           diff: result.diff,
         });
         setPhase("done");
+        track("task_complete");
         fetch("/api/usage/pages", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -118,12 +121,14 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               : t.errorUnreadable,
         );
         setPhase("error");
+        track("task_error");
       }
     },
     [remaining, t],
   );
 
   const saveBlob = (blob: Blob, suffix: string) => {
+    track("export", { format: suffix.replace(/^\./, "").toLowerCase() });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = (fileName ?? "statement").replace(/\.pdf$/i, "") + suffix;
