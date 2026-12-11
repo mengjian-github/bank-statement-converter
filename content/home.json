@@ -73,11 +73,11 @@
         },
         {
           "title": "No accuracy promise",
-          "body": "The mark says whether the printed figures agree. It does not certify the statement or the bank."
+          "body": "The mark says whether the printed figures agree. It does not certify the statement or the bank. How your file is handled is set out on the [privacy](/privacy/) page."
         },
         {
           "title": "A wrong result",
-          "body": "If a row looks wrong, write through the form on the [contact](/contact/) page with the input and the result you expected."
+          "body": "If a row looks wrong, write through the form on the [contact](/contact/) page with the input and the result you expected. The rules for using the site are on the [terms](/terms/) page."
         }
       ]
     },
@@ -90,7 +90,7 @@
   "faq": [
     {
       "question": "Do I need an account for the first conversion?",
-      "answer": "No. The first conversion runs before any sign-in. An account is for a paid plan, its receipts, and a billing question you send later."
+      "answer": "No. The first conversion runs before any sign-in. An account is for a paid plan, its receipts, and a billing question you send later. Refund terms for a paid plan are on the [refund policy](/refunds/) page."
     },
     {
       "question": "Which file should I bring?",
@@ -142,7 +142,7 @@
             "name": "Do I need an account for the first conversion?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The first conversion runs before any sign-in."
+              "text": "No. The first conversion runs before any sign-in. Refund terms for a paid plan are on the refunds page."
             }
           },
           {
