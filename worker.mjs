@@ -213,6 +213,44 @@ async function handleContact(request, env, headers) {
   return json({ stored: true, id: res.meta?.last_row_id ?? null }, 200, headers);
 }
 
+// The funnel's own steps, stored so the site can count real results. The kit
+// sends { name, path, props, sid }; only the plan's event names are kept, and
+// an automated browser's events (probe: 1) never count as a visitor's step.
+const EVENT_NAMES = new Set(["page_view", "task_start", "task_complete", "export", "paywall_shown", "cta_click"]);
+
+async function handleEvents(request, env, headers) {
+  if (request.method !== "POST") return json({ error: "method" }, 405, headers);
+  const db = env.DB;
+  if (!db) return new Response(null, { status: 204, headers });
+  const body = await request.json().catch(() => null);
+  const name = typeof body?.name === "string" ? body.name : "";
+  if (!EVENT_NAMES.has(name)) return new Response(null, { status: 204, headers });
+  const probe = body?.props?.probe === 1 ? 1 : 0;
+  const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
+  try {
+    await dbRun(db, "INSERT INTO site_events (name, probe, props, created_at) VALUES (?, ?, ?, ?)", [name, probe, attempt, nowIso()]);
+  } catch { /* a D1 hiccup never turns a measurement ping into an error */ }
+  return new Response(null, { status: 204, headers });
+}
+
+// The trust line beside the offer: this week's real counts, nothing invented.
+async function handleStats(request, env, headers) {
+  if (request.method !== "GET") return json({ error: "method" }, 405, headers);
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  let visits = 0;
+  let results = 0;
+  const db = env.DB;
+  if (db) {
+    try {
+      const v = await dbOne(db, "SELECT COUNT(*) AS n FROM site_events WHERE name = 'page_view' AND probe = 0 AND created_at >= ?", [since]);
+      const r = await dbOne(db, "SELECT COUNT(DISTINCT COALESCE(NULLIF(props, ''), printf('%s:%d', created_at, id))) AS n FROM site_events WHERE name = 'task_complete' AND probe = 0 AND created_at >= ?", [since]);
+      visits = Number(v?.n ?? 0);
+      results = Number(r?.n ?? 0);
+    } catch { /* zeros are the honest answer when the counter is down */ }
+  }
+  return json({ since, visits_7d: visits, results_7d: results }, 200, headers);
+}
+
 async function handleAuth(path, request, env, headers, origin) {
   const clientId = env.GOOGLE_CLIENT_ID ?? null;
   const db = env.DB;
@@ -427,7 +465,8 @@ export default {
         if (path.startsWith("/api/auth/")) return await handleAuth(path, request, env, headers, origin);
         if (path.startsWith("/api/pay/")) return await handlePay(path, request, env, headers, origin);
         if (path === "/api/_site/contact") return await handleContact(request, env, headers);
-        if (path === "/api/_site/events") return new Response(null, { status: 204, headers });
+        if (path === "/api/_site/events") return await handleEvents(request, env, headers);
+        if (path === "/api/stats/week") return await handleStats(request, env, headers);
         return json({ error: "not_found" }, 404, headers);
       }
     } catch (err) {

@@ -756,3 +756,10 @@ p.ss-lead {
   margin: 0;
   padding: 0.5rem 0;
 }
+
+/* The offer's trust line: refund/cancel terms and this week's real count */
+.st-trust {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted, #5f564a);
+}

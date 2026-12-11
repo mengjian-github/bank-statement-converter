@@ -7,6 +7,7 @@
 import { Section, Container } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Inline } from "./inline";
+import ResultsCount from "@/components/ResultsCount";
 import siteConfig from "@/lib/site-config.json";
 import type { SiteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
@@ -29,6 +30,7 @@ type Cta = { label: string; href: string; primary?: boolean; action?: string; pr
 type PricingContent = {
   h1: string;
   heroText: string;
+  trustNote: string;
   ctas: Cta[];
   sections: SectionBody[];
   faq: { question: string; answer: string }[];
@@ -85,6 +87,9 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 );
               })}
             </div>
+            <p className="st-trust">
+              <Inline text={pricing.trustNote} /> <ResultsCount />
+            </p>
           </Section>
         )}
 
