@@ -610,7 +610,6 @@ table.st-table {
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   text-align: left;
-  white-space: nowrap;
   max-width: 34ch;
   overflow-wrap: anywhere;
 }
