@@ -746,6 +746,25 @@ td.st-money .st-cell {
   font-size: 0.92rem;
 }
 
+.st-csv-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.st-csv-options select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--secondary-line);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  color: var(--secondary-ink);
+  font: 500 0.92rem var(--font);
+}
+
 .st-downloads {
   display: flex;
   flex-wrap: wrap;

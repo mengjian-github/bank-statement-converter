@@ -13,41 +13,52 @@
     {
       "id": "getting-statement",
       "title": "Getting the PDF out of Wells Fargo",
-      "body": "On wellsfargo.com, open the account, choose Statements & Documents, and download the statement PDF. Wells Fargo's generated statements carry a text layer, so the converter reads them directly — no retyping."
+      "body": "On wellsfargo.com, open the account, choose Statements & Documents, and download the statement PDF. Wells Fargo's generated statements carry a text layer, so the converter reads them directly — no retyping. Archived statements for earlier periods download from the same page and convert like the current month's."
     },
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "Drop the Wells Fargo PDF below, preview the rows, correct any cell, and download the XLSX. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "body": "The converter on this page reads the text layer of a Wells Fargo statement PDF and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
     },
     {
-      "id": "wf-notes",
-      "title": "Wells Fargo details the converter handles",
-      "body": "Details from Wells Fargo statements the converter already handles.",
-      "items": [
-        {
-          "title": "Multi-page statements",
-          "body": "A Wells Fargo monthly statement runs several pages; drop the whole PDF and rows come out in page order."
-        },
-        {
-          "title": "Running balance column",
-          "body": "The balance printed after each transaction is carried into the balance column and used for the check."
-        },
-        {
-          "title": "Card accounts",
-          "body": "Wells Fargo card statements parse the same way — see the [credit card statement to Excel](/credit-card-statement-to-excel/) page."
-        }
-      ]
+      "id": "structure",
+      "title": "A Wells Fargo statement's structure, and where the total rows sit",
+      "body": "A Wells Fargo checking statement opens with an account summary block (beginning balance, deposits and other credits, withdrawals and other debits, ending balance), then the transaction detail: **date, description, and two money columns** — withdrawals/debits and deposits/credits — with the **running balance printed after each row**. The totals are not at the end of the table where most layouts put them; Wells Fargo prints the **summary totals in the block above the transactions**, and multi-page statements repeat a page header with the account number and a \"continued\" marker rather than a per-page total. When you convert a Wells Fargo statement to Excel, that placement matters: a table extractor that grabs \"the last total-looking row\" finds nothing or the wrong thing, and the summary block's numbers are exactly the opening and closing balances the balance check needs. This converter reads the summary block for its opening and closing figures and takes the transaction rows from the detail table — the two parts of the page each do their own job."
+    },
+    {
+      "id": "checking-vs-savings",
+      "title": "Checking and savings accounts: keep them as separate tables",
+      "body": "A Wells Fargo PDF that bundles accounts — checking and savings on the same statement — prints each account's transactions under its own heading, with the account number repeated. The mistake to avoid is letting the two tables flow into one: savings rows carry different interest and fee entries, and a merged table alternates between accounts so the running balance column contradicts itself row by row. Convert each account's section as its **own sheet**, date-sorted within itself, the way the statement prints it. If your PDF is one account per file, there is nothing to separate; if it is a combined statement, this converter splits the sections during parsing and the balance check runs against each account's own beginning and ending balance — so an interest line missed in savings flags savings, not checking. For reconciling both accounts against the books, that per-account isolation is what makes the workbook usable a month later."
+    },
+    {
+      "id": "misalignments",
+      "title": "Common misalignments after the transfer, and how to fix them",
+      "body": "Four misreads account for nearly every broken Wells Fargo export. **Wrapped descriptions**: Wells Fargo indents the second line of a long payee, and a plain extraction makes it a rowless orphan — merge it into the row above. **The summary block leaking into the table**: beginning balance, deposits total and withdrawals total read as transactions and double every sum — the totals belong in the check, not the rows. **ATM detail lines**: Wells Fargo appends the location and reference number under an ATM row, which extraction may split off — fold them back into the transaction's description. **The running balance breaking at a page turn** when a repeated header is read as a transaction carrying the page's opening balance — delete it and the balance column realigns. This converter applies all four during parsing, and the check catches what remains: if beginning balance plus movements does not equal the ending balance, the row that broke the chain is flagged on screen before you download."
+    },
+    {
+      "id": "monthly-summary",
+      "title": "Monthly summaries and categories in Excel",
+      "body": "With the statement as typed columns, a monthly view is formula work, not retyping. A **month column** with `=TEXT(A2,\"yyyy-mm\")`; a **category column** keyed on Wells Fargo's descriptions, which carry the payee and a purchase type in caps: `=IFS(ISNUMBER(SEARCH(\"WIRE FEE\",B2)),\"Fees\",ISNUMBER(SEARCH(\"POS DEBIT\",B2)),\"Card purchases\",ISNUMBER(SEARCH(\"DIRECT DEP\",B2)),\"Payroll\",TRUE,\"Other\")`; and a **summary block** with `=SUMIFS(D:D,C:C,\"2026-03\")` for the month's debits and the same over the credit column for credits. Wells Fargo's interest credits land in the credit column as numbers, so they sum with the rest and an interest-per-year figure is one SUM over the month column. Because the balance check has already tied beginning balance plus movements to the ending balance, the monthly totals carry through to the statement without a reconciliation pass."
     },
     {
       "id": "balance-check",
-      "title": "The balance check before download",
-      "body": "The converter adds up the movements it extracted and compares them with the statement's opening and closing balances. A dropped or misread row shows as a mismatch on screen, so you can fix it before the workbook leaves the page. The method is on the [methodology](/methodology/) page."
+      "title": "Balance check: verify month by month with the beginning and ending balance",
+      "body": "The converter adds up the movements it extracted and compares them with the statement's beginning and ending balances: beginning + credits − debits = ending, to the cent. A dropped or misread row shows as a mismatch on screen, and the row that breaks the chain is the one flagged — the running balance column makes the failure precise, because the balance stops matching the printed figure exactly at the bad row. Month by month the checks chain: Wells Fargo prints the ending balance of one statement as the beginning balance of the next, so a year of statements verifies in sequence, and a single bad month isolates itself. The method is on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "multi-account",
+      "title": "Multiple accounts and prior years",
+      "body": "Bookkeepers handling a Wells Fargo relationship convert each account — checking, savings, and any card — as its **own file**, so each workbook reconciles on its own and a mismatch points at the account it came from. Prior years come from Statements & Documents as archived PDFs and convert exactly like the current month: the text layer does not age. When the workbooks are combined, keep one sheet per account and month; appending rows from two accounts into one table destroys the running balance column's meaning and the yearly totals stop being traceable to a statement."
+    },
+    {
+      "id": "faq-block",
+      "title": "Common questions: scanned statements, encrypted PDFs, size limits",
+      "body": "**Scanned Wells Fargo statements?** Not read here — the converter needs a text layer, which statements downloaded from wellsfargo.com have and photographed or scanned paper does not. **Encrypted PDFs?** Wells Fargo downloads are not encrypted; a password-protected file cannot be parsed in the browser without its password, so export an unprotected copy from the bank first. **Size limits?** A monthly statement is small and converts in seconds; the limit that matters is the page allowance — the free daily allowance and the paid limits are on the [pricing](/pricing/) page."
     },
     {
       "id": "start",
       "title": "Convert your statement now",
-      "body": "Scroll back to the converter, drop your Wells Fargo PDF, and download the Excel workbook."
+      "body": "Scroll back to the converter, drop your Wells Fargo PDF, and download the checked Excel workbook."
     }
   ],
   "faq": [
