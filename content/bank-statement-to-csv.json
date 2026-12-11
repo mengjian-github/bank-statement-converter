@@ -61,12 +61,48 @@
     {
       "id": "who-uses",
       "title": "Who converts statements to CSV",
-      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it."
+      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it.",
+      "items": [
+        {
+          "title": "A loan or mortgage application",
+          "body": "Lenders ask for statements as readable tables, not as a fifteen-page PDF. Converting the last three months to CSV gives the underwriter one clean file instead of a scan, and the balance check means the totals you hand over match the statement to the cent."
+        },
+        {
+          "title": "Rebuilding a missing month",
+          "body": "When an accounting file has a gap — a month nobody imported — the statement PDF for that month converts on its own and fills the hole without touching the rows already entered around it."
+        }
+      ]
     },
     {
       "id": "limits",
       "title": "Multi-page statements and daily limits",
       "body": "A statement that runs over several pages converts in one pass — drop the whole PDF and the rows from every page come out in order. The free daily export allowance and the larger paid limits are on the [pricing](/pricing/) page."
+    },
+    {
+      "id": "how-local",
+      "title": "How the parsing stays on your machine",
+      "body": "The converter carries a PDF text extractor that runs inside your browser tab, in JavaScript. When you drop a statement, the file is read from your disk into the tab's own memory, the text layer is decoded there, and the transaction rows are built there — there is no step in which the file, or any part of it, is sent over the network. You can watch it happen: open your browser's network panel, drop a statement, and no request carrying the file appears. This is the practical difference between this tool and the upload-based converters: those receive your statement on their server, parse it there, and hold it at least for the length of the job. Here the server never sees the page, which is also why the free tier needs no account — there is nothing stored that an account would be needed to reach. The data policy behind this is set out on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "supported-banks",
+      "title": "Banks and card statements it reads",
+      "body": "Any statement that comes out of the bank as a text-layer PDF converts — the tool parses the printed table, not a particular bank's template. That covers the PDFs the major banks generate for download, including Chase, Bank of America, Wells Fargo, Citi, Capital One, HSBC and Barclays, in the US and the UK. Credit card statements work the same way: a card statement is a table of dates, descriptions and amounts like a bank statement is, and the balance check treats the card's closing balance exactly as it treats a bank's. If a statement is a scanned image or a photo, there is no text layer to read, and the tool says so rather than guessing. The full, page-level list lives on the [supported banks](/supported-banks/) page."
+    },
+    {
+      "id": "three-ways",
+      "title": "Three ways to get the table, compared",
+      "body": "There are three routes from a PDF statement to a spreadsheet, and they suit different moments. Your bank's own CSV export is best when the bank offers it for the exact date range you need — but most banks limit the range, and many only offer it in their app for recent months. Excel's own 'Get Data from PDF' is fine for a one-off: open the PDF from Power Query, pick the table, clean the merged date and amount cells by hand. This converter earns its keep when the statement is a PDF you were sent, the range is long, or you do this every month: the rows come out in order, each cell is editable before download, and the balance check tells you whether the extraction is complete before you save the file."
+    },
+    {
+      "id": "credit-cards",
+      "title": "Credit card statements convert the same way",
+      "body": "Card issuers print statements in the same table shape as banks — a date, a description, and an amount — so the converter reads them with no special mode: drop a Chase, Bank of America, American Express or Capital One card statement and the charges come out as rows. Refunds and payments appear as credits against the purchases, and the running balance carries so opening balance plus movements still equals the closing balance. Which issuers are covered is listed on the [supported banks](/supported-banks/) page.",
+      "items": [
+        {
+          "title": "One card, one file",
+          "body": "Convert each card statement as its own file rather than merging several into one PDF first — the balance check runs per statement, so each file reconciles on its own and a mismatch points at the one card it came from."
+        }
+      ]
     },
     {
       "id": "start",
@@ -82,6 +118,22 @@
     {
       "question": "Where do the free and paid page limits live?",
       "answer": "On the [pricing](/pricing/) page — the free daily allowance and the paid plans are both listed there."
+    },
+    {
+      "question": "Can I export straight to QBO or OFX for QuickBooks?",
+      "answer": "QBO/OFX export is a paid-plan capability and is not on sale yet. Today the tool downloads Excel (XLSX) and CSV; the CSV imports into QuickBooks Online and Xero by file import, as described above."
+    },
+    {
+      "question": "Can I convert several statements in one go?",
+      "answer": "Yes — paid plans cover batches, so a month-end stack of statements converts in one pass. On the free tier, convert them one file at a time; each result is given in full either way."
+    },
+    {
+      "question": "Does the Excel export differ from the CSV export?",
+      "answer": "The rows and the balance check are identical; only the file differs. Excel (XLSX) opens straight in Excel with typed dates and numbers, while CSV is the plain-text format accounting imports expect. The [Excel page](/bank-statement-to-excel/) describes the workbook version."
+    },
+    {
+      "question": "What if a row comes out wrong?",
+      "answer": "Every cell in the preview is editable before you download, so a misread description or amount is fixed on the page — and the balance check flags the row where opening balance plus movements stops matching the statement."
     }
   ]
 }

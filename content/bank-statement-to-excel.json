@@ -1,0 +1,70 @@
+{
+  "title": "Bank Statement to Excel — PDF to XLSX in Your Browser",
+  "description": "Convert a bank statement PDF to Excel in your browser — nothing is uploaded. Date, description, debit, credit and balance columns with a balance check.",
+  "h1": "Convert a Bank Statement PDF to Excel",
+  "heroText": "Drop a text-layer bank statement PDF and download an Excel (XLSX) workbook — date, description, debit, credit and running balance in proper columns, checked against the opening and closing balance before you download, parsed in your browser so the statement never leaves your device.",
+  "ctas": [
+    {
+      "label": "See plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "converter",
+      "title": "The converter, preset for Excel",
+      "body": "The tool below is set to XLSX export. Drop a text-layer bank statement PDF, preview the rows, correct any cell, and download the workbook. Parsing runs in your browser — the PDF is never uploaded to a server, which is what lets the free tier run without an account. What happens to your data is covered on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "columns",
+      "title": "What the workbook contains",
+      "body": "Each transaction becomes one row with five columns: the transaction date, the description as printed, the debit amount, the credit amount, and the running balance. Dates and amounts come out typed as real dates and numbers, so sorting and formulas work the moment the file opens."
+    },
+    {
+      "id": "balance-check",
+      "title": "The balance check before download",
+      "body": "Before you download, the converter adds up the movements it extracted and compares them with the opening and closing balances printed on the statement. If opening balance plus movements equals the closing balance, the check passes; if a row was dropped or misread, the mismatch is flagged on screen so you can fix it before the workbook leaves the page. Most converters hide reconciliation behind a paid tier — here it is on the first screen, free."
+    },
+    {
+      "id": "in-excel",
+      "title": "Working with the XLSX in Excel",
+      "body": "Open the downloaded workbook straight in Excel — no import step. Filter the transaction column by date to isolate a statement month, search the description column for a payee, or apply your bookkeeping template's number formats. Because the columns are already typed, pivot tables and SUM formulas over debits and credits work without cleanup."
+    },
+    {
+      "id": "csv-or-excel",
+      "title": "When CSV is the better export",
+      "body": "Pick Excel when you will work with the data inside Excel itself — formatting, formulas, reconciliation sheets. Pick CSV when the destination is elsewhere: a plain file for accounting-software imports or scripts. If that is your job, the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
+    },
+    {
+      "id": "who-uses",
+      "title": "Who converts statements to Excel",
+      "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row."
+    },
+    {
+      "id": "limits",
+      "title": "What the converter reads — and what it doesn't",
+      "body": "The converter parses PDFs with a text layer — the kind your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here.",
+      "items": [
+        {
+          "title": "Multi-page statements",
+          "body": "A statement running over several pages converts in one pass: drop the whole PDF and rows from every page come out in order."
+        },
+        {
+          "title": "Free daily allowance",
+          "body": "The free tier covers a daily export allowance; heavier use moves to a paid plan, with both listed on the [pricing](/pricing/) page."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Convert your statement now",
+      "body": "Scroll back to the converter, drop your bank statement PDF, and check the balance before you download your Excel workbook."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does it work with scanned statements?",
+      "answer": "No — only PDFs with a text layer are parsed. See the limits section above."
+    }
+  ]
+}

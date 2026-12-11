@@ -1,0 +1,77 @@
+{
+  "title": "Bank Statement to QuickBooks — Convert PDFs for QBO Import",
+  "description": "Turn a bank statement PDF into a CSV you can import into QuickBooks Online. Parsed in your browser, with a balance check before download; QBO/OFX export is a paid capability, not on sale yet.",
+  "h1": "Convert a Bank Statement PDF for QuickBooks",
+  "heroText": "Drop a text-layer bank statement PDF, download a three- or four-column CSV, and import it straight into QuickBooks Online. Parsing runs in your browser so the statement never leaves your device, and every result is checked against the statement's opening and closing balances before you download.",
+  "ctas": [
+    {
+      "label": "See plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "converter",
+      "title": "The converter, preset for CSV",
+      "body": "The tool below is set to CSV export, the format QuickBooks Online's import accepts. Drop your statement PDF, preview the rows, correct any cell, and download. Nothing is uploaded — the PDF is parsed on your device, which is what lets the free tier run without an account. How your data is handled is on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "import",
+      "title": "Importing the CSV into QuickBooks Online",
+      "body": "QuickBooks Online's import expects a plain file with one transaction per row and no merged or formatted cells.",
+      "items": [
+        {
+          "title": "Three-column import",
+          "body": "In QBO, go to Transactions → Banking (or Tools → Import data → Bank statements for older plans), pick File upload, and map Date, Description and Amount. With a single Amount column, QBO reads debits as negative and credits as positive — the converter's three-column CSV is written that way."
+        },
+        {
+          "title": "Four-column import",
+          "body": "If you map separate Debit and Credit columns instead, choose that mapping in the import dialog and use the four-column CSV: Date, Description, Debit, Credit. Either works; pick the one that matches your chart of accounts workflow."
+        },
+        {
+          "title": "After the import",
+          "body": "QBO shows a count of imported rows — compare it with the row count the converter reported, and with the balance check it ran before you downloaded, so nothing is imported twice or missed."
+        }
+      ]
+    },
+    {
+      "id": "xero",
+      "title": "Importing into Xero",
+      "body": "The same CSV imports into Xero: Accounting → Bank accounts → Manage → Import a statement, then map the date, description and amount fields. Xero also accepts the three-column layout with amounts signed, so one download serves both ledgers."
+    },
+    {
+      "id": "qbo-ofx",
+      "title": "About QBO and OFX export",
+      "body": "A native QBO (OFX) export — the format QuickBooks reads without a mapping step — is part of the paid capability set. It is not on sale yet: when it launches it will appear on the [pricing](/pricing/) page. Until then, the CSV import above is the working path, and it is complete — every converted page is given in full."
+    },
+    {
+      "id": "balance-check",
+      "title": "Why the balance check matters for imports",
+      "body": "An import with a dropped row makes your QBO balance disagree with your bank for months. Before download, the converter adds up the movements it extracted and compares them with the statement's opening and closing balances; a mismatch is flagged on screen so you can fix it before the file reaches your ledger. The method is written out on the [methodology](/methodology/) page."
+    },
+    {
+      "id": "limits",
+      "title": "What the converter reads",
+      "body": "It parses PDFs with a text layer — the files your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here. Multi-page statements convert in one pass: drop the whole PDF and rows from every page come out in order. The free tier covers a daily page allowance; heavier use moves to a paid plan on the [pricing](/pricing/) page."
+    },
+    {
+      "id": "start",
+      "title": "Convert your statement now",
+      "body": "Scroll back to the converter, drop your bank statement PDF, and download the CSV your import is waiting for."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which QuickBooks versions does the CSV import work with?",
+      "answer": "QuickBooks Online's file upload. QuickBooks Desktop imports differ; check its own banking import dialog for the accepted layout."
+    },
+    {
+      "question": "Can I import a credit card statement the same way?",
+      "answer": "Yes — the same converter reads credit card statement PDFs; see the [credit card statement to Excel](/credit-card-statement-to-excel/) page, and download CSV instead of XLSX for the import."
+    },
+    {
+      "question": "Is the QBO/OFX export available now?",
+      "answer": "Not yet. It is a planned paid capability, and this page will say so when it goes on sale."
+    }
+  ]
+}

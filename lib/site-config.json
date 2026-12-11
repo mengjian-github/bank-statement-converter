@@ -249,6 +249,98 @@
       "navLabel": "PDF to CSV",
       "lastModified": "2026-12-11",
       "canonical": "/bank-statement-to-csv/"
+    },
+    {
+      "path": "/bank-statement-to-excel/",
+      "contentKey": "bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Bank Statement to Excel — PDF to XLSX in Your Browser",
+      "description": "Convert a bank statement PDF to Excel in your browser — nothing is uploaded. Date, description, debit, credit and balance columns with a balance check.",
+      "index": true,
+      "navLabel": "Bank statement to Excel",
+      "lastModified": "2026-12-11",
+      "canonical": "/bank-statement-to-excel/"
+    },
+    {
+      "path": "/bank-statement-to-quickbooks/",
+      "contentKey": "bank-statement-to-quickbooks",
+      "role": "tool_variant",
+      "title": "Bank Statement to QuickBooks — Convert PDFs for QBO Import",
+      "description": "Turn a bank statement PDF into a CSV you can import into QuickBooks Online. Parsed in your browser, with a balance check before download; QBO/OFX export is a paid capability, not on sale yet.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/chase-bank-statement-to-excel/",
+      "contentKey": "chase-bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Chase Bank Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a Chase bank statement PDF to Excel in your browser. Nothing is uploaded; date, description, debit, credit and balance columns with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/bank-of-america-bank-statement-to-excel/",
+      "contentKey": "bank-of-america-bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Bank of America Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a Bank of America statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/wells-fargo-bank-statement-to-excel/",
+      "contentKey": "wells-fargo-bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Wells Fargo Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a Wells Fargo statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/capital-one-bank-statement-to-excel/",
+      "contentKey": "capital-one-bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Capital One Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a Capital One statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/citi-bank-statement-to-excel/",
+      "contentKey": "citi-bank-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Citi Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a Citi bank statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/credit-card-statement-to-excel/",
+      "contentKey": "credit-card-statement-to-excel",
+      "role": "tool_variant",
+      "title": "Credit Card Statement to Excel — Convert PDF to XLSX",
+      "description": "Convert a credit card statement PDF to Excel in your browser. Nothing is uploaded; purchases, payments and credits in typed columns with a balance check before download.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/supported-banks/",
+      "contentKey": "supported-banks",
+      "role": "legal",
+      "title": "Supported Banks and Statements — PDF Converter Coverage",
+      "description": "The banks and card issuers whose statement PDFs this converter reads, and what a statement needs to have — a text layer — for the browser-side parsing to work.",
+      "index": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "role": "legal",
+      "title": "Balance Check Methodology — How Conversions Are Verified",
+      "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
+      "index": true,
+      "lastModified": "2026-12-12"
     }
   ],
   "nav": [
@@ -263,6 +355,10 @@
     {
       "label": "PDF to CSV",
       "href": "/bank-statement-to-csv/"
+    },
+    {
+      "label": "Bank statement to Excel",
+      "href": "/bank-statement-to-excel/"
     }
   ],
   "navGroups": [],
@@ -792,6 +888,46 @@
         {
           "label": "PDF to CSV",
           "href": "/bank-statement-to-csv/"
+        },
+        {
+          "label": "Bank statement to Excel",
+          "href": "/bank-statement-to-excel/"
+        },
+        {
+          "label": "Bank statement to QuickBooks",
+          "href": "/bank-statement-to-quickbooks/"
+        },
+        {
+          "label": "Credit card statement to Excel",
+          "href": "/credit-card-statement-to-excel/"
+        },
+        {
+          "label": "Chase statement to Excel",
+          "href": "/chase-bank-statement-to-excel/"
+        },
+        {
+          "label": "Bank of America statement to Excel",
+          "href": "/bank-of-america-bank-statement-to-excel/"
+        },
+        {
+          "label": "Wells Fargo statement to Excel",
+          "href": "/wells-fargo-bank-statement-to-excel/"
+        },
+        {
+          "label": "Capital One statement to Excel",
+          "href": "/capital-one-bank-statement-to-excel/"
+        },
+        {
+          "label": "Citi statement to Excel",
+          "href": "/citi-bank-statement-to-excel/"
+        },
+        {
+          "label": "Supported banks",
+          "href": "/supported-banks/"
+        },
+        {
+          "label": "Balance-check methodology",
+          "href": "/methodology/"
         }
       ]
     },
