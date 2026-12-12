@@ -266,7 +266,7 @@ async function handleAuth(path, request, env, headers, origin) {
   const clientId = env.GOOGLE_CLIENT_ID ?? null;
   const db = env.DB;
   if (path === "/api/auth/config") {
-    return json({ provider: "google", configured: Boolean(clientId) }, 200, headers);
+    return json({ provider: "google", configured: Boolean(clientId), sign_in_ready: Boolean(clientId && env.GOOGLE_CLIENT_SECRET && db) }, 200, headers);
   }
   if (path === "/api/auth/google/start") {
     if (!clientId) return Response.redirect(`${origin}/?sign_in=google_auth_not_configured`, 302);

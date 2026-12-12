@@ -195,7 +195,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : null}
+          : <button type="button" disabled style={{ ...look.signIn, ...look.disabled }} aria-disabled="true">{words.comingSoon}</button>}
       </div>
     );
   }
