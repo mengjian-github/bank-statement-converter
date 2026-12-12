@@ -96,7 +96,7 @@
     {
       "id": "when-not-csv",
       "title": "When not to use CSV: importing into bookkeeping software",
-      "body": "CSV is the right format when you (or a spreadsheet formula) will read the rows. It is the wrong one when software can read the statement itself: QuickBooks Online and Xero both accept QBO (QuickBooks Online Connect) and OFX files, which carry the account identity, the dates' types and the signs the ledger expects, so the import maps itself instead of you matching columns by hand. CSV still works for a one-off import — the steps above cover it — but for a recurring monthly feed the typed formats save the mapping step every month. QBO/OFX export from this converter is a paid-plan capability and is not on sale yet; today the tool downloads Excel (XLSX) and CSV."
+      "body": "CSV is the right format when you (or a spreadsheet formula) will read the rows. It is the wrong one when software can read the statement itself: QuickBooks Online and Xero both accept QBO (QuickBooks Online Connect) and OFX files, which carry the account identity, the dates' types and the signs the ledger expects, so the import maps itself instead of you matching columns by hand. CSV still works for a one-off import — the steps above cover it — but for a recurring monthly feed the typed formats save the mapping step every month. Until a typed export exists here, the practical limit is that every import is a manual file upload: a recurring monthly feed means repeating the export, the upload and the column mapping each month, so check the mapping against the preview table before you save it. Today the tool downloads Excel (XLSX) and CSV."
     },
     {
       "id": "limits",

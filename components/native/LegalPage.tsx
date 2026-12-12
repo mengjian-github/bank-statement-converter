@@ -23,6 +23,7 @@ type SectionBody = {
 };
 type LegalContent = {
   h1: string;
+  lastUpdated?: string;
   heroText: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
@@ -38,6 +39,12 @@ export default function LegalPage({ route, content }: NativeRouteProps) {
       <main id="main">
         <Container className="st-pagehead">
           <h1>{page.h1}</h1>
+          {page.lastUpdated ? (
+            <p className="st-updated">
+              Last updated{" "}
+              <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
+            </p>
+          ) : null}
           <p className="st-lede">{page.heroText}</p>
           {page.ctas?.length ? (
             <p className="st-pagehead-cta">
