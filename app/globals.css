@@ -108,9 +108,22 @@ textarea:focus-visible {
   color: var(--paper);
 }
 
+.ss-header .ss-brand,
 .ss-header-nav > a,
+.ss-header-drawer > a,
+.ss-header-drop > a,
+.ss-header-group > summary,
 .ss-header-menu > summary {
   color: var(--paper);
+  text-decoration: none;
+}
+
+.ss-header .ss-brand:hover,
+.ss-header-nav > a:hover,
+.ss-header-drawer > a:hover,
+.ss-header-drop > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .sc-brand {
@@ -372,7 +385,7 @@ table.conv-table {
 .ss-flow li a,
 .ss-flow span a,
 .ss-point span a,
-.st-page a:not(.fx-btn):not(.st-dl a) {
+.st-page a:not(.fx-btn):not(.st-dl a):not(.ss-header a):not(.sc-footer a) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -634,7 +647,9 @@ table.st-table {
 }
 
 .st-table td.st-money,
-.st-table th:nth-of-type(n + 3) {
+.st-table thead th:nth-of-type(n + 3),
+.st-table tbody td:nth-of-type(n + 2),
+.st-table tbody th:nth-of-type(n + 2) {
   text-align: right;
 }
 
@@ -972,6 +987,12 @@ p.ss-lead {
 .st-plan-lead {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent), 0 2px 10px rgb(28 25 21 / 0.08);
+}
+
+.st-plan > .fx-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
 }
 
 .st-plan-body {

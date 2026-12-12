@@ -23,4 +23,5 @@ _(none yet)_
 - 2026-12-11 · Plus "first month $9" intro is copy-only: worker.mjs checkout has no coupon/promotion-code logic; a first-time-restricted Stripe coupon ($6 off first month, promotion code, metadata shipsite_intro) must be created and ap — why: grep of worker.mjs for promo/coupon/intro returns nothing; the pricing contract requires the intro made the platform's own way, first-time buyers only. (from run_89c8c341-274)
 
 ## Lessons
+- 2026-12-11 · grep on built dist/*.html counts each visible string twice (Next.js App Router embeds the RSC flight payload in the HTML): check duplicates against the rendered DOM (id counts, grep -o context pairs), not raw grep counts (from run_c3f301a8-d9c)
 - 2026-12-11 · content/*.json body copy uses small markdown (**bold**, [text](/url)); it renders only where a component routes it through components/native/inline.tsx — any new section that renders a body string directly shows raw aste — why: Post-launch finding: homepage section leads passed section.body straight to the DOM, showing **Update > Link bank > Upload from file** etc. as literal asterisks; fixed by rendering leads via <Inline>. (from run_7c7f5d77-c32)
