@@ -357,8 +357,13 @@ async function handlePay(path, request, env, headers, origin) {
 
   if (path === "/api/pay/plan") {
     const headersOut = new Headers(headers);
-    const scope = db ? await ensureScope(request, headersOut) : null;
-    const u = db && scope ? await currentUsage(db, scope) : null;
+    let scope = null;
+    try {
+      scope = db ? await ensureScope(request, headersOut) : null;
+    } catch {
+      scope = null;
+    }
+    const u = db && scope ? await safeUsage(db, scope) : null;
     const plans = Object.fromEntries(
       Object.entries(PLANS).map(([tier, p]) => [
         tier,
@@ -401,12 +406,11 @@ async function handlePay(path, request, env, headers, origin) {
     if (!bound || !priceFor(env, plan)) return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
     const headersOut = new Headers(headers);
     const scope = await ensureScope(request, headersOut);
-    // Subscriptions need an account so renewals and the portal can find the buyer.
-    if (PLANS[plan].period !== "once") {
-      const session = cookieValue(request, "bsc_session");
-      const row = session && db ? await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ?", [session]) : null;
-      if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
-    }
+    // Guest checkout for every plan, the same for the $19 pack and the Plus
+    // subscription: Stripe's hosted checkout collects the email itself, and
+    // /api/pay/return and the webhook key the order to the checkout scope.
+    // The account is adopted from that email on the visitor's first sign-in
+    // (see /api/auth/google/*), so paying never needs a sign-in first.
     const isSubscription = PLANS[plan].period !== "once";
     // Plus's first month $9 intro: a first-time-only promotion code, applied
     // only when this visitor has never paid (Stripe also enforces the

@@ -760,6 +760,42 @@ td.st-money .st-cell {
   font-variant-numeric: tabular-nums;
 }
 
+.st-row-bad {
+  background: var(--bad-soft);
+}
+
+.st-row-bad .st-cell {
+  color: var(--bad-ink);
+}
+
+.st-exceptions {
+  border: 1.5px solid var(--bad-line);
+  border-radius: var(--radius-control);
+  background: var(--bad-soft);
+  color: var(--bad-ink);
+  padding: 1rem 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.st-exceptions p {
+  margin: 0;
+  font-size: 0.92rem;
+  max-width: 62ch;
+}
+
+.st-exceptions-title {
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.st-exceptions ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.92rem;
+}
+
 .st-model {
   margin: 0;
   font-size: 0.92rem;

@@ -7,6 +7,7 @@ import { track } from "@/lib/shipsite-events";
 import {
   groupLines,
   parseStatement,
+  findBadRows,
   formatMoney,
   round2,
   type Line,
@@ -28,6 +29,7 @@ type Outcome = {
   closing: number | null;
   agree: boolean | null;
   diff: number | null;
+  badRows: number[];
 };
 
 export default function StatementConverter({ t }: { t: UiStrings }) {
@@ -41,6 +43,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const [csvDelimiter, setCsvDelimiter] = useState<"comma" | "semicolon" | "tab">("comma");
   const [csvBom, setCsvBom] = useState(true);
   const [showLimit, setShowLimit] = useState(false);
+  const [showExceptions, setShowExceptions] = useState(false);
+  const [showPaidFormat, setShowPaidFormat] = useState<"qbo" | "ofx" | null>(null);
+  // Formats the visitor's plan allows, from the contract read (null while it
+  // loads, and on the offline fallback the free tier's own formats).
+  const [planFormats, setPlanFormats] = useState<string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -50,6 +57,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { pages_remaining?: number } | null) => {
         if (alive && j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
+      })
+      .catch(() => {});
+    fetch("/api/pay/plan", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { formats?: string[] } | null) => {
+        if (alive && j && Array.isArray(j.formats)) setPlanFormats(j.formats);
       })
       .catch(() => {});
     return () => {
@@ -101,6 +114,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           closing: result.closing,
           agree: result.agree,
           diff: result.diff,
+          badRows: result.badRows,
         });
         setPhase("done");
         track("task_complete");
@@ -149,7 +163,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           diff = round2(prev.closing - (prev.opening + movements));
           agree = Math.abs(diff) <= 0.05;
         }
-        return { ...prev, rows, agree, diff };
+        const badRows = findBadRows(rows, prev.opening, agree);
+        return { ...prev, rows, agree, diff, badRows };
       });
     },
     [],
@@ -164,8 +179,29 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     URL.revokeObjectURL(a.href);
   };
 
+  // No export until the result reconciles: a wrong file is worse than none.
+  const blocked =
+    outcome !== null && (outcome.agree === false || outcome.badRows.length > 0);
+  const gateExport = () => {
+    setShowExceptions(true);
+    setShowPaidFormat(null);
+  };
+  // The plan boundary sits in the download itself: a paid format never leaves
+  // the free tier, and the visitor is shown the one fitting paid offer.
+  const gatePaidFormat = (f: "qbo" | "ofx") => {
+    if (planFormats !== null && !planFormats.includes(f)) {
+      setShowPaidFormat(f);
+      return true;
+    }
+    return false;
+  };
+
   const downloadXlsx = useCallback(async () => {
     if (!outcome) return;
+    if (blocked) {
+      gateExport();
+      return;
+    }
     const XLSX = await import("xlsx");
     const aoa: (string | number | null)[][] = [
       [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance],
@@ -176,7 +212,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     XLSX.utils.book_append_sheet(wb, ws, "Statement");
     const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
     saveBlob(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), ".xlsx");
-  }, [outcome, t]);
+  }, [outcome, t, blocked]);
 
   const buildOfx = useCallback(
     (qbo: boolean) => {
@@ -237,16 +273,30 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
 
   const downloadQbo = useCallback(() => {
     if (!outcome) return;
+    if (blocked) {
+      gateExport();
+      return;
+    }
+    if (gatePaidFormat("qbo")) return;
     saveBlob(new Blob([buildOfx(true)], { type: "application/vnd.intu.QBO" }), ".qbo");
-  }, [outcome, buildOfx]);
+  }, [outcome, buildOfx, blocked]);
 
   const downloadOfx = useCallback(() => {
     if (!outcome) return;
+    if (blocked) {
+      gateExport();
+      return;
+    }
+    if (gatePaidFormat("ofx")) return;
     saveBlob(new Blob([buildOfx(false)], { type: "application/x-ofx" }), ".ofx");
-  }, [outcome, buildOfx]);
+  }, [outcome, buildOfx, blocked]);
 
   const downloadCsv = useCallback(() => {
     if (!outcome) return;
+    if (blocked) {
+      gateExport();
+      return;
+    }
     const delim = csvDelimiter === "semicolon" ? ";" : csvDelimiter === "tab" ? "\t" : ",";
     const cell = (v: string | number | null) => {
       const s = v === null ? "" : String(v);
@@ -260,7 +310,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     ];
     const body = (csvBom ? "\uFEFF" : "") + lines.join("\r\n");
     saveBlob(new Blob([body], { type: "text/csv;charset=utf-8" }), ".csv");
-  }, [outcome, t, csvDelimiter, csvBom]);
+  }, [outcome, t, csvDelimiter, csvBom, blocked]);
 
   const loadSample = useCallback(async () => {
     try {
@@ -276,6 +326,18 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const exhausted = remaining !== null && remaining <= 0;
   const ready = phase !== "working";
   const limitHit = outcome !== null && outcome.totalPages > outcome.pagesShown;
+  // The rows whose printed balance breaks opening + credits − debits = closing.
+  const exceptionRows: { index: number; expected: number; balance: number | null }[] = [];
+  if (blocked && outcome !== null) {
+    let prev = outcome.opening ?? 0;
+    outcome.rows.forEach((r, i) => {
+      const expected = round2(prev + (r.credit ?? 0) - (r.debit ?? 0));
+      if (r.balance !== null && Math.abs(r.balance - expected) > 0.05) {
+        exceptionRows.push({ index: i, expected, balance: r.balance });
+      }
+      prev = r.balance ?? expected;
+    });
+  }
 
   return (
     <div
@@ -388,7 +450,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               </thead>
               <tbody>
                 {outcome.rows.map((r, i) => (
-                  <tr key={i} data-row={String(i)}>
+                  <tr
+                    key={i}
+                    data-row={String(i)}
+                    className={outcome.badRows.includes(i) ? "st-row-bad" : undefined}
+                  >
                     <td>
                       <input
                         className="st-cell"
@@ -470,11 +536,42 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               })}
             </p>
           ) : null}
-          {outcome.agree === false ? (
-            <p className="st-model">
-              {t.modelFallback}{" "}
-              <a href="/pricing/">{t.seePlans}</a>
-            </p>
+          {blocked && showExceptions && exceptionRows.length > 0 ? (
+            <div className="st-exceptions" role="alert">
+              <p className="st-exceptions-title">{t.exceptionsTitle}</p>
+              <p>{t.exceptionsNote}</p>
+              <ul>
+                {exceptionRows.map((x) => (
+                  <li key={x.index}>
+                    {formatMessage(t.exceptionRow, {
+                      row: String(x.index + 1),
+                      shown: x.balance === null ? t.exceptionNoBalance : formatMoney(x.balance),
+                      expected: formatMoney(x.expected),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {showPaidFormat ? (
+            <div className="st-limit st-paid" role="status">
+              <p className="st-limit-title">
+                {formatMessage(t.paidFormatTitle, { format: showPaidFormat.toUpperCase() })}
+              </p>
+              <p>{t.paidFormatPlus}</p>
+              <p>{t.paidFormatPack}</p>
+              <a
+                className="fx-btn fx-btn-primary st-plan-cta"
+                data-shipsite-checkout
+                data-product="plus"
+                href="/api/pay/checkout?plan=plus"
+              >
+                {t.paidFormatCta}
+              </a>
+              <p className="st-paid-alt">
+                <a href="/pricing/">{t.seePlans}</a>
+              </p>
+            </div>
           ) : null}
           <div className="st-exportbar">
           <div className="st-csv-options">

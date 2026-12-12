@@ -9,7 +9,7 @@ export type PdfWord = {
   y: number;
 };
 
-export type Line = { y: number; text: string };
+export type Line = { y: number; text: string; words: PdfWord[] };
 
 /** Group the words of one page into visual lines, top of the page first. */
 export function groupLines(words: PdfWord[]): Line[] {
@@ -27,8 +27,6 @@ export function groupLines(words: PdfWord[]): Line[] {
       let text = "";
       let prevEnd: number | null = null;
       for (const w of ws) {
-        const prev = text ? ws[ws.indexOf(w) - 1] : null;
-        void prev;
         const needsSpace =
           text.length > 0 &&
           !/\s$/.test(text) &&
@@ -36,7 +34,7 @@ export function groupLines(words: PdfWord[]): Line[] {
         text += (needsSpace ? " " : "") + w.str;
         prevEnd = w.x + w.str.length * 4.4;
       }
-      return { y: l.y, text: text.replace(/\s+/g, " ").trim() };
+      return { y: l.y, text: text.replace(/\s+/g, " ").trim(), words: ws };
     })
     .filter((l) => l.text.length > 0);
 }
@@ -61,6 +59,8 @@ export type ParseResult = {
   agree: boolean | null;
   /** closing − (opening − debits + credits), when both balances are known. */
   diff: number | null;
+  /** Indexes of rows that break the reconciliation — the editable exceptions. */
+  badRows: number[];
 };
 
 const DATE_RE =
@@ -73,6 +73,8 @@ const DATE_PREFIX_RE = new RegExp(
   "i",
 );
 const MONEY_RE = /\(?\$?\s?-?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?/g;
+/** A whole word that is one money figure. */
+const WORD_MONEY_RE = /^\(?\$?\s?-?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?$/;
 
 function moneyValue(raw: string): number {
   const negative = raw.includes("(") || raw.includes("-");
@@ -89,6 +91,50 @@ export function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** The x centres of a statement's Debit / Credit / Balance column headers. */
+type Cols = { debit: number; credit: number; balance: number | null };
+
+function headerColumns(line: Line): Cols | null {
+  const d = line.words.find((w) => /^debits?$/i.test(w.str.trim()));
+  const c = line.words.find((w) => /^credits?$/i.test(w.str.trim()));
+  if (!d || !c) return null;
+  const b = line.words.find((w) => /^(balance)$/i.test(w.str.trim()));
+  return { debit: d.x, credit: c.x, balance: b ? b.x : null };
+}
+
+function nearestCol(x: number, cols: Cols): "debit" | "credit" | "balance" | null {
+  const entries: ["debit" | "credit" | "balance", number][] = [
+    ["debit", cols.debit],
+    ["credit", cols.credit],
+  ];
+  if (cols.balance !== null) entries.push(["balance", cols.balance]);
+  entries.sort((a, b) => Math.abs(a[1] - x) - Math.abs(b[1] - x));
+  return entries[0][0];
+}
+
+/** The rows whose printed balance (or, failing that, movement) breaks the
+ * check — the exact rows the visitor can edit to fix the result. */
+export function findBadRows(rows: Row[], opening: number | null, agree: boolean | null): number[] {
+  const bad: number[] = [];
+  let prev = opening;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.balance !== null) {
+      if (prev !== null) {
+        const expected = round2(prev + (r.credit ?? 0) - (r.debit ?? 0));
+        if (Math.abs(r.balance - expected) > 0.05) bad.push(i);
+      }
+      prev = r.balance;
+    }
+  }
+  if (agree === false && bad.length === 0) {
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].debit !== null || rows[i].credit !== null) bad.push(i);
+    }
+  }
+  return bad;
+}
+
 /** Turn a page's lines (several pages of lines, in order) into rows and the check. */
 export function parseStatement(lines: Line[]): ParseResult {
   const rows: Row[] = [];
@@ -96,7 +142,20 @@ export function parseStatement(lines: Line[]): ParseResult {
   let opening: number | null = null;
   let closing: number | null = null;
 
-  for (const { text } of lines) {
+  // Column layout: when the statement prints separate Debit and Credit
+  // columns, the column a figure sits in decides its sign — never the sign
+  // printed on the number (a debit of $25.00 is positive in the Debit column).
+  let cols: Cols | null = null;
+  for (const line of lines) {
+    const h = headerColumns(line);
+    if (h) {
+      cols = h;
+      break;
+    }
+  }
+
+  for (const line of lines) {
+    const { text } = line;
     const labelMoney = [...text.matchAll(MONEY_RE)];
     const labelValue = labelMoney.length
       ? moneyValue(labelMoney[labelMoney.length - 1][0])
@@ -113,6 +172,55 @@ export function parseStatement(lines: Line[]): ParseResult {
     if (ROW_SKIP.test(text) || !labelMoney.length) continue;
 
     const dateMatch = text.match(DATE_PREFIX_RE);
+
+    // Column-aware rows: each money word goes to its nearest column, and the
+    // column decides debit or credit. Magnitudes are always taken positive.
+    if (cols && dateMatch && line.words.some((w) => WORD_MONEY_RE.test(w.str.trim()))) {
+      const buckets: { debit: number | null; credit: number | null; balance: number | null } = {
+        debit: null,
+        credit: null,
+        balance: null,
+      };
+      for (const w of line.words) {
+        const s = w.str.trim();
+        if (!WORD_MONEY_RE.test(s)) continue;
+        const col = nearestCol(w.x, cols);
+        if (!col) continue;
+        const v = moneyValue(s);
+        if (col === "balance") {
+          if (buckets.balance === null) buckets.balance = Math.abs(v);
+        } else if (buckets[col] === null && Math.abs(v) > 0.0001) {
+          buckets[col] = Math.abs(v);
+        }
+      }
+      if (buckets.debit === null && buckets.credit === null && buckets.balance === null) {
+        unread.push(text);
+        continue;
+      }
+      const rest = text.slice(dateMatch[0].length).trim();
+      const firstMoney = rest.search(MONEY_RE);
+      const description = (firstMoney >= 0 ? rest.slice(0, firstMoney) : rest)
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      rows.push({
+        date: dateMatch[0],
+        description,
+        debit: buckets.debit,
+        credit: buckets.credit,
+        balance: buckets.balance,
+        ok: true,
+      });
+      continue;
+    }
+
+    if (cols) {
+      // A money-bearing line this layout cannot place (no date, wrapped text).
+      unread.push(text);
+      continue;
+    }
+
+    // No Debit/Credit header on the statement: infer the movement from the
+    // figure's own sign or the running balance, as before.
     const start = dateMatch ? dateMatch[0].length : 0;
     const rest = text.slice(start).trim();
     const matches = [...rest.matchAll(MONEY_RE)];
@@ -120,13 +228,7 @@ export function parseStatement(lines: Line[]): ParseResult {
     // Description: the text between the date and the first money figure.
     let description = "";
     if (matches.length) {
-      const firstMoneyStart = rest.length - rest.replace(MONEY_RE, (m, off, s) => {
-        void s;
-        void off;
-        return m;
-      }).length;
       description = rest.slice(0, Math.max(0, rest.indexOf(matches[0][0]))).trim();
-      void firstMoneyStart;
     } else {
       description = rest;
     }
@@ -157,7 +259,7 @@ export function parseStatement(lines: Line[]): ParseResult {
 
     if (movements.length === 1) {
       const m = movements[0];
-      const goingUp = prevBalance !== null ? balance > prevBalance + 0.004 : m >= 0;
+      const goingUp = prevBalance !== null ? balance > prevBalance + 0.004 : m < 0 ? false : true;
       if (m < 0 || !goingUp) debit = Math.abs(m);
       else credit = Math.abs(m);
     } else {
@@ -227,7 +329,8 @@ export function parseStatement(lines: Line[]): ParseResult {
     agree = rows.length > 1 ? ok : null;
   }
 
-  return { rows, unread, opening, closing, agree, diff };
+  const badRows = findBadRows(rows, opening, agree);
+  return { rows, unread, opening, closing, agree, diff, badRows };
 }
 
 export function formatMoney(n: number): string {
