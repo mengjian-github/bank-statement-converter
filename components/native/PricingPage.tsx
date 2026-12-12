@@ -102,31 +102,30 @@ export default function PricingPage({ content }: NativeRouteProps) {
                       <Inline text={item.body} />
                     </p>
                     {free ? (
-                      <a className="fx-btn fx-btn-primary" href="/">
+                      <a className="fx-btn fx-btn-primary st-plan-cta" href="/">
                         {pricing.ctas[0]?.label ?? "Start free"}
                       </a>
                     ) : plan ? (
                       <>
-                        <a
-                          className="fx-btn fx-btn-primary"
-                          data-shipsite-checkout
-                          data-product={plan}
-                          href={`/api/pay/checkout?plan=${plan}`}
-                        >
-                          {buy?.label ?? "Buy now"}
-                        </a>
                         {annual && buyAnnual ? (
-                          <>
+                          <p className="st-plan-annual">
                             <a
-                              className="fx-btn"
                               data-shipsite-checkout
                               data-product={annual}
                               href={`/api/pay/checkout?plan=${annual}`}
                             >
                               {buyAnnual.label}
                             </a>
-                          </>
+                          </p>
                         ) : null}
+                        <a
+                          className="fx-btn fx-btn-primary st-plan-cta"
+                          data-shipsite-checkout
+                          data-product={plan}
+                          href={`/api/pay/checkout?plan=${plan}`}
+                        >
+                          {buy?.label ?? "Buy now"}
+                        </a>
                       </>
                     ) : null}
                   </div>

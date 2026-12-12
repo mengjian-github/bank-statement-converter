@@ -11,13 +11,13 @@
       "primary": true
     },
     {
-      "label": "Buy the 200-page pack — $19",
+      "label": "Get the pack — $19",
       "action": "checkout",
       "product": "pack200",
       "href": "/api/pay/checkout?plan=pack200"
     },
     {
-      "label": "Get Plus — $9 first month, then $15/mo",
+      "label": "Get Plus — $9 first month",
       "action": "checkout",
       "product": "plus",
       "href": "/api/pay/checkout?plan=plus"
@@ -29,13 +29,13 @@
       "href": "/api/pay/checkout?plan=studio"
     },
     {
-      "label": "Get Plus yearly, $150/yr",
+      "label": "Plus yearly — $150/yr",
       "action": "checkout",
       "product": "plus-annual",
       "href": "/api/pay/checkout?plan=plus-annual"
     },
     {
-      "label": "Get Studio yearly, $290/yr",
+      "label": "Studio yearly — $290/yr",
       "action": "checkout",
       "product": "studio-annual",
       "href": "/api/pay/checkout?plan=studio-annual"

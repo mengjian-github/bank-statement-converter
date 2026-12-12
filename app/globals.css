@@ -989,10 +989,23 @@ p.ss-lead {
   box-shadow: 0 0 0 1px var(--accent), 0 2px 10px rgb(28 25 21 / 0.08);
 }
 
-.st-plan > .fx-btn {
+/* The yearly option reads as a small link above the primary, so the
+   primary stays the card's one filled action, pinned to the card's
+   bottom edge and level with the other cards' primaries. */
+.st-plan-annual {
+  margin: 2px 0 0;
+  width: 100%;
+  padding: 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.st-plan > .st-plan-cta {
   width: 100%;
   min-height: 44px;
-  margin-top: auto;
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
 .st-plan-body {
