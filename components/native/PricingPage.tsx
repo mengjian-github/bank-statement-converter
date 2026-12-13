@@ -14,7 +14,7 @@ import type { NativeRouteProps } from "./registry";
 
 type PlanItem = { title: string; body: string };
 const CHECKOUT_PLAN: Record<string, string> = {
-  "200-page pack": "pack200",
+  "200-page pack": "pack-200",
   Plus: "plus",
   Studio: "studio",
 };

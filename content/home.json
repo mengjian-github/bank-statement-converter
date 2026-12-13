@@ -25,7 +25,16 @@
     {
       "id": "what-it-does",
       "title": "Columns and the check",
-      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one.",
+      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath:",
+      "table": {
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          ["", "", "", "", "$1,000.00 — opening"],
+          ["02 Mar", "Office rent", "$25.00", "", "$975.00"],
+          ["05 Mar", "Customer payment", "", "$120.00", "$1,095.00"],
+          ["Check", "975.00 + 120.00 vs balance", "", "", "$1,095.00 ✓"]
+        ]
+      },
       "items": [
         {
           "title": "Date and description",
@@ -121,7 +130,7 @@
     {
       "id": "quickbooks-import",
       "title": "Getting the rows into QuickBooks or Xero",
-      "body": "The download is a spreadsheet you import yourself, and both QuickBooks Online and Xero take the same CSV with the date, description, debit, credit and balance columns this tool saves.\n\nQuickBooks Online: Banking (Transactions > Banking), choose or add the account, **Update > Link bank > Upload from file**, map the columns, and review the lines before you accept them.\n\nXero: Accounting > Bank accounts, **Import a statement**, upload the same CSV, set the date format, map the columns, reconcile as usual.\n\nSeparate debit and credit columns keep each line on the right side of the ledger, and the totals trace back to the statement. The full walkthrough, with QBO and OFX formats, is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
+      "body": "The download is a spreadsheet you import yourself, and both QuickBooks Online and Xero take the same CSV with the date, description, debit, credit and balance columns this tool saves.\n\nQuickBooks Online: Banking (Transactions > Banking), choose or add the account, **Update > Link bank > Upload from file**, map the columns, and review the lines before you accept them. The columns QuickBooks accepts in an uploaded file are set out in [QuickBooks' own CSV guide](https://quickbooks.intuit.com/learn-support/en-uk/help-article/bank-transactions/prepare-csv-file-bank-upload-quickbooks/L4BjLWckq_GB_en_GB).\n\nXero: Accounting > Bank accounts, **Import a statement**, upload the same CSV, set the date format, map the columns, reconcile as usual.\n\nSeparate debit and credit columns keep each line on the right side of the ledger, and the totals trace back to the statement. The full walkthrough, with QBO and OFX formats, is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
     },
     {
       "id": "methods",
@@ -157,7 +166,7 @@
         },
         {
           "title": "Freelancers filing taxes",
-          "body": "A personal or business statement turned into a spreadsheet your accountant can filter, or a record of the year's transactions kept with the tax return."
+          "body": "A personal or business statement turned into a spreadsheet your accountant can filter, or a record of the year's transactions kept with the tax return — the [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping) expects records that show income and expenses."
         }
       ]
     },

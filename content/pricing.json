@@ -13,8 +13,8 @@
     {
       "label": "Get the pack — $19",
       "action": "checkout",
-      "product": "pack200",
-      "href": "/api/pay/checkout?plan=pack200"
+      "product": "pack-200",
+      "href": "/api/pay/checkout?plan=pack-200"
     },
     {
       "label": "Get Plus — $9 first month",
