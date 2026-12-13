@@ -67,14 +67,15 @@ const primary = {
   // card links to the plans page: the free-first launch sells nothing in the
   // tool itself.
   paywallTitle: "Convert all {total} pages",
-  paywallFree: "Free: 3 pages a day, no account, and every page it converts is given in full.",
-  paywallPack: "Pack — $19 once · 200 pages, valid 12 months. Includes batch drops, scanned statements and QBO/OFX export.",
-  paywallSubs: "Plus — $9 first month, then $15/month · 500 pages. Studio $29/month · 1,500 pages. Billed yearly, about 17% less.",
-  paywallCompare: "For comparison: DocuClipper sells 60 pages for $29; the pack is 200 pages for $19, once.",
+  paywallTitleGeneric: "You have used today's free pages",
+  // The limit card leads with the Plus entry offer (experiment
+  // exp-paywall-entry-offer-1213): one offer per moment, the entitlements from
+  // the pricing contract beside the free limits, the free workaround as one
+  // secondary line. No other price leads in this path.
+  paywallBulletFree: "Free: 3 pages a day, 4 pages per file, 1 file per drop, xlsx/csv export",
+  paywallBulletPlusPages: "Plus: up to 30 pages in one file and up to 20 files in one drop",
+  paywallBulletPlusExport: "Plus: QBO and OFX export for your books",
   paywallWorkaround: "Only need a few pages? Convert the rest tomorrow, or split the PDF first.",
-  paywallBulletBatch: "Batch: several statements in one drop",
-  paywallBulletScanned: "Scanned statements read by recognition",
-  paywallBulletQbo: "QBO and OFX export for your books",
   freeLimitNote: "You have used today's {free} free pages.",
 
   // Contact form

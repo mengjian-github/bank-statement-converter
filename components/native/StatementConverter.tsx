@@ -1,9 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-// (no paywall card: the free-first launch links to /pricing/ instead)
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { OfferCard, type PaywallOffer } from "@/components/Paywall";
 import { track } from "@/lib/shipsite-events";
+
+// The limit moment's entry offer, exactly as the pricing contract's entry
+// offer states it (experiment exp-paywall-entry-offer-1213, lever
+// entry-offer-first): Plus first month $9, then $15/month.
+const ENTRY_OFFER: PaywallOffer = {
+  id: "plus-intro",
+  tierId: "plus",
+  button: "Get Plus — $9 first month",
+  terms: "then $15/month",
+  href: "/api/pay/checkout?plan=plus",
+};
 import {
   groupLines,
   parseStatement,
@@ -618,25 +629,17 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       ) : null}
 
       {exhausted && (showLimit || phase === "done") ? (
-        <div className="st-limit" role="status">
-          {outcome ? (
-            <p className="st-limit-title">
-              {formatMessage(t.paywallTitle, { total: String(outcome.totalPages) })}
-            </p>
-          ) : null}
-          <p>{t.paywallFree}</p>
-          {outcome && outcome.totalPages > outcome.pagesShown ? (
-            <>
-              <p>{t.paywallPack}</p>
-              <p>{t.paywallSubs}</p>
-              <p>{t.paywallCompare}</p>
-            </>
-          ) : null}
-          <p className="st-notice">{t.paywallWorkaround}</p>
-          <a className="fx-btn fx-btn-primary" href="/pricing/">
-            {t.seePlans}
-          </a>
-        </div>
+        <OfferCard
+          moment="result"
+          offer={ENTRY_OFFER}
+          title={
+            outcome
+              ? formatMessage(t.paywallTitle, { total: String(outcome.totalPages) })
+              : t.paywallTitleGeneric
+          }
+          bullets={[t.paywallBulletFree, t.paywallBulletPlusPages, t.paywallBulletPlusExport]}
+          workaround={t.paywallWorkaround}
+        />
       ) : null}
     </div>
   );
