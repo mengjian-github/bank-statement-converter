@@ -85,7 +85,7 @@
     {
       "id": "supported-banks",
       "title": "Banks and statements it reads",
-      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers, and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
+      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
     },
     {
       "id": "quickbooks-import",
