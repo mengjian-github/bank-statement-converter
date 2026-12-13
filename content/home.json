@@ -80,12 +80,12 @@
     {
       "id": "privacy",
       "title": "Your statement never leaves this device",
-      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. The page reads the text layer the bank already printed into the PDF with PDF.js, rebuilds the table from that text, and runs the balance check on the device. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page."
+      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page."
     },
     {
       "id": "supported-banks",
       "title": "Banks and statements it reads",
-      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
+      "body": "Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
     },
     {
       "id": "quickbooks-import",
