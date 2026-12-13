@@ -1,6 +1,6 @@
 {
   "title": "Bank Statement to QuickBooks — Convert PDFs for QBO Import",
-  "description": "Turn a bank statement PDF into a CSV you can import into QuickBooks Online. Parsed in your browser, with a balance check before download; QBO/OFX export is a paid capability, not on sale yet.",
+  "description": "Convert a bank statement PDF to a CSV built for QuickBooks Online import. Parsed in your browser, balance-checked before download; a step-by-step guide to importing bank statements into QuickBooks, mapping and reconciliation.",
   "h1": "Convert a Bank Statement PDF for QuickBooks",
   "heroText": "Drop a text-layer bank statement PDF, download a three- or four-column CSV, and import it straight into QuickBooks Online. Parsing runs in your browser so the statement never leaves your device, and every result is checked against the statement's opening and closing balances before you download.",
   "ctas": [
@@ -13,46 +13,106 @@
     {
       "id": "converter",
       "title": "The converter, preset for CSV",
-      "body": "The tool below is set to CSV export, the format QuickBooks Online's import accepts. Drop your statement PDF, preview the rows, correct any cell, and download. Nothing is uploaded — the PDF is parsed on your device, which is what lets the free tier run without an account. How your data is handled is on the [privacy](/privacy/) page."
+      "body": "The tool below is set to CSV export, the format the QuickBooks Online import accepts. To convert bank statement to QuickBooks Online without a plugin or an accountant in the middle: drop your statement PDF, preview the rows, correct any cell, and download — the file comes out in the three- or four-column layout QBO's mapping screen expects. Parsing runs on your device, which is what lets the free tier run without an account; the PDF is never uploaded to a server, and how your data is handled is written out on the [privacy](/privacy/) page. That also means it works the same whether you are converting one month or five years of statements — there is no batch queue and nothing to wait for from a remote service. It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page. If your statement is a credit card rather than a bank account, the same converter reads it — see the [credit card statement to excel](/credit-card-statement-to-excel/) page."
     },
     {
-      "id": "import",
-      "title": "Importing the CSV into QuickBooks Online",
-      "body": "QuickBooks Online's import expects a plain file with one transaction per row and no merged or formatted cells.",
+      "id": "qbo-formats",
+      "title": "QBO's three import formats, and what they actually do",
+      "body": "QuickBooks Online gives you three ways to get bank transactions in, and they are not interchangeable. Picking the wrong one is the most common reason an import fails or lands in the wrong ledger. The differences below are the ones that actually change your result — where the rows go, what QBO checks, and what happens when the same statement arrives twice — not the marketing names for the features. Before you start, know which account in your chart of accounts the statement belongs to, because the import attaches to one account and cannot be split afterwards.",
       "items": [
         {
-          "title": "Three-column import",
-          "body": "In QBO, go to Transactions → Banking (or Tools → Import data → Bank statements for older plans), pick File upload, and map Date, Description and Amount. With a single Amount column, QBO reads debits as negative and credits as positive — the converter's three-column CSV is written that way."
+          "title": "Bank transaction (CSV) import",
+          "body": "Transactions → Banking → the account → File upload (also at Tools → Import data → Bank statements). It takes a plain CSV with one transaction per row, no merged or formatted cells, up to 1,000 rows and roughly 2 MB per file — a limit a full year of a busy account can hit, in which case split the statement range and upload two files. You map three fields — date, description, amount — or date, description, debit and credit if the file has separate columns. Rows land in the account's For review tab, not directly in the register, which is a feature: you categorise them in batches there, and QBO's duplicate detection flags rows that look like ones already in the books. This is the path the converter's CSV is built for, and the only one that works on a Simple Start plan."
+            },
+        {
+          "title": "OFX/QBO file import",
+          "body": "The native .qbo file is an OFX document with the bank's routing and account numbers inside, and QBO reads it without a mapping step. It is stricter, though: if the file's account details do not match the account you connected, QBO refuses it or creates a second feed, and duplicate detection keys on those identifiers rather than on the rows. A native QBO/OFX export from this converter is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page. Until then the CSV import above is the complete working path."
         },
         {
-          "title": "Four-column import",
-          "body": "If you map separate Debit and Credit columns instead, choose that mapping in the import dialog and use the four-column CSV: Date, Description, Debit, Credit. Either works; pick the one that matches your chart of accounts workflow."
-        },
-        {
-          "title": "After the import",
-          "body": "QBO shows a count of imported rows — compare it with the row count the converter reported, and with the balance check it ran before you downloaded, so nothing is imported twice or missed."
+          "title": "IIF and journal-entry imports",
+          "body": "IIF is a QuickBooks Desktop format; QuickBooks Online does not take it. If your goal is to post statement totals rather than individual transactions, a journal entry import exists, but it collapses hundreds of rows into a few summary lines and destroys your reconciliation trail — it is the wrong tool for statement history, and QBO's own support steers people to the bank transaction import for exactly this reason."
         }
       ]
     },
     {
-      "id": "xero",
-      "title": "Importing into Xero",
-      "body": "The same CSV imports into Xero: Accounting → Bank accounts → Manage → Import a statement, then map the date, description and amount fields. Xero also accepts the three-column layout with amounts signed, so one download serves both ledgers."
+      "id": "mapping",
+      "title": "Mapping the three-column CSV to QuickBooks fields",
+      "body": "The converter writes three columns — date, description and amount, signed: debits negative, credits positive — and an optional four-column variant with separate Debit and Credit columns. Here is how each column maps in QBO's import dialog. Getting the mapping right the first time matters more than it looks: QBO remembers the last mapping you used for that account, so a corrected second upload starts from the fixed version, but a first upload with a scrambled date format can reject every row and cost you a round of troubleshooting. To import bank statement into QuickBooks cleanly, read the mapping screen once against the list below before you confirm it.",
+      "items": [
+        {
+          "title": "Date",
+          "body": "Pick the Date column, then set the format QBO shows in the dropdown to match the file. The converter writes ISO dates (2026-12-13), so choose the yyyy-MM-dd option; picking the wrong format here is the top cause of QBO rejecting a whole file or scrambling months. Two things to watch: a date like 03/04/2026 imports as March 4th under one format and April 3rd under another, and QBO will accept both without warning — the mistake only shows at reconciliation, months later. If the mapping preview's date column shows any year other than the statement's, stop and fix the format before confirming. QBO also refuses dates outside the accounting period some files lock, so an old statement from a closed fiscal year may need the period opened first."
+        },
+        {
+          "title": "Description",
+          "body": "Maps to Description and, after import, becomes the payee text QBO's categorisation starts from. Multi-line descriptions from the statement come out as one line with the wrap folded into a space, so nothing splits across rows mid-import. Two practical notes: very long descriptions are truncated at QBO's field limit — the tail is cut, not the row dropped, so counts stay right — and reference numbers the statement prints beside the description survive in the text, which is what makes matching an imported row back to the printed statement possible during the reconciliation step below."
+        },
+        {
+          "title": "Amount (three-column) or Debit and Credit (four-column)",
+          "body": "With one Amount column, QBO reads negative as money out and positive as money in. With separate columns, choose Debit and Credit in the mapping and QBO adds each side itself. Either layout imports identically; use the four-column file when you want the sheet itself to show the two sides the way the statement prints them."
+        },
+        {
+          "title": "Balance",
+          "body": "QBO's import has no balance field — it computes running balances itself after the rows land. The converter's balance column is therefore for your check, not QBO's: it is what lets you verify the file before uploading instead of after."
+        }
+      ]
     },
     {
-      "id": "qbo-ofx",
-      "title": "About QBO and OFX export",
-      "body": "A native QBO (OFX) export — the format QuickBooks reads without a mapping step — is part of the paid capability set. It is not on sale yet: when it launches it will appear on the [pricing](/pricing/) page. Until then, the CSV import above is the working path, and it is complete — every converted page is given in full."
+      "id": "reconcile",
+      "title": "Reconciling after import: how to check opening and closing balances",
+      "body": "An import with one dropped row makes your QBO balance disagree with the bank for months, and the disagreement is hard to trace backwards. Check it in the right order instead: before the download, after the import, and at reconciliation. Each stage has its own number to compare, and each takes seconds — the discipline matters more than the arithmetic. The alternative, trusting the import and finding the gap at year-end, is how books end up with an unreconcilable adjustment entry that an accountant then charges you to unwind.",
+      "items": [
+        {
+          "title": "Before the download",
+          "body": "The converter adds up the movements it extracted and compares them against the statement's opening and closing balances, then reports the check on screen next to the preview: opening balance + movements = closing balance. A mismatch is flagged before the file exists, so you fix or re-crop the PDF then rather than after importing. The method, and why it works, is written out on the [methodology](/methodology/) page."
+        },
+        {
+          "title": "After the import",
+          "body": "QBO reports how many rows it accepted — compare that count with the row count the converter showed, and with the transaction count printed on the statement. Then open the account and compare the running balance after the last imported row with the statement's closing balance. If the two match to the cent, the import is complete."
+        },
+        {
+          "title": "At reconciliation",
+          "body": "Run QBO's reconciliation for the statement month, enter the closing balance and the statement date, and the month should clear with no adjustment. If you imported overlapping periods — say the March file and then an April file that repeats March's final days — the duplicated rows surface here as uncleared transactions."
+        }
+      ]
     },
     {
-      "id": "balance-check",
-      "title": "Why the balance check matters for imports",
-      "body": "An import with a dropped row makes your QBO balance disagree with your bank for months. Before download, the converter adds up the movements it extracted and compares them with the statement's opening and closing balances; a mismatch is flagged on screen so you can fix it before the file reaches your ledger. The method is written out on the [methodology](/methodology/) page."
+      "id": "feeds-vs-file",
+      "title": "Bank feeds or file import: which to use when",
+      "body": "Both put transactions into the same register, and a lot of guidance treats them as rivals. They answer different problems.",
+      "items": [
+        {
+          "title": "Use the direct feed when the bank offers it and the history is short",
+          "body": "QBO's direct bank connection pulls transactions automatically and is the right default for accounts whose history you are importing forward as it happens. Its weakness is the past: most feeds reach back only 90 days to about a year, and the pull is periodic — connections break silently after password changes and two-factor prompts, leaving gaps you only find at reconciliation."
+        },
+        {
+          "title": "Use file import for history, gaps and statement-of-record months",
+          "body": "A statement PDF covers whatever period the bank printed — a year, several years — and it is the document the bank will stand behind. Import from the PDF when you onboard an account with history, when you backfill a gap the feed left, when the feed cannot connect to that institution at all, or when you need the books to match the statement itself rather than the feed's version of it."
+        },
+        {
+          "title": "Do not use both for the same period",
+          "body": "Whichever way you choose for an account, choose it per period. Importing a statement whose months the feed already brought in creates the duplicates the reconciliation step above catches — decide once, then stick to one source per month. The overlap is easy to create by accident: a feed usually delivers the last few weeks, so a statement covering the same months imports fine and then shows every row twice in For review. If it happens, work from the dates — keep the rows the feed brought in if you have already categorised them, exclude the file import's copy, and note the period in the account memo so the next import starts after it. A practical rule bookkeepers use: feeds for the current months, file imports to backfill anything older, and a quick count check at each month boundary between the two."
+        }
+      ]
     },
     {
-      "id": "limits",
-      "title": "What the converter reads",
-      "body": "It parses PDFs with a text layer — the files your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here. Multi-page statements convert in one pass: drop the whole PDF and rows from every page come out in order. The free tier covers a daily page allowance; heavier use moves to a paid plan on the [pricing](/pricing/) page. Chase, Bank of America, Wells Fargo, Capital One, Citi and the rest are listed on the [supported banks](/supported-banks/) page."
+      "id": "errors-undo",
+      "title": "Import errors and undoing a duplicate import",
+      "body": "QBO reports import problems as a summary at the end of the run; the two that matter most have clean fixes if you act before you start editing the imported rows.",
+      "items": [
+        {
+          "title": "The file is rejected outright",
+          "body": "A rejection with no rows imported is almost always format, not content: the wrong date format in the mapping, a header row QBO could not skip, special characters, or a file over the size or row limit. QBO shows which rows it refused when it refuses only some — sort the For review tab by date and the missing stretch shows where the gap is. Fix the mapping or re-download the CSV and try again — nothing to undo, because nothing landed. One rejection that looks like content but is not: a description containing a comma can shift the columns if the file was opened and re-saved in Excel with the wrong delimiter, so if a saved-and-edited CSV misbehaves, go back to the converter's original download rather than repairing the edited copy."
+        },
+        {
+          "title": "Duplicate transactions after a repeat import",
+          "body": "If you imported the same statement twice, exclude rather than delete: in the bank feed's For review tab, select the duplicated rows and choose Exclude, which removes them from the books while keeping a record of the exclusion. Excluding keeps the audit trail; deleting 400 rows by hand is how balances drift without anyone noticing which one went."
+        },
+        {
+          "title": "Wrong rows already categorised",
+          "body": "Undo in the reverse order you worked. If rows are still in For review, excluding or re-mapping there is safe. Once you have added and categorised them, QBO's Undo (under the imported account's transaction list, where the plan supports it) rolls back the whole import batch; on plans without it, exclude the batch's rows by date range, checking the count against the row count you recorded at import time. If you have already reconciled the month the rows belong to, undo the reconciliation for that month first — reconciled transactions cannot be excluded — then remove the batch, fix the file, re-import and re-reconcile. It is five minutes of undo versus a permanently off balance, and the row count you wrote down at import is what tells you the cleanup is complete."
+        }
+      ]
     },
     {
       "id": "start",
@@ -66,12 +126,28 @@
       "answer": "QuickBooks Online's file upload. QuickBooks Desktop imports differ; check its own banking import dialog for the accepted layout."
     },
     {
+      "question": "How far back can I upload bank transactions to QuickBooks from statements?",
+      "answer": "As far as the statements you can get. QBO's file import accepts any date range — the limit people hit is not QBO's but the bank's: download every PDF the online banking portal offers before it is archived, since banks often keep only a year or two downloadable. Each PDF converts to its own CSV and imports to the same account in date order; reconcile each month as you go so a problem in one statement does not hide inside a year's worth of rows."
+    },
+    {
+      "question": "Do I need to categorise transactions before or after import?",
+      "answer": "After. The import brings rows in as uncategorised bank transactions; you assign categories, payees and classes in the For review tab in batches, where QBO's rules and its suggested matches do most of the repetitive work. Editing categories in the CSV does nothing — QBO's import mapping has no category field."
+    },
+    {
+      "question": "What is the difference between older QuickBooks versions and Self-Employed?",
+      "answer": "QuickBooks Self-Employed has no bank transaction file import at all — it connects feeds directly or takes manual entry, so a CSV has nowhere to go; convert and keep the spreadsheet for your records instead. QuickBooks Online on Simple Start and up takes the file upload this guide describes. QuickBooks Desktop (Pro, Premier, Enterprise) uses its own Bank Feed / Import dialog and its own formats such as IIF and .qbo, so follow the steps in its dialog rather than QBO's screens."
+    },
+    {
       "question": "Can I import a credit card statement the same way?",
-      "answer": "Yes — the same converter reads credit card statement PDFs; see the [credit card statement to Excel](/credit-card-statement-to-excel/) page, and download CSV instead of XLSX for the import."
+      "answer": "Yes — the same converter reads credit card statement PDFs; see the [credit card statement to excel](/credit-card-statement-to-excel/) page, and download CSV instead of XLSX for the import."
     },
     {
       "question": "Is the QBO/OFX export available now?",
       "answer": "Not yet. It is a planned paid capability, and this page will say so when it goes on sale."
+    },
+    {
+      "question": "Is converting a statement PDF for QuickBooks safe for sensitive data?",
+      "answer": "The converter runs entirely in your browser: the PDF is read on your device, nothing is uploaded, and no copy of the statement or the CSV is stored anywhere. You can disconnect from the network after the page loads and it still works — that is the test of the claim. What you do with the downloaded file (sending it to an accountant, storing it in cloud storage) is then under your own controls, the same as any spreadsheet."
     }
   ]
 }
