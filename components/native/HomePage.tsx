@@ -58,23 +58,8 @@ export default function HomePage({ content }: NativeRouteProps) {
         </HeroTool>
 
         {home.sections
-          .filter((section) => section.id !== "tool")
+          .filter((section) => section.id !== "tool" && section.id !== "try-it")
           .map((section) => {
-            if (section.id === "try-it") {
-              return (
-                <Closing
-                  key={section.id}
-                  id={section.id}
-                  title={section.title}
-                  line={<Inline text={section.body} />}
-                  action={
-                    <a className="fx-btn fx-btn-primary" href="#tool">
-                      {section.title}
-                    </a>
-                  }
-                />
-              );
-            }
             return (
               <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
                 {section.table && (
@@ -128,6 +113,23 @@ export default function HomePage({ content }: NativeRouteProps) {
             </div>
           </Section>
         )}
+
+        {(() => {
+          const closing = home.sections.find((section) => section.id === "try-it");
+          if (!closing) return null;
+          return (
+            <Closing
+              id={closing.id}
+              title={closing.title}
+              line={<Inline text={closing.body} />}
+              action={
+                <a className="fx-btn fx-btn-primary" href="#tool">
+                  {closing.title}
+                </a>
+              }
+            />
+          );
+        })()}
       </main>
       <SiteFooter config={siteConfig as unknown as SiteConfig} />
     </div>

@@ -25,66 +25,52 @@
     {
       "id": "what-it-does",
       "title": "Columns and the check",
-      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath:",
+      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath: How the text is read is on the [methodology](/methodology/) page.",
       "table": {
-        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance"
+        ],
         "rows": [
-          ["", "", "", "", "$1,000.00 — opening"],
-          ["02 Mar", "Office rent", "$25.00", "", "$975.00"],
-          ["05 Mar", "Customer payment", "", "$120.00", "$1,095.00"],
-          ["Check", "975.00 + 120.00 vs balance", "", "", "$1,095.00 ✓"]
+          [
+            "",
+            "",
+            "",
+            "",
+            "$1,000.00 — opening"
+          ],
+          [
+            "02 Mar",
+            "Office rent",
+            "$25.00",
+            "",
+            "$975.00"
+          ],
+          [
+            "05 Mar",
+            "Customer payment",
+            "",
+            "$120.00",
+            "$1,095.00"
+          ],
+          [
+            "Check",
+            "975.00 + 120.00 vs balance",
+            "",
+            "",
+            "$1,095.00 ✓"
+          ]
         ]
-      },
-      "items": [
-        {
-          "title": "Date and description",
-          "body": "The transaction date and the line text stay as printed, so a rent payment is still a rent payment in the sheet."
-        },
-        {
-          "title": "Debit and credit",
-          "body": "Money out sits in the debit column. Money in sits in the credit column. Nothing is folded into one signed number."
-        },
-        {
-          "title": "Balance on the line",
-          "body": "The balance printed beside each movement is its own column, so a later line can be checked against the one above it."
-        },
-        {
-          "title": "The mark",
-          "body": "Agree, or a gap, is marked on the page before the file leaves. The sheet is yours to review either way."
-        }
-      ],
-      "steps": [
-        {
-          "title": "Read the text",
-          "body": "A text-layer bank statement already carries selectable text. [PDF.js](https://mozilla.github.io/pdf.js/getting_started/) reads that text in the browser. A scan or a photo has no text layer, so it is not read."
-        },
-        {
-          "title": "Leave a bad line out",
-          "body": "A line that will not sit in a column is shown as unread and left out of the sum. The other rows still download."
-        },
-        {
-          "title": "Download",
-          "body": "Excel or CSV saves to this device. Open it in a spreadsheet and review the rows before you rely on them."
-        }
-      ]
+      }
     },
     {
       "id": "limits",
       "title": "What it will not read",
-      "body": "A scan, a photo, and a statement with no selectable text are out. So is a password on the file. This site is independent and not affiliated with any bank it names.",
+      "body": "A scan, a photo, and a statement with no selectable text are out. So is a password on the file. There is no bank login — the file you already have is the only input. The mark says whether the printed figures agree; it does not certify the statement or the bank. This site is independent and not affiliated with any bank it names. The free conversion covers the first pages in full; all pages per file and multi-file runs are the paid plans' work, on [pricing](/pricing/).",
       "items": [
-        {
-          "title": "No bank login",
-          "body": "There is no connection to online banking. The file you already have is the only input."
-        },
-        {
-          "title": "No bookkeeping import",
-          "body": "Nothing is sent to bookkeeping software. The download is a spreadsheet you import yourself."
-        },
-        {
-          "title": "No accuracy promise",
-          "body": "The mark says whether the printed figures agree. It does not certify the statement or the bank. How your file is handled is set out on the [privacy](/privacy/) page."
-        },
         {
           "title": "A wrong result",
           "body": "If a row looks wrong, write through the form on the [contact](/contact/) page with the input and the result you expected. The rules for using the site are on the [terms](/terms/) page."
@@ -94,43 +80,17 @@
     {
       "id": "privacy",
       "title": "Your statement never leaves this device",
-      "body": "Your statement PDF is parsed entirely inside your own browser tab. The file is never uploaded to a server — there is no upload step at all. The page uses PDF.js, a browser library, to read the text layer the bank already printed into the PDF, rebuilds the table from that text, and runs the balance check on the device. Nothing about your statement — the file, the rows, or the balances — leaves your computer before you press download.\n\nThat is the difference from most upload-style converters. On those, the PDF travels to someone else's server, is parsed there, and you trust their storage and retention policy with your banking history. Here there is no server holding the file to trust: the data path is the browser tab you already opened. You can load a statement with your Wi-Fi off, and it still converts exactly as it does with the connection on. What the site logs, and what it does not, is set out on the [privacy](/privacy/) page."
+      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. The page reads the text layer the bank already printed into the PDF with PDF.js, rebuilds the table from that text, and runs the balance check on the device. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page."
     },
     {
       "id": "supported-banks",
       "title": "Banks and statements it reads",
-      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers, and online banks and credit unions. The only requirement: the PDF's text must be selectable. Guides for the five banks people ask about most:",
-      "items": [
-        {
-          "title": "Chase",
-          "body": "[Chase statement to Excel](/chase-bank-statement-to-excel/)."
-        },
-        {
-          "title": "Bank of America",
-          "body": "[Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/)."
-        },
-        {
-          "title": "Wells Fargo",
-          "body": "[Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/)."
-        },
-        {
-          "title": "Capital One",
-          "body": "[Capital One statement to Excel](/capital-one-bank-statement-to-excel/)."
-        },
-        {
-          "title": "Citi",
-          "body": "[Citi statement to Excel](/citi-bank-statement-to-excel/)."
-        },
-        {
-          "title": "Credit cards",
-          "body": "Card statements run a balance instead of a per-line one; the [credit card statement to excel](/credit-card-statement-to-excel/) page explains what that means for the check. Full coverage: [supported banks](/supported-banks/)."
-        }
-      ]
+      "body": "The parser reads the table printed in the PDF, not one bank's template, so any text-layer statement converts whatever bank issued it — Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers, and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
     },
     {
       "id": "quickbooks-import",
       "title": "Getting the rows into QuickBooks or Xero",
-      "body": "The download is a spreadsheet you import yourself, and both QuickBooks Online and Xero take the same CSV with the date, description, debit, credit and balance columns this tool saves.\n\nQuickBooks Online: Banking (Transactions > Banking), choose or add the account, **Update > Link bank > Upload from file**, map the columns, and review the lines before you accept them. The columns QuickBooks accepts in an uploaded file are set out in [QuickBooks' own CSV guide](https://quickbooks.intuit.com/learn-support/en-uk/help-article/bank-transactions/prepare-csv-file-bank-upload-quickbooks/L4BjLWckq_GB_en_GB).\n\nXero: Accounting > Bank accounts, **Import a statement**, upload the same CSV, set the date format, map the columns, reconcile as usual.\n\nSeparate debit and credit columns keep each line on the right side of the ledger, and the totals trace back to the statement. The full walkthrough, with QBO and OFX formats, is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
+      "body": "The download is a spreadsheet you import yourself — QuickBooks Online and Xero both take the same CSV. QuickBooks Online: Banking, **Update > Link bank > Upload from file**, map the columns, review the lines. Xero: Accounting > Bank accounts, **Import a statement**, set the date format, reconcile as usual. The full walkthrough is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
     },
     {
       "id": "methods",
@@ -150,30 +110,6 @@
           "body": "The PDF never leaves your device, the rows carry the printed balance, and the balance check marks whether the sheet agrees before you download. Free, no sign-up."
         }
       ]
-    },
-    {
-      "id": "who-uses-it",
-      "title": "Who converts statements with it",
-      "body": "Built for people whose books depend on a statement:",
-      "items": [
-        {
-          "title": "Bookkeepers",
-          "body": "A client emails a statement PDF; you need its rows in the ledger. The balance mark shows whether the sheet is safe to post."
-        },
-        {
-          "title": "Small-business owners",
-          "body": "A monthly export of the business account into QuickBooks or Xero, with the debit and credit columns already split, so categorising is the only work left."
-        },
-        {
-          "title": "Freelancers filing taxes",
-          "body": "A personal or business statement turned into a spreadsheet your accountant can filter, or a record of the year's transactions kept with the tax return — the [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping) expects records that show income and expenses."
-        }
-      ]
-    },
-    {
-      "id": "multi-page",
-      "title": "Multiple pages and several statements",
-      "body": "The free tool converts the first pages of a statement completely — every row on those pages downloads, not a preview. Clearing a whole file or a stack of files in one go (batch drop, all pages per file) is what the paid plans cover. Try the statement in front of you for free; full multi-page and multi-file runs are on [pricing](/pricing/). The per-page behaviour never changes between free and paid — the same parser, the same check, the same columns."
     },
     {
       "id": "try-it",
