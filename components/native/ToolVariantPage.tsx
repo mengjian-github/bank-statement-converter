@@ -43,33 +43,16 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
         </HeroTool>
 
         {page.sections
-          .filter((section) => section.id !== "tool")
-          .map((section) => {
-            if (section.id === "start") {
-              return (
-                <Closing
-                  key={section.id}
-                  id={section.id}
-                  title={section.title}
-                  line={<Inline text={section.body} />}
-                  action={
-                    <a className="fx-btn fx-btn-primary" href="#tool">
-                      Convert to {exportName}
-                    </a>
-                  }
+          .filter((section) => section.id !== "tool" && section.id !== "start")
+          .map((section) => (
+            <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
+              {section.items && section.items.length > 0 && (
+                <Points
+                  items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
                 />
-              );
-            }
-            return (
-              <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
-                {section.items && section.items.length > 0 && (
-                  <Points
-                    items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
-                  />
-                )}
-              </Section>
-            );
-          })}
+              )}
+            </Section>
+          ))}
 
         {page.faq.length > 0 && (
           <Section id="faq" title="Questions and answers">
@@ -85,6 +68,22 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
             </div>
           </Section>
         )}
+
+        {page.sections
+          .filter((section) => section.id === "start")
+          .map((section) => (
+            <Closing
+              key={section.id}
+              id={section.id}
+              title={section.title}
+              line={<Inline text={section.body} />}
+              action={
+                <a className="fx-btn fx-btn-primary" href="#tool">
+                  Convert to {exportName}
+                </a>
+              }
+            />
+          ))}
       </main>
       <SiteFooter config={siteConfig as unknown as SiteConfig} />
     </div>
