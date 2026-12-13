@@ -70,6 +70,15 @@
       "id": "limits",
       "title": "What it will not read",
       "body": "A scan, a photo, and a statement with no selectable text are out. So is a password on the file. There is no bank login — the file you already have is the only input. The mark says whether the printed figures agree; it does not certify the statement or the bank. This site is independent and not affiliated with any bank it names. The free conversion covers the first pages in full; all pages per file and multi-file runs are the paid plans' work, on [pricing](/pricing/).",
+      "table": {
+        "head": ["Input", "Read?"],
+        "rows": [
+          ["Bank statement PDF with selectable text", "Yes — the only input it takes"],
+          ["A scan or a photo of a statement", "No — no text layer to read"],
+          ["Password-protected PDF", "No — unlock it yourself first"],
+          ["A bank login", "Never asked for — the file is the only input"]
+        ]
+      },
       "items": [
         {
           "title": "A wrong result",
@@ -80,17 +89,41 @@
     {
       "id": "privacy",
       "title": "Your statement never leaves this device",
-      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page."
+      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page.",
+      "table": {
+        "head": ["", "This converter", "An upload converter"],
+        "rows": [
+          ["Where the PDF is read", "In your browser tab", "On their server"],
+          ["Does the file leave your device?", "No — works with Wi-Fi off", "Yes — full upload before any rows"],
+          ["What you rely on", "Your own machine only", "Their retention policy"]
+        ]
+      }
     },
     {
       "id": "supported-banks",
       "title": "Banks and statements it reads",
-      "body": "Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/)."
+      "body": "Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/).",
+      "table": {
+        "head": ["Source", "Examples", "Requirement"],
+        "rows": [
+          ["US banks", "Chase, Bank of America, Wells Fargo, Capital One, Citi", "Text-selectable PDF"],
+          ["Credit cards", "From the same issuers", "Same PDF requirement"],
+          ["Online banks and credit unions", "Any statement printing a date, description, amount and balance table", "Same PDF requirement"]
+        ]
+      }
     },
     {
       "id": "quickbooks-import",
       "title": "Getting the rows into QuickBooks or Xero",
-      "body": "The download is a spreadsheet you import yourself — QuickBooks Online and Xero both take the same CSV. QuickBooks Online: Banking, **Update > Link bank > Upload from file**, map the columns, review the lines. Xero: Accounting > Bank accounts, **Import a statement**, set the date format, reconcile as usual. The full walkthrough is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/)."
+      "body": "The download is a spreadsheet you import yourself — QuickBooks Online and Xero both take the same CSV. QuickBooks Online: Banking, **Update > Link bank > Upload from file**, map the columns, review the lines. Xero: Accounting > Bank accounts, **Import a statement**, set the date format, reconcile as usual. The full walkthrough is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/).",
+      "table": {
+        "head": ["Step", "QuickBooks Online", "Xero"],
+        "rows": [
+          ["1", "Banking, **Update > Link bank > Upload from file**", "Accounting > Bank accounts"],
+          ["2", "Map the columns", "**Import a statement**, set the date format"],
+          ["3", "Review the lines", "Reconcile as usual"]
+        ]
+      }
     },
     {
       "id": "methods",
@@ -109,7 +142,15 @@
           "title": "Convert it here, in the browser",
           "body": "The PDF never leaves your device, the rows carry the printed balance, and the balance check marks whether the sheet agrees before you download. Free, no sign-up."
         }
-      ]
+      ],
+      "table": {
+        "head": ["Route", "Your time", "Data leaves your device", "Balance checked"],
+        "rows": [
+          ["Retype it by hand", "The most", "—", "No"],
+          ["Upload-style converter", "Minutes", "Yes", "No"],
+          ["This converter", "Seconds", "No", "Yes"]
+        ]
+      }
     },
     {
       "id": "try-it",
