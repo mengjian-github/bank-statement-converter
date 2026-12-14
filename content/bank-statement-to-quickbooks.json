@@ -13,7 +13,25 @@
     {
       "id": "converter",
       "title": "The converter, preset for CSV",
-      "body": "The tool below is set to CSV export, the format the QuickBooks Online import accepts. To convert bank statement to QuickBooks Online without a plugin or an accountant in the middle: drop your statement PDF, preview the rows, correct any cell, and download — the file comes out in the three- or four-column layout QBO's mapping screen expects. Parsing runs on your device, which is what lets the free tier run without an account; the PDF is never uploaded to a server, and how your data is handled is written out on the [privacy](/privacy/) page. That also means it works the same whether you are converting one month or five years of statements — there is no batch queue and nothing to wait for from a remote service. It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page. If your statement is a credit card rather than a bank account, the same converter reads it — see the [credit card statement to excel](/credit-card-statement-to-excel/) page."
+      "body": "The tool below is set to CSV export, the format the QuickBooks Online import accepts. To convert bank statement to QuickBooks Online without a plugin or an accountant in the middle: drop your statement PDF, preview the rows, correct any cell, and download — the file comes out in the three- or four-column layout QBO's mapping screen expects.",
+      "items": [
+        {
+          "title": "Runs on your device",
+          "body": "Parsing runs on your device, which is what lets the free tier run without an account; the PDF is never uploaded to a server, and how your data is handled is written out on the [privacy](/privacy/) page."
+        },
+        {
+          "title": "One month or five years",
+          "body": "That also means it works the same whether you are converting one month or five years of statements — there is no batch queue and nothing to wait for from a remote service."
+        },
+        {
+          "title": "Which PDFs it reads",
+          "body": "It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page."
+        },
+        {
+          "title": "Credit card statements too",
+          "body": "If your statement is a credit card rather than a bank account, the same converter reads it — see the [credit card statement to excel](/credit-card-statement-to-excel/) page."
+        }
+      ]
     },
     {
       "id": "qbo-formats",

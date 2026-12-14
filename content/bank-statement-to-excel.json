@@ -58,7 +58,21 @@
     {
       "id": "workbook-example",
       "title": "What a converted statement looks like in full: sample rows and SUMIF balance-check formulas",
-      "body": "A workbook built to convert a bank statement to excel comes out as one sheet with the five typed columns and nothing else in the way. Row 1 holds the opening balance the statement printed; the rows beneath are the transactions; the last row's balance must equal the closing balance. When you convert a bank statement PDF to excel for a month of activity, the sheet might read: `2026-11-03 | DIRECT DEP ACME PAYROLL | | 2,410.55 | 3,410.55`, then `2026-11-05 | CARD PURCHASE GROCERY | 86.20 | | 3,324.35`, and so on to the month's end. Because every figure is a real number in its own debit or credit cell, your own verification is two formulas: `=B1+SUM(D:D)-SUM(C:C)` gives the balance the closing line must match, and a `SUMIF` over the description column — `=SUMIF(B:B,\"*GROCERY*\",C:C)` — totals a payee's spending for the month without touching the printed rows. A `pdf bank statement to excel` export that stored any of those figures as text would break both formulas at once, which is why the typed columns matter."
+      "body": "A workbook built to convert a bank statement to excel comes out as one sheet with the five typed columns and nothing else in the way. Row 1 holds the opening balance the statement printed; the rows beneath are the transactions; the last row's balance must equal the closing balance.",
+      "items": [
+        {
+          "title": "Sample rows from a month of activity",
+          "body": "When you convert a bank statement PDF to excel for a month of activity, the sheet might read: `2026-11-03 | DIRECT DEP ACME PAYROLL | | 2,410.55 | 3,410.55`, then `2026-11-05 | CARD PURCHASE GROCERY | 86.20 | | 3,324.35`, and so on to the month's end."
+        },
+        {
+          "title": "Two formulas verify the sheet",
+          "body": "Because every figure is a real number in its own debit or credit cell, your own verification is two formulas: `=B1+SUM(D:D)-SUM(C:C)` gives the balance the closing line must match, and a `SUMIF` over the description column — `=SUMIF(B:B,\"*GROCERY*\",C:C)` — totals a payee's spending for the month without touching the printed rows."
+        },
+        {
+          "title": "Why the typed columns matter",
+          "body": "A `pdf bank statement to excel` export that stored any of those figures as text would break both formulas at once, which is why the typed columns matter."
+        }
+      ]
     },
     {
       "id": "multi-page",
