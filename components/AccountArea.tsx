@@ -62,8 +62,13 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
 }
 
 async function readAccount(): Promise<void> {
+  // Sign-in is ready unless the config endpoint answers explicitly otherwise: a fetch, parse or
+  // HTTP failure (e.g. the endpoint briefly unavailable) keeps the working "Sign in" link rather
+  // than hiding the control from the visitor.
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
-    .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
+    .then((response) => response.ok ? response.json() : null)
+    .then((body) => body === null || body === undefined || typeof body !== "object" ? true : body.sign_in_ready !== false)
+    .catch(() => true);
   if (hasSessionHint()) {
     try {
       const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
@@ -194,12 +199,14 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    const ready = account.status === "signed-out" && account.signInReady;
+    // Loading keeps the SSR snapshot's "Sign in" link, so hydration matches and
+    // the control is visible in every state (loading, ready, not ready).
+    const ready = account.status === "loading" || (account.status === "signed-out" && account.signInReady);
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : null}
+          : <button type="button" style={{ ...look.signIn, ...look.disabled }} aria-disabled="true">{words.comingSoon}</button>}
       </div>
     );
   }
