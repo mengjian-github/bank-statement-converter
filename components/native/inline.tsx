@@ -1,20 +1,24 @@
 // Renders the small markdown the approved copy uses inside a body string:
-// [text](/href/) links and **bold** emphasis. Everything else passes through
+// [text](/href/) links, `code` and **bold** emphasis. Everything else passes through
 // as plain text, so the frozen copy is shown word for word.
 import type { ReactNode } from "react";
 
-const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const LINK_OR_CODE = /\[([^\]]+)\]\(([^)\s]+)\)|`([^`\r\n]+)`/g;
 const BOLD = /\*\*([^*]+)\*\*/g;
 
-function withLinks(text: string, push: (node: ReactNode) => void) {
+function appendInline(text: string, out: ReactNode[]) {
   let last = 0;
-  for (const match of text.matchAll(LINK)) {
+  for (const match of text.matchAll(LINK_OR_CODE)) {
     const start = match.index ?? 0;
-    if (start > last) push(text.slice(last, start));
-    push(<a href={match[2]}>{match[1]}</a>);
+    if (start > last) out.push(text.slice(last, start));
+    if (match[3] !== undefined) {
+      out.push(<code key={out.length} className="st-code">{match[3]}</code>);
+    } else {
+      out.push(<a key={out.length} href={match[2]}>{match[1]}</a>);
+    }
     last = start + match[0].length;
   }
-  if (last < text.length) push(text.slice(last));
+  if (last < text.length) out.push(text.slice(last));
 }
 
 export function Inline({ text }: { text: string }) {
@@ -23,12 +27,12 @@ export function Inline({ text }: { text: string }) {
   let key = 0;
   for (const match of text.matchAll(BOLD)) {
     const start = match.index ?? 0;
-    if (start > last) withLinks(text.slice(last, start), (node) => out.push(node));
+    if (start > last) appendInline(text.slice(last, start), out);
     const inner: ReactNode[] = [];
-    withLinks(match[1], (node) => inner.push(node));
+    appendInline(match[1], inner);
     out.push(<strong key={`b${key++}`}>{inner}</strong>);
     last = start + match[0].length;
   }
-  if (last < text.length) withLinks(text.slice(last), (node) => out.push(node));
+  if (last < text.length) appendInline(text.slice(last), out);
   return <>{out}</>;
 }

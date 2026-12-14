@@ -78,25 +78,22 @@ export default function PricingPage({ content }: NativeRouteProps) {
         {plans && (
           <Section id={plans.id} title={plans.title} lead={<Inline text={plans.body} />}>
             <figure className="st-chart" aria-label="Pages each plan includes, drawn to scale">
-              <svg viewBox="0 0 650 190" role="img" aria-hidden="false" style={{ width: "100%", height: "auto" }}>
-                <title>Pages included per plan, drawn to scale</title>
+              <div className="st-chart-list">
                 {[
                   { label: "Free (3 pages a day)", value: 90 },
                   { label: "200-page pack (once)", value: 200 },
                   { label: "Plus (500 a month)", value: 500 },
                   { label: "Studio (1,500 a month)", value: 1500 },
-                ].map((bar, index) => {
-                  const width = Math.max(8, (bar.value / 1500) * 430);
-                  const y = 20 + index * 40;
-                  return (
-                    <g key={bar.label}>
-                      <rect x="170" y={y} width={width} height="22" rx="4" className="st-chart-bar" fill="var(--accent, #2f6f4f)" />
-                      <text x="164" y={y + 16} textAnchor="end" fontSize="13" fill="currentColor">{bar.label}</text>
-                      <text x={170 + width + 8} y={y + 16} fontSize="13" fill="currentColor">{bar.value.toLocaleString("en-US")} pages</text>
-                    </g>
-                  );
-                })}
-              </svg>
+                ].map((bar) => (
+                  <div className="st-chart-row" key={bar.label}>
+                    <span>{bar.label}</span>
+                    <svg viewBox="0 0 1500 12" preserveAspectRatio="none" aria-hidden="true">
+                      <rect width={bar.value} height="12" rx="6" ry="2" className="st-chart-bar" fill="var(--accent, #2f6f4f)" />
+                    </svg>
+                    <span className="st-chart-value">{bar.value.toLocaleString("en-US")} pages</span>
+                  </div>
+                ))}
+              </div>
               <figcaption>Pages included, drawn to scale — 3 a day on the free tool, the rest at the plan's own pace.</figcaption>
             </figure>
             <div className="st-plans">
