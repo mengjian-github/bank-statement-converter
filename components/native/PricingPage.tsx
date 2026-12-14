@@ -159,6 +159,13 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 Manage or cancel your subscription
               </a>
             </p>
+            <p className="st-trust">
+              <a data-shipsite-restore-purchase href="/api/auth/google/start?returnTo=%2Fpricing%2F">
+                Restore a purchase
+              </a>{" "}
+              — bought as a guest? Sign in with the email you paid with and the plan is granted again, on any
+              device.
+            </p>
           </Section>
         )}
 

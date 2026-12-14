@@ -53,9 +53,19 @@ function cookieValue(request, name) {
   return null;
 }
 
-async function ensureScope(request, headers) {
-  let scope = cookieValue(request, "bsc_scope");
-  if (!scope || !/^[a-f0-9-]{16,64}$/.test(scope)) {
+async function ensureScope(request, headers, db) {
+  // The scope cookie is the only value a visitor can forge, so it is the only
+  // one validated; a scope_id read from our own sessions table is trusted.
+  const cookieScope = cookieValue(request, "bsc_scope");
+  let scope = cookieScope && /^[a-f0-9-]{16,64}$/.test(cookieScope) ? cookieScope : null;
+  if (!scope) {
+    const session = cookieValue(request, "bsc_session");
+    if (session && db) {
+      const row = await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ? AND expires_at > ?", [session, nowIso()]).catch(() => null);
+      if (row?.scope_id) scope = row.scope_id;
+    }
+  }
+  if (!scope) {
     scope = crypto.randomUUID();
     setCookie(headers, "bsc_scope", scope, 60 * 60 * 24 * 400);
   }
@@ -266,16 +276,24 @@ async function handleAuth(path, request, env, headers, origin) {
   const clientId = env.GOOGLE_CLIENT_ID ?? null;
   const db = env.DB;
   if (path === "/api/auth/config") {
-    return json({ provider: "google", configured: Boolean(clientId) }, 200, headers);
+    const ready = Boolean(clientId);
+    return json({ provider: "google", configured: ready, sign_in_ready: ready }, 200, headers);
   }
   if (path === "/api/auth/google/start") {
     if (!clientId) return Response.redirect(`${origin}/?sign_in=google_auth_not_configured`, 302);
+    // The page the visitor signs in from rides in the CSRF state: only a
+    // same-origin path is honoured at the callback, never an off-site URL.
+    const startUrl = new URL(request.url);
+    const rawReturn = startUrl.searchParams.get("returnTo") ?? "";
+    const returnPath = rawReturn.startsWith("/") && !rawReturn.startsWith("//") ? rawReturn : "";
+    const state = btoa(JSON.stringify({ n: crypto.randomUUID(), r: returnPath }))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: `${origin}/api/auth/google/callback`,
       response_type: "code",
       scope: "openid email",
-      state: crypto.randomUUID(),
+      state,
       prompt: "select_account",
     });
     return Response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, 302);
@@ -285,6 +303,12 @@ async function handleAuth(path, request, env, headers, origin) {
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
     if (!code) return Response.redirect(`${origin}/?sign_in=failed`, 302);
+    let returnPath = "";
+    try {
+      const rawState = (url.searchParams.get("state") ?? "").replace(/-/g, "+").replace(/_/g, "/");
+      const state = JSON.parse(atob(rawState));
+      if (typeof state.r === "string" && state.r.startsWith("/") && !state.r.startsWith("//")) returnPath = state.r;
+    } catch { returnPath = ""; }
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -321,18 +345,28 @@ async function handleAuth(path, request, env, headers, origin) {
     ]);
     setCookie(headers, "bsc_session", session, 60 * 60 * 24 * 30);
     setCookie(headers, "bsc_scope", scope, 60 * 60 * 24 * 400);
+    // The readable hint the header's account area asks /api/auth/me from.
+    setCookie(headers, "shipsite_session_hint", "1", 60 * 60 * 24 * 30);
     const resHeaders = new Headers(headers);
-    resHeaders.set("Location", `${origin}/?sign_in=ok`);
+    const back = returnPath || "/";
+    resHeaders.set("Location", `${origin}${back}${back.includes("?") ? "&" : "?"}sign_in=ok`);
     return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
     const session = cookieValue(request, "bsc_session");
     if (!session || !db) return json({ signed_in: false }, 200, headers);
-    const row = await dbOne(db, "SELECT email, expires_at FROM sessions WHERE id = ?", [session]);
+    const row = await dbOne(db, "SELECT email, scope_id, expires_at FROM sessions WHERE id = ?", [session]);
     if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
-    const scope = cookieValue(request, "bsc_scope") ?? "";
-    const u = await currentUsage(db, scope);
-    return json({ signed_in: true, email: row.email, tier: u.tier, pages_remaining: u.remaining }, 200, headers);
+    // The session's scope is the one sign-in verified; the visitor-forgeable
+    // bsc_scope cookie never overrides it, so a paid entitlement follows the
+    // account onto another device where the cookie is absent or stale.
+    const u = await currentUsage(db, row.scope_id);
+    return json({
+      signedIn: true, signed_in: true, email: row.email,
+      user: { email: row.email, name: null, picture: null },
+      plan: u.tier, subscription: u.tier !== "free" && u.tier !== "pack-200",
+      tier: u.tier, pages_remaining: u.remaining,
+    }, 200, headers);
   }
   if (path === "/api/auth/logout") {
     const session = cookieValue(request, "bsc_session");
@@ -359,7 +393,7 @@ async function handlePay(path, request, env, headers, origin) {
     const headersOut = new Headers(headers);
     let scope = null;
     try {
-      scope = db ? await ensureScope(request, headersOut) : null;
+      scope = db ? await ensureScope(request, headersOut, db) : null;
     } catch {
       scope = null;
     }
@@ -405,7 +439,7 @@ async function handlePay(path, request, env, headers, origin) {
     if (!PLANS[plan]) return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
     if (!bound || !priceFor(env, plan)) return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
     const headersOut = new Headers(headers);
-    const scope = await ensureScope(request, headersOut);
+    const scope = await ensureScope(request, headersOut, db);
     // Guest checkout for every plan, the same for the $19 pack and the Plus
     // subscription: Stripe's hosted checkout collects the email itself, and
     // /api/pay/return and the webhook key the order to the checkout scope.
@@ -443,7 +477,7 @@ async function handlePay(path, request, env, headers, origin) {
       if (data?.id && data.payment_status === "paid") {
         const tier = data.metadata?.shipsite_tier_id ?? null;
         const plan = tier ? PLANS[tier] : null;
-        const scope = data.client_reference_id ?? (await ensureScope(request, headers));
+        const scope = data.client_reference_id ?? (await ensureScope(request, headers, db));
         if (plan && scope) {
           const end = plan.period === "once"
             ? new Date(Date.now() + (plan.months_valid ?? 12) * 31 * 864e5)
@@ -516,7 +550,7 @@ export default {
     try {
       if (path.startsWith("/api/")) {
         if (path === "/api/usage" || path === "/api/usage/pages" || path === "/api/pay/plan") {
-          const scope = await ensureScope(request, headers);
+          const scope = await ensureScope(request, headers, env.DB);
           if (path === "/api/usage" || path === "/api/usage/pages") return await handleUsage(request, env, headers, scope);
         }
         if (path.startsWith("/api/auth/")) return await handleAuth(path, request, env, headers, origin);

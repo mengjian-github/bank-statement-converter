@@ -94,11 +94,15 @@ export async function signOut(): Promise<void> {
 }
 
 /** The visitor's account, read once per page load and shared by every caller (the header, the phone menu, a paywall). */
+// The server snapshot shows the signed-out Sign-in link, so the control is
+// present in the server-rendered HTML on every page; once the client reads
+// /api/auth/config, a not-ready sign-in is replaced by the disabled state.
+const SSR_SNAPSHOT: Account = { status: "signed-out", signInReady: true };
 export function useAccount(): Account {
   const account = useSyncExternalStore(
     (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     () => current,
-    () => ({ status: "loading" }) as Account,
+    () => SSR_SNAPSHOT,
   );
   useEffect(() => {
     if (current.status === "loading") void refreshAccount();
