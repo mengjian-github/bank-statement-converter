@@ -18,6 +18,7 @@ type SectionBody = {
   body: string;
   items?: { title: string; body: string }[];
   steps?: { title: string; body: string }[];
+  table?: { head: string[]; rows: string[][] };
 };
 
 type ToolVariantContent = {
@@ -46,6 +47,30 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
           .filter((section) => section.id !== "tool" && section.id !== "start")
           .map((section) => (
             <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
+              {section.table && (
+                <div className="ss-scroll">
+                  <table className="st-table">
+                    <thead>
+                      <tr>
+                        {section.table.head.map((heading) => (
+                          <th key={heading}>{heading}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row, i) => (
+                        <tr key={i}>
+                          {row.map((cell, j) => (
+                            <td key={j}>
+                              <Inline text={cell} />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {section.items && section.items.length > 0 && (
                 <Points
                   items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}

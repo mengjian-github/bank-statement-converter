@@ -62,7 +62,40 @@ export default function LegalPage({ route, content }: NativeRouteProps) {
         </Container>
 
         {page.sections.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title}>
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            aside={
+              section.table ? (
+                <div className="fx-scroll">
+                  <table className="st-table">
+                    <caption>{section.table.caption}</caption>
+                    <thead>
+                      <tr>
+                        {section.table.columns.map((col) => (
+                          <th key={col} scope="col">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row, i) => (
+                        <tr key={i}>
+                          {row.cells.map((cell, j) => (
+                            <td key={j}>
+                              <Inline text={cell} />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : undefined
+            }
+          >
             {section.body.split("\n\n").map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>
                 <Inline text={paragraph} />
@@ -79,33 +112,6 @@ export default function LegalPage({ route, content }: NativeRouteProps) {
                   </div>
                 ))}
               </dl>
-            ) : null}
-            {section.table ? (
-              <div className="fx-scroll">
-                <table className="st-table">
-                  <caption>{section.table.caption}</caption>
-                  <thead>
-                    <tr>
-                      {section.table.columns.map((col) => (
-                        <th key={col} scope="col">
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {section.table.rows.map((row, i) => (
-                      <tr key={i}>
-                        {row.cells.map((cell, j) => (
-                          <td key={j}>
-                            <Inline text={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
             ) : null}
           </Section>
         ))}

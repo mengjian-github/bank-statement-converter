@@ -951,14 +951,26 @@ td.st-money .st-cell {
   letter-spacing: -0.01em;
 }
 
+/* One reading measure: every reading block (paragraph, list item, definition)
+   and every section heading takes the same var(--measure) line, so headings
+   and paragraphs share one right edge instead of drifting (66ch vs 880px).
+   text-wrap: balance stays on headings only — on a lead it halves the line
+   and the eye re-finds the line start every few words. */
 .st-pagehead .st-lede,
 p.ss-lead {
-  max-inline-size: 66ch;
+  max-inline-size: var(--measure);
+}
+
+.st-pagehead .st-lede {
   text-wrap: balance;
 }
 
-.st-page main p {
-  max-inline-size: 66ch;
+.st-page main :where(p, dd, dt) {
+  max-inline-size: var(--measure);
+}
+
+.st-page main :where(.ss-section h2, .ss-section h3, .ss-head h2) {
+  max-inline-size: var(--measure);
 }
 
 .st-page main p.st-figure {

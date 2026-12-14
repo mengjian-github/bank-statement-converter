@@ -18,7 +18,16 @@
     {
       "id": "balance-check",
       "title": "The balance check comes first",
-      "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the first screen so you can fix it before the file leaves the page. How the arithmetic works is on the [balance-check method](/methodology/) page."
+      "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the first screen so you can fix it before the file leaves the page. How the arithmetic works is on the [balance-check method](/methodology/) page.",
+      "table": {
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          ["", "", "", "", "$1,000.00 — opening"],
+          ["02 Mar", "Office rent", "$25.00", "", "$975.00"],
+          ["05 Mar", "Customer payment", "", "$120.00", "$1,095.00"],
+          ["Check", "$975.00 + $120.00 vs printed closing", "", "", "$1,095.00 ✓"]
+        ]
+      }
     },
     {
       "id": "privacy",
@@ -56,12 +65,29 @@
     {
       "id": "delimiter-encoding",
       "title": "Delimiter and encoding for clean Excel opens",
-      "body": "A bank statement CSV usually opens fine when you double-click it. Two settings on the download step cover the classic failures: pick the delimiter (comma, semicolon or tab) if your region uses a comma as the decimal separator, and UTF-8 with a BOM if descriptions carry accented characters — then the file opens cleanly in your copy of Excel."
+      "body": "A bank statement CSV usually opens fine when you double-click it. Two settings on the download step cover the classic failures: pick the delimiter (comma, semicolon or tab) if your region uses a comma as the decimal separator, and UTF-8 with a BOM if descriptions carry accented characters — then the file opens cleanly in your copy of Excel.",
+      "table": {
+        "head": ["Setting", "When to change it"],
+        "rows": [
+          ["Comma (default)", "US and UK Excel, decimal point regions"],
+          ["Semicolon", "Regions where Excel shows 1.234,56"],
+          ["Tab", "Pasting the file into another spreadsheet"],
+          ["UTF-8 with BOM", "Descriptions carry accented characters"]
+        ]
+      }
     },
     {
       "id": "csv-vs-xlsx",
       "title": "CSV or XLSX — which to take",
-      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs."
+      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs.",
+      "table": {
+        "head": ["", "CSV", "XLSX"],
+        "rows": [
+          ["Best for", "Imports into accounting software, scripts", "Opening straight in Excel"],
+          ["Format", "Plain text, universal", "Excel workbook"],
+          ["Dates and numbers", "Typed at import", "Already typed, sort correctly"]
+        ]
+      }
     },
     {
       "id": "negatives-refunds-fees",
