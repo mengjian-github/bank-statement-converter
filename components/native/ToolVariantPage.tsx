@@ -24,6 +24,7 @@ type SectionBody = {
 type ToolVariantContent = {
   h1: string;
   heroText: string;
+  lastUpdated?: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
   faq: { question: string; answer: string }[];
@@ -39,7 +40,23 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
     <div className="st-page">
       <SiteHeader config={siteConfig as unknown as SiteConfig} currentPath={route.path} />
       <main id="main">
-        <HeroTool id="tool" title={page.h1} lead={page.heroText}>
+        <HeroTool
+          id="tool"
+          title={page.h1}
+          lead={
+            <>
+              {page.heroText}
+              {page.lastUpdated ? (
+                <>
+                  {" "}
+                  <span className="st-updated">
+                    Last updated <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
+                  </span>
+                </>
+              ) : null}
+            </>
+          }
+        >
           <StatementConverter t={t} />
         </HeroTool>
 

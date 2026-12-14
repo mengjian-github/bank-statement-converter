@@ -684,6 +684,12 @@ table.st-table {
   min-width: 11rem;
 }
 
+/* Row labels stay on one line: a two-word label wrapping into a narrow
+   column reads worse than a little sideways scroll of the value columns. */
+.st-table tbody th[scope="row"] {
+  white-space: nowrap;
+}
+
 .st-table td.st-money,
 .st-table thead th:nth-of-type(n + 3),
 .st-table tbody td:nth-of-type(n + 2),
@@ -1341,7 +1347,7 @@ main .st-tool .st-input .st-drop .st-drop-hint { text-align:center; line-height:
 .st-page :is(.fx-scroll, .ss-scroll) > table.st-table :is(th, td) {
   text-align: start;
 }
-.st-page .ss-scroll > table.st-table:has(thead th:nth-child(5)) th {
+.st-page .ss-scroll > table.st-table:has(thead th:nth-child(5)) :is(th, td):nth-child(n + 2) {
   min-width: 9rem;
 }
 :is(#what-it-does, #balance-check) .ss-scroll > table.st-table :is(th, td):nth-child(n + 3) {

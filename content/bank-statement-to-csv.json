@@ -2,6 +2,7 @@
   "title": "PDF Bank Statement to CSV — Convert Free in Your Browser",
   "description": "Convert a PDF bank statement to CSV in your browser. Date, description, debit, credit and balance columns, a balance check before download, no upload.",
   "h1": "Convert a PDF Bank Statement to CSV",
+  "lastUpdated": "2026-12-13",
   "heroText": "Drop a text-layer bank statement PDF and get a CSV with date, description, debit, credit and balance — exactly as printed, checked against the opening and closing balance, and never uploaded.",
   "ctas": [
     {
