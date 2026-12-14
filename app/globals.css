@@ -997,8 +997,8 @@ td.st-money .st-cell {
 /* One reading measure: every reading block (paragraph, list item, definition)
    and every section heading takes the same var(--measure) line, so headings
    and paragraphs share one right edge instead of drifting (66ch vs 880px).
-   text-wrap: balance stays on headings only — on a lead it halves the line
-   and the eye re-finds the line start every few words. */
+   text-wrap: balance stays on headings; the lead gets its own balance (below)
+   so a full last line never leaves a short orphan under it. */
 /* .ss-head takes min-width:0 and the lead wraps anywhere so a long
    unbroken formula (bank-page leads) wraps instead of pushing page width. */
 .ss-head {
@@ -1010,6 +1010,7 @@ p.ss-lead {
   min-width: 0;
   overflow-wrap: anywhere;
   max-inline-size: var(--measure);
+  text-wrap: balance;
 }
 
 .st-pagehead .st-lede {
