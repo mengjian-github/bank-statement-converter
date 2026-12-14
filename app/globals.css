@@ -604,6 +604,25 @@ table.conv-table {
   overflow-x: auto;
 }
 
+/* Reference pages whose section body is a short note beside a wide table
+   (#bank-converter-pages, #what-is-set, #optional-measurement): the default
+   two-column split squeezes the table into a narrow aside and leaves the text
+   column mostly empty. Stack them full width instead, note above table. The
+   small-screen scrolling stays in .fx-scroll; .st-tablewrap and the site-wide
+   default split are untouched. */
+:is(#bank-converter-pages, #what-is-set, #optional-measurement)
+  .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:is(#bank-converter-pages, #what-is-set, #optional-measurement)
+  .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table)
+  > .ss-flow {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
 .skip-link {
   position: absolute;
   left: 16px;
