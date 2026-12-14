@@ -130,6 +130,8 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--heading-font);
   font-size: 1.11rem;
   font-weight: 600;
@@ -139,6 +141,15 @@ textarea:focus-visible {
 
 .sc-brand img {
   border-radius: 6px;
+}
+
+/* Very narrow screens: the long brand shrinks instead of pushing the
+   header row past the screen edge; the drawer behaviour is untouched. */
+@media (max-width: 479.98px) {
+  .sc-brand {
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+  }
 }
 
 .sc-header-actions {
@@ -481,7 +492,9 @@ table.conv-table {
 }
 
 .st-sample {
-  justify-self: start;
+  /* Sits on the same centred axis as the primary action, directly under
+     the dropzone — never alone flush-left. */
+  justify-self: center;
   min-height: 24px;
   padding: 0;
   border: none;
@@ -570,7 +583,13 @@ table.conv-table {
 
 .st-result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
+}
+
+.st-result > * {
+  min-width: 0;
 }
 
 .st-status {
@@ -583,6 +602,25 @@ table.conv-table {
 .fx-scroll {
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* Reference pages whose section body is a short note beside a wide table
+   (#bank-converter-pages, #what-is-set, #optional-measurement): the default
+   two-column split squeezes the table into a narrow aside and leaves the text
+   column mostly empty. Stack them full width instead, note above table. The
+   small-screen scrolling stays in .fx-scroll; .st-tablewrap and the site-wide
+   default split are untouched. */
+:is(#bank-converter-pages, #what-is-set, #optional-measurement)
+  .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:is(#bank-converter-pages, #what-is-set, #optional-measurement)
+  .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table)
+  > .ss-flow {
+  min-inline-size: 0;
+  inline-size: 100%;
 }
 
 .skip-link {
@@ -838,13 +876,12 @@ td.st-money .st-cell {
   .st-exportbar {
     flex-direction: row;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
   }
 
   .st-downloads {
-    flex-wrap: nowrap;
     gap: 8px;
   }
 
@@ -946,7 +983,7 @@ td.st-money .st-cell {
   /* The design contract's display title: the type ladder's display size
      boosted by the displayFloorBoost (design-direction.md), so a page's h1
      reads as a display title over its lead, not the plain ladder step. */
-  font-size: calc(var(--text-display) * 1.15);
+  font-size: min(calc(var(--text-display) * 1.15), 2.9rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -956,8 +993,16 @@ td.st-money .st-cell {
    and paragraphs share one right edge instead of drifting (66ch vs 880px).
    text-wrap: balance stays on headings only — on a lead it halves the line
    and the eye re-finds the line start every few words. */
+/* .ss-head takes min-width:0 and the lead wraps anywhere so a long
+   unbroken formula (bank-page leads) wraps instead of pushing page width. */
+.ss-head {
+  min-width: 0;
+}
+
 .st-pagehead .st-lede,
 p.ss-lead {
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-inline-size: var(--measure);
 }
 
@@ -980,8 +1025,9 @@ p.ss-lead {
 /* Display scale: the headline takes the share of the first screen the board's
    best take (frame-theme's :where() rules are raised, not fought). */
 :where(.ss-hero) h1 {
-  font-size: clamp(2.5rem, 6.2vw, 4.25rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 2.9rem);
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 /* Free-launch states: paid plans are announced, nothing to buy today */
@@ -1159,6 +1205,7 @@ p.ss-lead {
 .capability-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   margin-top: 14px;
 }
@@ -1184,3 +1231,213 @@ p.ss-lead {
 .sc-footer-group .sc-footer-title {
   margin: 0 0 8px;
 }
+
+/* Make the first usable step the clear entry point. */
+header a.sc-header-cta:not(:hover):not(:focus-visible) {
+  background: transparent;
+  border: 1px solid #a2b5c5;
+  box-shadow: none;
+  color: #fff;
+}
+main .st-tool .st-input .st-drop {
+  min-height: clamp(15rem,35svh,22rem);
+  align-content: center;
+  gap: 1rem;
+  border-color: #789385;
+  border-radius: 0.75rem;
+}
+main .st-tool .st-input .st-drop .st-choose {
+  min-width: min(100%,15rem);
+  min-height: 3.5rem;
+  background: #972e2b;
+  color: white;
+  border-color: #972e2b;
+  font-size: 1.125rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+}
+main .st-tool .st-input .st-drop .st-choose:hover { background: #78201f; }
+main .st-tool .st-input:has(.st-drop) .capability-actions button.st-primary-ready:not(:hover) {
+  color: #123448;
+  border: 1px solid #8ca4ae;
+  background: #fffdf7;
+  box-shadow: none;
+}
+main .st-tool .st-input .st-sample { min-height: 2.5rem; }
+@media (max-width: 480px) {
+  main .st-tool .st-input .st-drop {min-height: 14rem; padding-inline: 0.875rem;}
+  main .st-tool .st-drop .st-drop-hint {text-wrap:balance;}
+  main .st-tool .st-input .st-drop .st-choose {font-size: 1rem; padding-inline: 0.875rem;}
+}
+main:is(:has(#bank-converter-pages),:has(#what-is-set)) h1 { margin-block-start: clamp(1.5rem,3vw,2.75rem); }
+main .st-tool .st-input .st-drop .st-choose { justify-content:center; align-items:center; text-align:center; }
+main .st-tool .st-input .st-drop .st-drop-hint { text-align:center; line-height:1.5; }
+
+
+/* Inner pages share the reference pages' title inset. */
+.st-page main > .st-pagehead > h1 {
+  margin-block-start: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.st-page main code.st-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.86em;
+  color: var(--secondary-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the form on the same reading line as its introduction. */
+.st-page .st-form[data-shipsite-contact] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-inline-size: 40rem;
+}
+.st-form[data-shipsite-contact] .st-field {
+  display: grid;
+  gap: 0.375rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-form[data-shipsite-contact] .st-field-label {
+  font-weight: 600;
+}
+.st-form[data-shipsite-contact] :is(input, textarea) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #827967;
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.st-form[data-shipsite-contact] textarea {
+  min-block-size: 8rem;
+  resize: vertical;
+}
+.st-form[data-shipsite-contact] :is(input, textarea):focus {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.st-form[data-shipsite-contact] button {
+  justify-self: start;
+  min-block-size: 2.75rem;
+}
+
+/* A reference table should use the full track even when authored as an aside.
+   Leave the converter's editable table and all local scrolling intact. */
+.st-page .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-page .ss-body[data-aside]:has(> aside .fx-scroll > table.st-table) > .ss-flow {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.st-page :is(.fx-scroll, .ss-scroll) > table.st-table :is(th, td) {
+  text-align: start;
+}
+.st-page .ss-scroll > table.st-table:has(thead th:nth-child(5)) th {
+  min-width: 9rem;
+}
+:is(#what-it-does, #balance-check) .ss-scroll > table.st-table :is(th, td):nth-child(n + 3) {
+  text-align: end;
+}
+
+/* The labels occupy real text columns, with only the bars scaled. */
+.st-chart {
+  max-inline-size: 52rem;
+  margin: 0;
+}
+.st-chart-list {
+  display: grid;
+  row-gap: 0.75rem;
+}
+.st-chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.st-chart-row svg {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  inline-size: 100%;
+  block-size: 0.75rem;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius: 0.125rem;
+}
+.st-chart-value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  font-weight: 600;
+}
+.st-chart figcaption {
+  margin-block-start: 0.875rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+@media (min-width: 42rem) {
+  .st-chart-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 6.5rem;
+  }
+  .st-chart-row svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Four tiers always divide evenly. */
+.st-page .st-plans {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 42rem) {
+  .st-page .st-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 76rem) {
+  .st-page .st-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.st-plan > .st-plan-cta {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  padding-inline: 0.75rem;
+  font-size: 0.9rem;
+}
+
+
+/* The dropdowns use a light surface, unlike the navy header bar. */
+header.ss-header :is(.ss-header-drawer, .ss-header-drop) {
+  color: var(--band, #102538);
+  padding: .5rem;
+  gap: .125rem;
+}
+header.ss-header :is(.ss-header-drawer, .ss-header-drop) > a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: .5rem .75rem;
+  color: inherit;
+  line-height: 1.35;
+  border-radius: .375rem;
+}
+header.ss-header :is(.ss-header-drawer, .ss-header-drop) > a:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: #e0ded5;
+}
+header.ss-header .ss-header-menu > summary {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+@media (max-width: 350px) {
+  header.ss-header .ss-header-row { gap: 4px; }
+  header.ss-header .sc-brand { gap: 5px; }
+}
+
