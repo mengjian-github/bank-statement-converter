@@ -57,7 +57,7 @@
     {
       "id": "multi-account",
       "title": "Statements across several accounts",
-      "body": "A Bank of America relationship often spans checking, savings and a credit card, each issuing its own statement PDF. Each file converts in one pass — a multi-page monthly statement comes out as rows in page order. Convert one account per file so each result carries its own opening and closing balance for the check; card statements run a monthly balance rather than a per-line one, which the [credit card statement to Excel](/credit-card-statement-to-excel/) page explains."
+      "body": "A Bank of America relationship often spans checking, savings and a credit card, each issuing its own statement PDF. Each file converts in one pass — a multi-page monthly statement comes out as rows in page order. Convert one account per file so each result carries its own opening and closing balance for the check; card statements run a monthly balance rather than a per-line one, which the [credit card statement to Excel](/credit-card-statement-to-excel/) page explains. Other banks work the same way — the [chase bank statement to excel](/chase-bank-statement-to-excel/) guide is the Chase equivalent of this page."
     },
     {
       "id": "bofa-notes",
