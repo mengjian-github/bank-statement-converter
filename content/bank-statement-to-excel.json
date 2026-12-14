@@ -56,6 +56,31 @@
       ]
     },
     {
+      "id": "workbook-example",
+      "title": "What a converted statement looks like in full: sample rows and SUMIF balance-check formulas",
+      "body": "A workbook built to convert a bank statement to excel comes out as one sheet with the five typed columns and nothing else in the way. Row 1 holds the opening balance the statement printed; the rows beneath are the transactions; the last row's balance must equal the closing balance. When you convert a bank statement PDF to excel for a month of activity, the sheet might read: `2026-11-03 | DIRECT DEP ACME PAYROLL | | 2,410.55 | 3,410.55`, then `2026-11-05 | CARD PURCHASE GROCERY | 86.20 | | 3,324.35`, and so on to the month's end. Because every figure is a real number in its own debit or credit cell, your own verification is two formulas: `=B1+SUM(D:D)-SUM(C:C)` gives the balance the closing line must match, and a `SUMIF` over the description column — `=SUMIF(B:B,\"*GROCERY*\",C:C)` — totals a payee's spending for the month without touching the printed rows. A `pdf bank statement to excel` export that stored any of those figures as text would break both formulas at once, which is why the typed columns matter."
+    },
+    {
+      "id": "multi-page",
+      "title": "Multi-page statements: how per-page headers, footers and totals rows are handled",
+      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data: the column headings, the account and page number in the header or footer, and often a continuation summary that restates the balance carried in from the previous page. The converter reads the whole PDF in one pass and drops that furniture — repeated headers, footers, page numbers, and the carried-forward lines that carry a balance but no transaction — so the rows from every page come out in page order as one continuous table. Statement totals that appear at the period end are kept out of the transaction rows and used for the balance check instead, so the sums in your workbook stay sums of actual movements. Where a bank closes one page and opens the next mid-table, the running balance column is your evidence the join is clean: it continues across the page turn without a step."
+    },
+    {
+      "id": "types-fixes",
+      "title": "Fixing numbers stored as text and dates turned into serial numbers",
+      "body": "Two export faults show up after the fact, and both have a quick fix in Excel. **Numbers as text**: figures that arrived as strings sort wrongly and are skipped by SUM — a small green triangle marks each cell. Select the column, then Data → Text to Columns → Finish, and every text figure in the column converts to a number in one pass; `=VALUE(cell)` fixes a single one. **Dates as serial numbers**: Excel stores a date as a count of days from 1900, so a date column whose cells show 45654 is a formatting problem, not a data problem — select the column and apply a date number format (Home → Number Format → Short Date), and the serials read as dates again. This converter avoids both faults at the source: amounts are written as numbers in their own cells and dates as true dates, which is why the sample formulas above work without a cleanup pass."
+    },
+    {
+      "id": "scanned-alternatives",
+      "title": "Why scanned and photographed statements can't be read, and the workable alternatives",
+      "body": "A scanned or photographed statement is an image — a grid of pixels with no text behind it. The converter parses the PDF's text layer, and where there is none there is nothing to read; asking a tool to re-type pixels is OCR, a different job with its own error rate, and figures it guesses wrong land silently in your ledger. The workable path is to get a real PDF: every major bank issues downloadable statements with selectable text — Chase, Bank of America, Wells Fargo, Capital One and Citi among them, each on its own page of the [supported banks](/supported-banks/) list. If a period is too old for download, the bank re-issues it as a PDF on request. A last resort is re-typing the handful of rows you actually need — for a short statement it is faster than vetting an OCR result line by line."
+    },
+    {
+      "id": "csv-difference",
+      "title": "How the same tool set to CSV export differs, and when to use it",
+      "body": "The same parser set to CSV emits the same five columns as a plain text file, and the difference is what a plain text file can carry: no types, so a CSV opened directly in Excel may store dates and amounts as text and lose the leading zero of an account reference; no formulas or formatting; and quoting rules that wrap descriptions containing commas. That is exactly right when the destination is another program — a CSV import into accounting software, a script, a database — and wrong when the workbook itself is where you will work, since XLSX keeps dates, numbers and the balance column typed from the first open. If your job ends in an import, use the same converter preset for CSV at the [CSV converter](/bank-statement-to-csv/)."
+    },
+    {
       "id": "start",
       "title": "Convert your statement now",
       "body": "Ready when you are — the converter at the top of this page does the whole job in one pass, and the first conversion needs no account."
