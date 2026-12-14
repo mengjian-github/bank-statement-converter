@@ -62,6 +62,17 @@ export default function HomePage({ content }: NativeRouteProps) {
           .map((section) => {
             return (
               <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
+                {section.items && section.items.length > 0 && (
+                  <Points
+                    items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
+                  />
+                )}
+                {section.steps && section.steps.length > 0 && (
+                  <Points
+                    ordered
+                    items={section.steps.map((step) => ({ title: step.title, text: <Inline text={step.body} /> }))}
+                  />
+                )}
                 {section.table && (
                   <div className="ss-scroll">
                     <table className="st-table">
@@ -85,17 +96,6 @@ export default function HomePage({ content }: NativeRouteProps) {
                       </tbody>
                     </table>
                   </div>
-                )}
-                {section.items && section.items.length > 0 && (
-                  <Points
-                    items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
-                  />
-                )}
-                {section.steps && section.steps.length > 0 && (
-                  <Points
-                    ordered
-                    items={section.steps.map((step) => ({ title: step.title, text: <Inline text={step.body} /> }))}
-                  />
                 )}
               </Section>
             );

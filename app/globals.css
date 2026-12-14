@@ -404,7 +404,7 @@ table.conv-table {
 .st-tool {
   display: grid;
   gap: 18px;
-  padding: 26px;
+  padding: 26px 26px 14px;
   border-radius: var(--radius);
   background: var(--surface-alt);
   border: 1px solid var(--line);
@@ -918,8 +918,11 @@ td.st-money .st-cell {
   color: var(--primary-ink);
 }
 
-/* Page head and reading prose: one display h1, one lead measure, one prose
-   measure — shared rules so every page's title and text keep one rhythm. */
+/* One hand-over rhythm: the hero ends where its content ends and each content
+   section opens with the one --ss-section token; the hero keeps no extra
+   bottom room of its own (the odd ~293px above the first content section). */
+.ss-hero { padding-block-end: 0; }
+.ss-hero > .ss-hero-tool { margin-block-end: 0; }
 .st-pagehead {
   display: grid;
   gap: 14px;
@@ -950,7 +953,7 @@ td.st-money .st-cell {
 
 .st-pagehead .st-lede,
 p.ss-lead {
-  max-inline-size: var(--ss-lead, 880px);
+  max-inline-size: 66ch;
   text-wrap: balance;
 }
 
@@ -958,7 +961,6 @@ p.ss-lead {
   max-inline-size: 66ch;
 }
 
-.st-page main p.st-lede,
 .st-page main p.st-figure {
   max-inline-size: none;
 }
@@ -993,7 +995,7 @@ p.ss-lead {
 /* Pricing cards */
 .st-plans {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 18px;
 }
 

@@ -45,7 +45,7 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
         {page.sections
           .filter((section) => section.id !== "tool" && section.id !== "start")
           .map((section) => (
-            <Section key={section.id} id={section.id} title={section.title} lead={section.body}>
+            <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
               {section.items && section.items.length > 0 && (
                 <Points
                   items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}

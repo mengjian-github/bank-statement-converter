@@ -2,6 +2,7 @@
   "title": "Refunds — Bank Statement Converter",
   "description": "Refund terms for the planned paid plans (Plus, Studio, and the 200-page pack) on Bank Statement Converter. Paid plans are not on sale yet; these terms apply when they launch.",
   "h1": "Refunds",
+  "lastUpdated": "2026-12-13",
   "heroText": "Paid plans, once checkout opens, are billed through Stripe. You can cancel a subscription before the next renewal, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
   "ctas": [
     {

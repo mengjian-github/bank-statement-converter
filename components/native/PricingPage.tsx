@@ -78,7 +78,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
         {plans && (
           <Section id={plans.id} title={plans.title} lead={<Inline text={plans.body} />}>
             <figure className="st-chart" aria-label="Pages each plan includes, drawn to scale">
-              <svg viewBox="0 0 600 190" role="img" aria-hidden="false" style={{ width: "100%", height: "auto" }}>
+              <svg viewBox="0 0 650 190" role="img" aria-hidden="false" style={{ width: "100%", height: "auto" }}>
                 <title>Pages included per plan, drawn to scale</title>
                 {[
                   { label: "Free (3 pages a day)", value: 90 },
