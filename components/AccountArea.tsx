@@ -115,6 +115,9 @@ export type AccountAreaLabels = {
   signOut: string;
   manage: string;
   upgrade: string;
+  /** "Restore purchase" — adopts what the signed-in email paid for (server-side email match). */
+  restore: string;
+  restoring: string;
   /** The menu button's accessible name, e.g. "Account". */
   account: string;
   /** The plan line, e.g. (plan) => `Plan: ${plan}`; the plan id is mapped to its name by planName. */
@@ -123,6 +126,7 @@ export type AccountAreaLabels = {
 
 const ENGLISH: AccountAreaLabels = {
   signIn: "Sign in", comingSoon: "Sign-in coming soon", signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
+  restore: "Restore purchase", restoring: "Restoring…",
   account: "Account", plan: (name) => `Plan: ${name}`,
 };
 
@@ -148,6 +152,7 @@ const look: Record<string, CSSProperties> = {
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
   item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
+  restoreLink: { display: "inline-flex", alignItems: "center", padding: "8px 4px", font: "inherit", color: "inherit", whiteSpace: "nowrap", cursor: "pointer" },
 };
 
 /** The name a signed-in visitor is shown by: their name, else their email before the @. */
@@ -188,13 +193,25 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", escape); };
   }, [open]);
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
+  const [restoring, setRestoring] = useState(false);
+  const restore = useCallback(async () => {
+    setRestoring(true);
+    try {
+      const response = await fetch("/api/pay/restore", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } });
+      if (response.ok) void refreshAccount();
+    } catch { /* stay signed in as-is */ }
+    setRestoring(false);
+  }, []);
 
   if (account.status !== "signed-in") {
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+          ? <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+              <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-restore-purchase="true" style={look.restoreLink}>{words.restore}</a>
+            </span>
           : null}
       </div>
     );
@@ -208,6 +225,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       {subscription
         ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
+      {plan === "free" && !subscription
+        ? <button type="button" data-shipsite-restore-purchase="true" onClick={restore} disabled={restoring} style={look.item}>{restoring ? words.restoring : words.restore}</button>
+        : null}
       <button type="button" data-shipsite-sign-out="true" onClick={leave} style={look.item}>{words.signOut}</button>
     </>
   );

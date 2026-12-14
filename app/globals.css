@@ -1249,20 +1249,15 @@ main .st-tool .st-input .st-drop {
 main .st-tool .st-input .st-drop .st-choose {
   min-width: min(100%,15rem);
   min-height: 3.5rem;
-  background: #972e2b;
-  color: white;
-  border-color: #972e2b;
+  background: transparent;
+  color: #972e2b;
+  border: 1.5px solid #972e2b;
   font-size: 1.125rem;
   font-weight: 700;
   border-radius: 0.5rem;
 }
-main .st-tool .st-input .st-drop .st-choose:hover { background: #78201f; }
-main .st-tool .st-input:has(.st-drop) .capability-actions button.st-primary-ready:not(:hover) {
-  color: #123448;
-  border: 1px solid #8ca4ae;
-  background: #fffdf7;
-  box-shadow: none;
-}
+main .st-tool .st-input .st-drop .st-choose:hover { background: var(--accent-soft, #f6e8e0); color: #78201f; }
+/* The accent fill belongs to the one primary action: Convert to Excel. */
 main .st-tool .st-input .st-sample { min-height: 2.5rem; }
 @media (max-width: 480px) {
   main .st-tool .st-input .st-drop {min-height: 14rem; padding-inline: 0.875rem;}

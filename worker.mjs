@@ -266,7 +266,7 @@ async function handleAuth(path, request, env, headers, origin) {
   const clientId = env.GOOGLE_CLIENT_ID ?? null;
   const db = env.DB;
   if (path === "/api/auth/config") {
-    return json({ provider: "google", configured: Boolean(clientId) }, 200, headers);
+    return json({ provider: "google", sign_in_ready: Boolean(clientId), configured: Boolean(clientId) }, 200, headers);
   }
   if (path === "/api/auth/google/start") {
     if (!clientId) return Response.redirect(`${origin}/?sign_in=google_auth_not_configured`, 302);
@@ -322,17 +322,20 @@ async function handleAuth(path, request, env, headers, origin) {
     setCookie(headers, "bsc_session", session, 60 * 60 * 24 * 30);
     setCookie(headers, "bsc_scope", scope, 60 * 60 * 24 * 400);
     const resHeaders = new Headers(headers);
+    // A readable hint so the page asks /api/auth/me once on return (the session
+    // cookie itself stays HttpOnly); it carries no session value.
+    resHeaders.append("Set-Cookie", "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax");
     resHeaders.set("Location", `${origin}/?sign_in=ok`);
     return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
+    const out = new Headers(headers);
     const session = cookieValue(request, "bsc_session");
-    if (!session || !db) return json({ signed_in: false }, 200, headers);
-    const row = await dbOne(db, "SELECT email, expires_at FROM sessions WHERE id = ?", [session]);
-    if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
-    const scope = cookieValue(request, "bsc_scope") ?? "";
-    const u = await currentUsage(db, scope);
-    return json({ signed_in: true, email: row.email, tier: u.tier, pages_remaining: u.remaining }, 200, headers);
+    if (!session || !db) return json({ signedIn: false }, 401, out);
+    const row = await dbOne(db, "SELECT scope_id, email, expires_at FROM sessions WHERE id = ?", [session]).catch(() => null);
+    if (!row || row.expires_at < nowIso()) return json({ signedIn: false }, 401, out);
+    const u = await safeUsage(db, row.scope_id);
+    return json({ signedIn: true, user: { email: row.email, name: null, picture: null }, plan: u.tier, subscription: u.tier !== "free" }, 200, out);
   }
   if (path === "/api/auth/logout") {
     const session = cookieValue(request, "bsc_session");
@@ -349,6 +352,22 @@ async function handlePay(path, request, env, headers, origin) {
   const bound = Boolean(key);
   const mode = key?.startsWith("sk_live_") || key?.startsWith("rk_live_") ? "live" : "test";
   const db = env.DB;
+
+  if (path === "/api/pay/restore") {
+    // A guest buyer signs in with Google and the account adopts what their
+    // verified email paid for: identity matched server-side, never from a
+    // return URL.
+    if (request.method !== "POST") return json({ error: "method" }, 405, headers);
+    if (!db) return json({ error: "db_missing" }, 500, headers);
+    const session = cookieValue(request, "bsc_session");
+    const row = session
+      ? await dbOne(db, "SELECT scope_id, email, expires_at FROM sessions WHERE id = ?", [session]).catch(() => null)
+      : null;
+    if (!row || row.expires_at < nowIso()) return json({ error: "sign_in_required" }, 401, headers);
+    await dbRun(db, "UPDATE orders SET scope_id = ? WHERE email = ? AND scope_id != ?", [row.scope_id, row.email, row.scope_id]);
+    const u = await safeUsage(db, row.scope_id);
+    return json({ restored: true, tier: u.tier, pages_remaining: u.remaining }, 200, headers);
+  }
 
   if (path === "/api/pay/status") {
     const products = ["pack-200", "plus", "plus-annual", "studio", "studio-annual"].filter((p) => priceFor(env, p));
