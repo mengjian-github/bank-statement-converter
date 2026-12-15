@@ -401,10 +401,11 @@ table.conv-table {
   text-underline-offset: 2px;
 }
 
-/* A narrow header keeps its row inside the screen: the CTA and the account fold
-   away (the drawer holds the pages; overflow at 320px came from the CTA row). */
+/* A narrow header keeps its row inside the screen: the CTA folds away (the
+   drawer holds the pages) but the account — the Google sign-in entry — always
+   stays rendered and visible, in every state /api/auth/config reaches. */
 @container ss-header (max-width: 63.99rem) {
-  .sc-header-actions {
+  .sc-header-cta {
     display: none;
   }
 }

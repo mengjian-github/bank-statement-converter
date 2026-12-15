@@ -1,10 +1,48 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { Header } from "@/components/Layout";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { SiteConfig } from "@/lib/site-config";
 import { AccountArea } from "@/components/AccountArea";
+import { track } from "@/lib/shipsite-events";
+
+/* Conversion funnel: every click on a checkout control is one checkout_opened;
+   a checkout that comes back failed or cancelled is one checkout_error; a
+   checkout that stops to demand a sign-in is one checkout_auth_required.
+   Each lands once per pageload — no double counting across re-renders. */
+function useCheckoutEvents() {
+  useEffect(() => {
+    const seen = new Set<string>();
+    const once = (key: string) => {
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    };
+    const params = new URLSearchParams(window.location.search);
+    const checkout = params.get("checkout");
+    if (checkout && checkout !== "ok" && once(`checkout_error:${checkout}`)) {
+      track("checkout_error", { reason: checkout });
+    }
+    if ((checkout === "auth_required" || params.get("sign_in_required") === "1") && once("checkout_auth")) {
+      track("checkout_auth_required", { reason: params.get("checkout") === "auth_required" ? "checkout" : "sign_in" });
+    }
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const el = target?.closest?.('[data-shipsite-checkout], a[href*="/api/pay/checkout"]') as HTMLElement | null;
+      if (!el) return;
+      const href = el.getAttribute("href");
+      const plan = href
+        ? new URL(href, window.location.href).searchParams.get("plan") ?? undefined
+        : el.getAttribute("data-shipsite-checkout") ?? undefined;
+      if (!once(`checkout_opened:${href ?? plan ?? ""}:${event.timeStamp}`)) return;
+      track("checkout_opened", plan ? { plan } : {});
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+}
 
 function brandLogo(config: SiteConfig) {
   const t = uiStringsFor(config.language ?? "en");
@@ -28,6 +66,7 @@ export function SiteHeader({
   const pathname = usePathname();
   const path = currentPath ?? pathname ?? "/";
   const t = uiStringsFor(config.language ?? "en");
+  useCheckoutEvents();
   return (
     <>
       <a href="#main" className="skip-link">
