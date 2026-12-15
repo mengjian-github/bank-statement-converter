@@ -23,16 +23,26 @@ function appendInline(text: string, out: ReactNode[]) {
 
 export function Inline({ text }: { text: string }) {
   const out: ReactNode[] = [];
-  let last = 0;
   let key = 0;
+  // A blank line in the copy starts a new scannable line of the same block.
+  const paragraphs = text.split("\n\n");
+  for (const paragraph of paragraphs) {
+    if (key > 0) out.push(<br key={`br${key++}`} />);
+    renderLine(paragraph, out, key);
+    key += 1;
+  }
+  return <>{out}</>;
+}
+
+function renderLine(text: string, out: ReactNode[], key: number) {
+  let last = 0;
   for (const match of text.matchAll(BOLD)) {
     const start = match.index ?? 0;
     if (start > last) appendInline(text.slice(last, start), out);
     const inner: ReactNode[] = [];
     appendInline(match[1], inner);
-    out.push(<strong key={`b${key++}`}>{inner}</strong>);
+    out.push(<strong key={`b${key}-${out.length}`}>{inner}</strong>);
     last = start + match[0].length;
   }
   if (last < text.length) appendInline(text.slice(last), out);
-  return <>{out}</>;
 }

@@ -58,7 +58,7 @@
     {
       "id": "workbook-example",
       "title": "What a converted statement looks like in full: sample rows and SUMIF balance-check formulas",
-      "body": "A workbook built to convert a bank statement to excel comes out as one sheet with the five typed columns and nothing else in the way. Row 1 holds the opening balance the statement printed; the rows beneath are the transactions; the last row's balance must equal the closing balance.",
+      "body": "A workbook built to convert a bank statement to excel comes out as one sheet, with nothing else in the way:\n\n**Row 1** holds the opening balance the statement printed.\n\n**The rows beneath** are the transactions, in the five typed columns.\n\n**The last row's balance** must equal the closing balance.",
       "items": [
         {
           "title": "Sample rows from a month of activity",
