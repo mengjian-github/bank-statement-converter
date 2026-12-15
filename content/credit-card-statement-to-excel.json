@@ -144,7 +144,7 @@
     {
       "id": "three-numbers",
       "title": "Check three numbers before you download",
-      "body": "A card statement prints three figures you can hold any conversion to: the statement balance (also called new balance), the payments and credits for the period, and the purchases and other charges. They are one equation: previous balance − payments and credits + purchases and fees = new balance. Read the three off the summary block, then read what the converter's balance check reports: it sums the extracted rows into exactly those blocks and shows both sides of the equation on screen. When the two match, the sheet carries every row the issuer charged; when they differ by a line, the preview shows the row to fix before you download. This check is built into the converter — a copy-and-paste workflow has nothing to compare against, which is how a dropped $85 hotel line survives into a ledger for months.",
+      "body": "Hold any conversion to three printed figures: the statement balance (also called new balance), the payments and credits for the period, and the purchases and other charges. Read the three off the summary block, then read what the converter's balance check reports: it sums the extracted rows into exactly those blocks and shows both sides of the comparison on screen. When the two match, the sheet carries every row the issuer charged; when they differ by a line, the preview shows the row to fix before you download. This check is built into the converter — a copy-and-paste workflow has nothing to compare against, which is how a dropped $85 hotel line survives into a ledger for months.",
       "items": [
         {
           "title": "Worked example",
@@ -163,7 +163,7 @@
       "items": [
         {
           "title": "Balance direction",
-          "body": "A bank account's balance is money you have; a card's balance is money you owe. Bank statements print a running balance per line, card statements mostly print one new balance per period — so a card conversion is checked against the period's movements (payments, purchases, fees), not line by line."
+          "body": "A bank account's balance is money you have; a card's balance is money you owe — so a card conversion is checked against the period's movements, not line by line."
         },
         {
           "title": "Pending authorisations",
