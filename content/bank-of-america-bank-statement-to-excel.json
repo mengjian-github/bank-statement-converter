@@ -13,7 +13,7 @@
     {
       "id": "converter",
       "title": "Direct conversion, preset for Excel",
-      "body": "The converter on this page is preset to the .xlsx export, so a bank of america bank statement to excel run is three steps: drop the PDF, correct the rows, download the workbook. It reads the text layer in your browser — the file is never uploaded — parses the transaction rows into typed columns, lets you fix any cell before export, runs the opening and closing balance check, and downloads the Excel file. What happens to your data is on the [privacy](/privacy/) page."
+      "body": "The converter on this page is preset to the .xlsx export, so a bank of america bank statement to excel run is three steps: drop the PDF, correct the rows, download the workbook. If you have searched for a way to convert Bank of America statement to Excel or turn a Bank of America PDF to Excel without uploading it anywhere, this is that run. It reads the text layer in your browser — the file is never uploaded — parses the transaction rows into typed columns, lets you fix any cell before export, runs the opening and closing balance check, and downloads the Excel file. What happens to your data is on the [privacy](/privacy/) page."
     },
     {
       "id": "advantage-grouping",
