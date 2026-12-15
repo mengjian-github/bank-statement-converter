@@ -231,7 +231,30 @@ async function handleContact(request, env, headers) {
 // The funnel's own steps, stored so the site can count real results. The kit
 // sends { name, path, props, sid }; only the plan's event names are kept, and
 // an automated browser's events (probe: 1) never count as a visitor's step.
-const EVENT_NAMES = new Set(["page_view", "task_start", "task_complete", "export", "paywall_shown", "cta_click"]);
+const EVENT_NAMES = new Set(["page_view", "task_start", "task_complete", "export", "paywall_shown", "cta_click", "checkout_opened", "checkout_error", "checkout_auth_required"]);
+// Payments are real: only the Worker's own code writes these four (an evs_ id
+// below), so a page cannot claim a payment it did not make.
+const WORKER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
+
+function eventId(prefix) {
+  return prefix + Array.from(crypto.getRandomValues(new Uint8Array(8)))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// One funnel row straight into shipsite_events with an evs_ id: the checkout
+// route records the payment page opening (checkout_started) and every failure
+// (checkout_error), the webhook records the payment (checkout_completed).
+async function recordFunnelEvent(db, name, props, path, request) {
+  if (!db) return;
+  const probe = request?.headers?.get("x-shipsite-probe") ? 1 : 0;
+  try {
+    await dbRun(
+      db,
+      "INSERT INTO shipsite_events (id, name, probe, props, path, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      [eventId("evs_"), name, probe, JSON.stringify(props ?? {}), path ?? "", nowIso()],
+    );
+  } catch { /* a D1 hiccup never breaks a checkout */ }
+}
 
 async function handleEvents(request, env, headers) {
   if (request.method !== "POST") return json({ error: "method" }, 405, headers);
@@ -239,6 +262,8 @@ async function handleEvents(request, env, headers) {
   if (!db) return new Response(null, { status: 204, headers });
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name : "";
+  // Payments are the Worker's own record: a page claiming one is refused.
+  if (WORKER_ONLY_EVENTS.has(name)) return json({ error: "reserved_event" }, 400, headers);
   if (!EVENT_NAMES.has(name)) return new Response(null, { status: 204, headers });
   const probe = body?.props?.probe === 1 ? 1 : 0;
   const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
@@ -436,8 +461,14 @@ async function handlePay(path, request, env, headers, origin) {
 
   if (path === "/api/pay/checkout") {
     const plan = url.searchParams.get("plan") ?? "";
-    if (!PLANS[plan]) return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
-    if (!bound || !priceFor(env, plan)) return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
+    if (!PLANS[plan]) {
+      await recordFunnelEvent(db, "checkout_error", { reason: "invalid_plan", plan }, "/pricing/", request);
+      return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
+    }
+    if (!bound || !priceFor(env, plan)) {
+      await recordFunnelEvent(db, "checkout_error", { reason: "not_configured", plan }, "/pricing/", request);
+      return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
+    }
     const headersOut = new Headers(headers);
     const scope = await ensureScope(request, headersOut, db);
     // Guest checkout for every plan, the same for the $19 pack and the Plus
@@ -446,6 +477,10 @@ async function handlePay(path, request, env, headers, origin) {
     // The account is adopted from that email on the visitor's first sign-in
     // (see /api/auth/google/*), so paying never needs a sign-in first.
     const isSubscription = PLANS[plan].period !== "once";
+    // Record the funnel step the owner asked for: every checkout open that
+    // reaches the Worker (checkout_started), and the sign-in request the
+    // portal path makes for a signed-out owner of a subscription.
+    await recordFunnelEvent(db, "checkout_started", { plan, provider: "stripe" }, "/pricing/", request);
     // Plus's first month $9 intro: a first-time-only promotion code, applied
     // only when this visitor has never paid (Stripe also enforces the
     // first-time restriction itself).
@@ -465,9 +500,19 @@ async function handlePay(path, request, env, headers, origin) {
     if (plan === "plus" && !paidBefore && env.STRIPE_PROMO_PLUS) {
       params.set("discounts[0][promotion_code]", env.STRIPE_PROMO_PLUS);
     }
-    const { data } = await stripeApi(key, "checkout/sessions", params);
-    if (!data.url) return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
-    return Response.redirect(data.url, 302);
+    let payUrl = null;
+    try {
+      const { data } = await stripeApi(key, "checkout/sessions", params);
+      payUrl = data?.url ?? null;
+    } catch {
+      await recordFunnelEvent(db, "checkout_error", { reason: "provider_error", plan }, "/pricing/", request);
+      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+    }
+    if (!payUrl) {
+      await recordFunnelEvent(db, "checkout_error", { reason: "no_url", plan }, "/pricing/", request);
+      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+    }
+    return Response.redirect(payUrl, 302);
   }
 
   if (path === "/api/pay/return") {
@@ -514,6 +559,9 @@ async function handlePay(path, request, env, headers, origin) {
           "INSERT OR IGNORE INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, 'active', ?, ?, ?)",
           [s.id, s.client_reference_id, s.customer_details?.email ?? null, tier, plan.period === "once" ? "pack" : "subscription", (s.amount_total ?? 0) / 100, s.id, nowIso(), end.toISOString(), nowIso()],
         );
+        await recordFunnelEvent(db, "checkout_completed", { plan: tier, amount_usd: (s.amount_total ?? 0) / 100, provider: "stripe", order_id: s.id }, "/api/pay/webhook", request);
+      } else {
+        await recordFunnelEvent(db, "checkout_error", { reason: "webhook_incomplete", tier, session: s.id }, "/api/pay/webhook", request);
       }
     }
     return json({ received: true }, 200);
