@@ -3,7 +3,7 @@
   "description": "Refund and cancellation terms for the paid plans (Plus, Studio, and the 200-page pack) on Bank Statement Converter, billed through Stripe.",
   "h1": "Refunds",
   "lastUpdated": "2026-12-13",
-  "heroText": "Paid plans are billed through Stripe. How to cancel is in the [Subscriptions](#subscriptions) section below, and a refund follows the rules on this page. Write through the contact form if a charge looks wrong.",
+  "heroText": "Paid plans are billed through Stripe. Refunds follow the rules on this page. Write through the contact form if a charge looks wrong.",
   "ctas": [
     {
       "label": "Ask about a charge",
