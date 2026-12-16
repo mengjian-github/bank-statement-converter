@@ -8,15 +8,15 @@
     {
       "id": "refund",
       "title": "Refund",
-      "body": "Paid plans are not on sale yet. When they launch, the terms below will apply.",
+      "body": "Paid plans are on sale now. The terms below apply to every purchase.",
       "items": [
         {
           "title": "Where payment happens",
-          "body": "Payments will be taken by a hosted payment provider; this site will never see or store your card details. Prices and any tax that applies will be shown at checkout."
+          "body": "Payments are taken by Stripe's hosted checkout; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout."
         },
         {
           "title": "Billing and cancellation",
-          "body": "A subscription will be billed in advance for the period you choose and will renew until you cancel. You will be able to cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid."
+          "body": "A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time in the Stripe billing portal, linked from [/pricing/](/pricing/): no further charge is made, and what you paid for stays available until the end of the period already paid."
         },
         {
           "title": "Refunds",

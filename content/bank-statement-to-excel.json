@@ -77,12 +77,36 @@
     {
       "id": "multi-page",
       "title": "Multi-page statements: how per-page headers, footers and totals rows are handled",
-      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data: the column headings, the account and page number in the header or footer, and often a continuation summary that restates the balance carried in from the previous page. The converter reads the whole PDF in one pass and drops that furniture — repeated headers, footers, page numbers, and the carried-forward lines that carry a balance but no transaction — so the rows from every page come out in page order as one continuous table. Statement totals that appear at the period end are kept out of the transaction rows and used for the balance check instead, so the sums in your workbook stay sums of actual movements. Where a bank closes one page and opens the next mid-table, the running balance column is your evidence the join is clean: it continues across the page turn without a step."
+      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data. The converter reads the whole PDF in one pass and drops it, so the rows from every page come out in page order as one continuous table.",
+      "items": [
+        {
+          "title": "What counts as furniture and is dropped",
+          "body": "The repeated column headings, the account and page number in the header or footer, and the carried-forward lines that restate a balance but hold no transaction."
+        },
+        {
+          "title": "Statement totals stay out of the rows",
+          "body": "Totals printed at the period end are kept out of the transaction rows and used for the balance check instead, so the sums in your workbook stay sums of actual movements."
+        },
+        {
+          "title": "How you can see the page-turn join is clean",
+          "body": "Where a bank closes one page and opens the next mid-table, the running balance column is your evidence: it continues across the page turn without a step."
+        }
+      ]
     },
     {
       "id": "types-fixes",
       "title": "Fixing numbers stored as text and dates turned into serial numbers",
-      "body": "Two export faults show up after the fact, and both have a quick fix in Excel. **Numbers as text**: figures that arrived as strings sort wrongly and are skipped by SUM — a small green triangle marks each cell. Select the column, then Data → Text to Columns → Finish, and every text figure in the column converts to a number in one pass; `=VALUE(cell)` fixes a single one. **Dates as serial numbers**: Excel stores a date as a count of days from 1900, so a date column whose cells show 45654 is a formatting problem, not a data problem — select the column and apply a date number format (Home → Number Format → Short Date), and the serials read as dates again. This converter avoids both faults at the source: amounts are written as numbers in their own cells and dates as true dates, which is why the sample formulas above work without a cleanup pass."
+      "body": "Two export faults show up after the fact, and both have a quick fix in Excel. This converter avoids both at the source — amounts are written as numbers in their own cells and dates as true dates — which is why the sample formulas above work without a cleanup pass.",
+      "items": [
+        {
+          "title": "Numbers as text",
+          "body": "Figures that arrived as strings sort wrongly and are skipped by SUM — a small green triangle marks each cell. Select the column, then Data → Text to Columns → Finish, and every text figure in the column converts to a number in one pass; `=VALUE(cell)` fixes a single one."
+        },
+        {
+          "title": "Dates as serial numbers",
+          "body": "Excel stores a date as a count of days from 1900, so a date column whose cells show 45654 is a formatting problem, not a data problem — select the column and apply a date number format (Home → Number Format → Short Date), and the serials read as dates again."
+        }
+      ]
     },
     {
       "id": "scanned-alternatives",
