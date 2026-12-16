@@ -153,9 +153,68 @@
       }
     },
     {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "A statement to spreadsheet converter in one paragraph: **what you put in** is a bank statement PDF whose text is selectable — a text-layer PDF, not a scan or a photo. **What you get out** is an Excel (.xlsx) or CSV file with every transaction as a row — date, description, debit, credit, and the printed balance — and the transactions balance: opening balance − withdrawals + deposits = closing balance, checked automatically before you download. **Whether the file is uploaded**: no. The PDF is parsed locally in your own browser, nothing is sent to a server, and it converts even with your Wi-Fi off. No sign-up to start, and you can try the built-in sample statement first."
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example: one month of a real statement",
+      "body": "This is the full month the built-in sample statement covers — First National Bank, statement period 1–30 Jun 2026. Seven transactions, every printed balance kept on its row, plus the opening and closing lines the statement prints. How to convert bank statement to excel from a file like this: drop it above, the rows below are what comes back, and the balance mark confirms the sheet before you download.",
+      "table": {
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          ["", "Opening balance", "", "", "1,250.00"],
+          ["01 Jun 2026", "Salary deposit", "", "2,400.00", "3,650.00"],
+          ["03 Jun 2026", "Grocery Store", "86.40", "", "3,563.60"],
+          ["05 Jun 2026", "Rent payment", "1,150.00", "", "2,413.60"],
+          ["09 Jun 2026", "INV-2026-001 client payment", "", "1,260.00", "3,673.60"],
+          ["14 Jun 2026", "Electric utility", "96.20", "", "3,577.40"],
+          ["20 Jun 2026", "Card purchase - cafe", "18.60", "", "3,558.80"],
+          ["26 Jun 2026", "Transfer to savings", "500.00", "", "3,058.80"],
+          ["", "Closing balance", "", "", "3,058.80"]
+        ]
+      }
+    },
+    {
+      "id": "check-formula",
+      "title": "The check formula",
+      "body": "Every conversion is marked with one sum: **opening balance − withdrawals + deposits = closing balance**. For the worked example above: 1,250.00 − (86.40 + 1,150.00 + 96.20 + 18.60 + 500.00) + (2,400.00 + 1,260.00) = 1,250.00 − 1,851.20 + 3,660.00 = **3,058.80**, which matches the closing balance the statement prints. A fee row is just a debit like any other, and a deposit and a withdrawal on the same day are two rows — the formula reads them one by one. The same arithmetic with a fee row and a same-day deposit-plus-withdrawal pair, from a 500.00 opening balance:",
+      "table": {
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          ["", "Opening balance", "", "", "500.00"],
+          ["12 Jul 2026", "Wire transfer fee", "4.50", "", "495.50"],
+          ["12 Jul 2026", "Invoice payment received", "", "300.00", "795.50"],
+          ["12 Jul 2026", "Card purchase", "120.00", "", "675.50"],
+          ["", "Closing balance", "", "", "675.50"]
+        ]
+      },
+      "steps": [
+        {
+          "title": "Fee row",
+          "body": "4.50 out, so it sits in the Debit column: 500.00 − 4.50 = 495.50."
+        },
+        {
+          "title": "Same-day pair",
+          "body": "The 300.00 credit and the 120.00 debit are both dated 12 Jul 2026 — separate rows, balances running in print order: 795.50, then 675.50."
+        },
+        {
+          "title": "The check",
+          "body": "500.00 − (4.50 + 120.00) + 300.00 = 500.00 − 124.50 + 300.00 = 675.50 ✓ — the mark you see before the download."
+        }
+      ]
+    },
+    {
+      "id": "example-csv",
+      "title": "The same example as CSV",
+      "body": "The CSV export writes exactly the worked example above — one header line, one row per line of the statement, comma-separated, ready to open in Excel or import into QuickBooks or Xero:",
+      "code": "Date,Description,Debit,Credit,Balance\n,Opening balance,,,1250.00\n01 Jun 2026,Salary deposit,,2400.00,3650.00\n03 Jun 2026,Grocery Store,86.40,,3563.60\n05 Jun 2026,Rent payment,1150.00,,2413.60\n09 Jun 2026,INV-2026-001 client payment,,1260.00,3673.60\n14 Jun 2026,Electric utility,96.20,,3577.40\n20 Jun 2026,Card purchase - cafe,18.60,,3558.80\n26 Jun 2026,Transfer to savings,500.00,,3058.80\n,Closing balance,,,3058.80"
+    },
+    {
       "id": "try-it",
       "title": "Convert a statement now",
-      "body": "This bank statement to Excel converter is built for bookkeepers, small-business owners, and freelancers getting a statement ready to file. Drop the PDF above, read the balance mark, and download the sheet."
+      "body": "Use the sample above or your own PDF to convert bank statement to excel now. This bank statement to excel converter is built for bookkeepers, small-business owners, and freelancers getting a statement ready to file: load the statement, read the balance mark, and download the sheet."
     }
   ],
   "faq": [

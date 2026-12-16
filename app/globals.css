@@ -1467,3 +1467,19 @@ main .st-tool .st-tablewrap > table.st-table thead th:nth-child(2) {
     min-width: 13rem;
   }
 }
+
+/* Preformatted example output (CSV of the worked example) */
+.st-code {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  background: var(--paper-raised, #f7f4ee);
+  border: 1px solid var(--line, #ddd6c8);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.st-code code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  white-space: pre;
+}

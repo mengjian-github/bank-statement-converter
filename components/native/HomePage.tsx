@@ -18,6 +18,7 @@ type SectionBody = {
   items?: { title: string; body: string }[];
   steps?: { title: string; body: string }[];
   table?: { head: string[]; rows: string[][] };
+  code?: string;
 };
 
 type HomeContent = {
@@ -85,6 +86,11 @@ export default function HomePage({ content }: NativeRouteProps) {
                       </tbody>
                     </table>
                   </div>
+                )}
+                {section.code && (
+                  <pre className="st-code">
+                    <code>{section.code}</code>
+                  </pre>
                 )}
                 {section.items && section.items.length > 0 && (
                   <Points
