@@ -77,8 +77,12 @@
     {
       "id": "multi-page",
       "title": "Multi-page statements: how per-page headers, footers and totals rows are handled",
-      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data. The converter reads the whole PDF in one pass and drops it, so the rows from every page come out in page order as one continuous table.",
+      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data.",
       "items": [
+        {
+          "title": "How the pages come out together",
+          "body": "The converter reads the whole PDF in one pass and drops it, so the rows from every page come out in page order as one continuous table."
+        },
         {
           "title": "What counts as furniture and is dropped",
           "body": "The repeated column headings, the account and page number in the header or footer, and the carried-forward lines that restate a balance but hold no transaction."
