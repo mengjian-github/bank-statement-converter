@@ -133,6 +133,118 @@
       ]
     },
     {
+      "id": "prep",
+      "title": "What to have ready before the import: the statement and your accounts",
+      "body": "A quickbooks online bank statement import goes wrong at the preparation stage more often than at the mapping screen. Ten minutes here saves the undo work described further down this page.",
+      "items": [
+        {
+          "title": "The statement itself",
+          "body": "Get the PDF the bank generates for download — a text-layer file, not a scan — covering one statement period, and note three numbers printed on it: the opening balance, the closing balance, and the number of transactions in the period. The converter checks the first two automatically, and the third is your count to compare against QBO's accepted-rows report after the import. If you are importing several months, keep one PDF per statement period rather than one merged file: each month reconciles on its own."
+        },
+        {
+          "title": "The account in your chart of accounts",
+          "body": "An import attaches to exactly one account and cannot be split afterwards, so decide before you upload which account the statement belongs to — the checking account the PDF was printed for, at its real currency. If the account does not exist yet, create it from your chart of accounts first, with the statement's opening balance as its starting balance and a start date the day before the statement period begins. Never point two statements at one account in overlapping date ranges: that is how the duplicates in the reconciliation step below are made."
+        },
+        {
+          "title": "A clean slate on the period",
+          "body": "Check the account's For review tab for the statement's months before importing. If a bank feed already delivered some of the same transactions, decide per period which source owns it — feed or file — and stick to it, as the feeds-versus-file section above spells out. Importing over rows the feed already brought in doubles every transaction in the overlap."
+        }
+      ]
+    },
+    {
+      "id": "desktop-online",
+      "title": "Import steps in QuickBooks Online and QuickBooks Desktop",
+      "body": "To convert pdf bank statement to qbo you upload the CSV through QuickBooks Online's file import; QuickBooks Desktop has its own dialog with its own formats, and a file built for one does not drop into the other.",
+      "items": [
+        {
+          "title": "QuickBooks Online, step by step",
+          "body": "1. Transactions → Banking, open the account the statement belongs to (or Tools → Import data → Bank statements). 2. Choose File upload and drop the CSV the converter produced. 3. Confirm the account, then map the three or four columns — Date, Description, and Amount, or Debit and Credit — setting the date format to yyyy-MM-dd to match the file. 4. Read the mapping preview's date column against the statement before confirming; a wrong year here means the format is wrong. 5. Let the import run and write down the accepted-row count it reports. The rows land in For review, where you categorise them in batches — the import itself never posts to the register directly."
+        },
+        {
+          "title": "QuickBooks Desktop, step by step",
+          "body": "Desktop does not take QBO's three-column CSV. Its Bank Feed / Import dialog reads its own formats — .qbo (OFX) and IIF — so the path is either a native .qbo export from your bank's portal, or the converter's spreadsheet used as a staging sheet you enter or import through Desktop's own Excel import for lists, which does not cover bank transactions. Follow the dialog in your Desktop version rather than any guide written for Online; a CSV imported through the wrong screen is the most common way Desktop books end up with scrambled columns."
+        },
+        {
+          "title": "Which one is your case",
+          "body": "If your subscription says Simple Start, Essentials, Plus or Advanced, it is QuickBooks Online and the CSV path above is the complete working route. Self-Employed has no bank transaction file import at all — the CSV has nowhere to go there, so keep the spreadsheet for your records instead."
+        }
+      ]
+    },
+    {
+      "id": "balance-mismatch",
+      "title": "When the balance is off after import: checking it line by line",
+      "body": "A closing balance in QuickBooks that disagrees with the statement means some rows are missing, doubled or mis-signed. Trace it in this order — each step either finds the fault or proves it is not there.",
+      "items": [
+        {
+          "title": "First: is the file itself correct?",
+          "body": "Go back to the converter's result before touching QBO. The balance check beside the preview compares opening balance + movements against the statement's closing balance; if it passed there, the CSV carried every row with the right signs, and the fault is in the import, not the file. If it failed, fix or re-crop the PDF and re-download — no amount of QBO-side editing repairs a file that was short a row."
+        },
+        {
+          "title": "Count the rows",
+          "body": "Three numbers must agree: the transaction count printed on the statement, the row count the converter showed, and the accepted-rows count QBO reported. A shortfall points at rows QBO refused — sort the For review tab by date and the missing stretch shows as a gap. An excess means the import doubled something, usually an overlap with the bank feed's deliveries; exclude the older copy by date range and check the count again."
+        },
+        {
+          "title": "Walk the boundary dates",
+          "body": "Open the account's register and compare the first and last imported rows against the statement's first and last transactions. A first transaction dated before the statement's opening date is a feed leftover; a last transaction missing is the row QBO rejected — usually a date outside the accepted format or an amount with a stray character. Fix the single row's cause in the file, not in QBO, then re-import."
+        },
+        {
+          "title": "Then reconcile the month",
+          "body": "Run QBO's reconciliation for the statement period with the closing balance and statement date. If it clears with no adjustment entry, the books match the statement to the cent. If it is off by a constant amount, look for one duplicated or one missing transaction of exactly that size; if it is off by a scattered amount, several rows are affected and the row counts from the step above tell you how many."
+        }
+      ]
+    },
+    {
+      "id": "sample-fields",
+      "title": "Field by field: a real sample statement",
+      "body": "Here is one month of a typical checking statement — a $1,000.00 opening balance, eight transactions, a $1,182.50 closing balance — followed through the whole chain, from the lines the bank prints to the fields QBO's mapping screen asks for.",
+      "table": {
+        "head": ["As the statement prints it", "Converter column (CSV)", "QBO import mapping"],
+        "rows": [
+          ["Statement period 11/01–11/30, Beginning balance $1,000.00", "Opening balance — used for the balance check, not written as a row", "Not imported; QBO computes balances after the rows land"],
+          ["11/03 DEPOSIT PAYROLL +$1,450.00", "2026-11-03, DEPOSIT PAYROLL, +1450.00", "Date 2026-11-03 · Description DEPOSIT PAYROLL · Amount +1450.00"],
+          ["11/05 CARD PURCHASE OFFICE SUPPLY -$42.15", "2026-11-05, CARD PURCHASE OFFICE SUPPLY, -42.15", "Date 2026-11-05 · Description CARD PURCHASE OFFICE SUPPLY · Amount -42.15"],
+          ["11/12 ACH DEBIT RENT -$1,200.00", "2026-11-12, ACH DEBIT RENT, -1200.00", "Debit 1200.00 (four-column variant)"],
+          ["11/18 WIRE IN INVOICE 2291 +$860.00", "2026-11-18, WIRE IN INVOICE 2291, +860.00", "Credit 860.00 (four-column variant)"],
+          ["11/22 SERVICE CHARGE -$15.00", "2026-11-22, SERVICE CHARGE, -15.00", "Date 2026-11-22 · Description SERVICE CHARGE · Amount -15.00"],
+          ["Ending balance $1,182.50", "Closing balance — the target of the balance check", "Compared against the account balance after the last row, then entered at reconciliation"]
+        ]
+      },
+      "items": [
+        {
+          "title": "What the sample shows",
+          "body": "Money out keeps the minus the statement prints, money in keeps its positive amount, and the balance column exists only for the converter's check — QBO's import has no balance field. The eight rows sum to +$182.50 of movement, and $1,000.00 + $182.50 = $1,182.50, which is exactly the equality the converter verifies before you download. In QBO the rows arrive in For review in statement order, the categorisation happens there in batches, and the month reconciles clean because every figure above already agreed on your side of the import."
+        }
+      ]
+    },
+    {
+      "id": "field-errors",
+      "title": "Common field and date errors",
+      "body": "These are the errors a bank statement to qbo converter file hits most often, and each has a fix that takes seconds once you know which side caused it.",
+      "items": [
+        {
+          "title": "Whole file rejected: the date format",
+          "body": "The converter writes ISO dates (2026-11-03); QBO's mapping must be told yyyy-MM-dd to match. With the wrong format chosen, QBO can reject every row or silently scramble month and day — 03/04/2026 reads as both March 4th and April 3rd depending on the format, with no warning. If the mapping preview shows any year other than the statement's, stop and fix the format before confirming."
+        },
+        {
+          "title": "Amounts landing on the wrong side",
+          "body": "Debits negative, credits positive is the three-column convention; if outflows appear as income after import, the Amount mapping was set with the sign flipped, or a four-column file was mapped as a single Amount. Re-run the import with the correct mapping — while the rows are still in For review this is an exclude-and-retry, not an editing job."
+        },
+        {
+          "title": "Descriptions cut or split",
+          "body": "Very long descriptions are truncated at QBO's field limit — the tail is cut, not the row dropped, so counts stay right. A description containing a comma only breaks if the file was opened and re-saved in Excel with the wrong delimiter; always import the converter's original download, not a copy that passed through a spreadsheet."
+        },
+        {
+          "title": "Some rows refused, some accepted",
+          "body": "QBO lists which rows it refused when it refuses only some. The usual causes are a date outside the accounting period the file locks, or stray characters picked up from a re-cropped PDF region. Sort For review by date, read the refused list against the statement's own lines for those dates, fix the source rows in the file and import again."
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "title": "Where to turn your statement into an importable file",
+      "body": "The converter at the top of this page is the whole entry point: a bank statement to qbo converter that reads the PDF on your device, shows the rows as a table, checks opening balance + movements against the closing balance, and writes the CSV QuickBooks Online's file import takes. Converting to CSV and importing it yourself is free today. A native QBO/OFX export is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page, and until then the CSV route above is the complete working path."
+    },
+    {
       "id": "start",
       "title": "Convert your statement now",
       "body": "Scroll back to the converter, drop your bank statement PDF, and download the CSV your import is waiting for."
