@@ -157,16 +157,16 @@
       "body": "To convert pdf bank statement to qbo you upload the CSV through QuickBooks Online's file import; QuickBooks Desktop has its own dialog with its own formats, and a file built for one does not drop into the other.",
       "items": [
         {
+          "title": "Which one is your case",
+          "body": "If your subscription says Simple Start, Essentials, Plus or Advanced, it is QuickBooks Online and the CSV path below is the complete working route. Self-Employed has no bank transaction file import at all — the CSV has nowhere to go there, so keep the spreadsheet for your records instead."
+        },
+        {
           "title": "QuickBooks Online, step by step",
           "body": "1. Transactions → Banking, open the account the statement belongs to (or Tools → Import data → Bank statements). 2. Choose File upload and drop the CSV the converter produced. 3. Confirm the account, then map the three or four columns — Date, Description, and Amount, or Debit and Credit — setting the date format to yyyy-MM-dd to match the file. 4. Read the mapping preview's date column against the statement before confirming; a wrong year here means the format is wrong. 5. Let the import run and write down the accepted-row count it reports. The rows land in For review, where you categorise them in batches — the import itself never posts to the register directly."
         },
         {
           "title": "QuickBooks Desktop, step by step",
           "body": "Desktop does not take QBO's three-column CSV. Its Bank Feed / Import dialog reads its own formats — .qbo (OFX) and IIF — so the path is either a native .qbo export from your bank's portal, or the converter's spreadsheet used as a staging sheet you enter or import through Desktop's own Excel import for lists, which does not cover bank transactions. Follow the dialog in your Desktop version rather than any guide written for Online; a CSV imported through the wrong screen is the most common way Desktop books end up with scrambled columns."
-        },
-        {
-          "title": "Which one is your case",
-          "body": "If your subscription says Simple Start, Essentials, Plus or Advanced, it is QuickBooks Online and the CSV path above is the complete working route. Self-Employed has no bank transaction file import at all — the CSV has nowhere to go there, so keep the spreadsheet for your records instead."
         }
       ]
     },

@@ -52,7 +52,7 @@ const FIGURES: Record<string, { big: string; was?: string; terms: string }> = {
   Free: { big: "$0", terms: "no account needed" },
   "200-page pack": { big: "$19", terms: "once · 200 pages, valid 12 months" },
   Plus: { big: "$9", was: "$15", terms: "first month · then $15/mo" },
-  Studio: { big: "$29", terms: "a month · $290 billed yearly (≈ $24.16/mo)" },
+  Studio: { big: "$29", terms: "a month · 1,500 pages a month" },
 };
 
 export default function PricingPage({ content }: NativeRouteProps) {
