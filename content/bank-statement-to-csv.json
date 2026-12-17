@@ -10,6 +10,11 @@
   ],
   "sections": [
     {
+      "id": "converter",
+      "title": "The converter, preset for CSV",
+      "body": "The converter above is set to CSV export. Drop a text-layer PDF bank statement, preview the rows, correct any cell, and download. Columns come out as date, description, debit, credit and balance — one row per transaction, no retyping."
+    },
+    {
       "id": "steps",
       "title": "PDF to CSV in four steps",
       "body": "Start with the original statement PDF downloaded from your bank. The converter reads its selectable text and turns the printed transaction table into CSV; it does not connect to your bank account.",
@@ -29,6 +34,11 @@
         { "title": "Read for verification", "body": "The opening and closing balances and statement totals are used to check the extracted transactions; the summary block is not exported as another transaction." },
         { "title": "Left out", "body": "Repeated page headings, column titles, page numbers and other non-transaction text are not added to the CSV." }
       ]
+    },
+    {
+      "id": "balance-check",
+      "title": "The balance check comes first",
+      "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the result so you can fix it before the file leaves the page. The verification arithmetic is explained on the [methodology page](/methodology/)."
     },
     {
       "id": "csv-example",
@@ -64,6 +74,22 @@
       "body": "The CSV is UTF-8, which preserves accented names and non-Latin text in statement descriptions. **UTF-8 with BOM** is the default because Excel uses the marker to recognize the encoding when the file is opened directly. Choose plain UTF-8 when an importer specifies that it does not want a byte-order mark. The delimiter and encoding selectors sit beside the download button, so changing either one does not require parsing the PDF again."
     },
     {
+      "id": "import",
+      "title": "Importing the CSV",
+      "body": "Once downloaded, the CSV opens directly in the tools below.",
+      "items": [
+        { "title": "Excel", "body": "Open Excel, choose Data → From Text/CSV, pick the file, and confirm the comma delimiter. The columns land as date, description, debit, credit and balance." },
+        { "title": "Google Sheets", "body": "File → Import → Upload, then choose 'Replace spreadsheet' or 'Insert new sheet'. Sheets detects the commas on its own." },
+        { "title": "QuickBooks Online", "body": "In the Banking section, connect the account manually if needed, then use the file import to bring in the CSV and map the date, description and amount fields when prompted." },
+        { "title": "Xero", "body": "In the bank account, choose 'Import a bank statement', upload the CSV, and confirm the date and amount column mapping in the import preview." }
+      ]
+    },
+    {
+      "id": "csv-vs-xlsx",
+      "title": "CSV or XLSX — which to take",
+      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs."
+    },
+    {
       "id": "page-breaks",
       "title": "Transactions that cross PDF pages",
       "body": "Convert the complete statement, not one screenshot per page. The parser reads the pages in order and joins the transaction rows into one table while removing repeated headers and footers. Check the first and last row around each page break in the preview, especially when a description wraps onto the next printed line. For several statement periods, convert each PDF separately and keep one CSV per period."
@@ -72,6 +98,31 @@
       "id": "limits",
       "title": "When a bank PDF needs a different file",
       "body": "This converter needs a text-layer PDF. A scan or photograph may look identical on screen but has no selectable transaction text for the parser to read. Download the bank-generated statement PDF again rather than printing a scan to PDF.\n\nAn unusually formatted or damaged PDF can also leave a row incomplete. Use the editable preview and the balance check to find it; do not treat a successful file download as proof that the statement reconciles. The verification arithmetic is explained on the [methodology page](/methodology/)."
+    },
+    {
+      "id": "text-layer",
+      "title": "Text-layer PDFs only",
+      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it; download the original bank-generated statement PDF again instead."
+    },
+    {
+      "id": "privacy",
+      "title": "Your statement never leaves your browser",
+      "body": "Parsing runs entirely on your machine. The PDF is not uploaded to a server at any point, which is why the free tier can run without an account. What this means for your data in detail is on the [privacy](/privacy/) page."
+    },
+    {
+      "id": "who-uses",
+      "title": "Who converts statements to CSV",
+      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it.",
+      "items": [
+        {
+          "title": "A loan or mortgage application",
+          "body": "Lenders ask for statements as readable tables, not as a fifteen-page PDF. Converting the last three months to CSV gives the underwriter one clean file instead of a scan, and the balance check means the totals you hand over match the statement to the cent."
+        },
+        {
+          "title": "Rebuilding a missing month",
+          "body": "When an accounting file has a gap — a month nobody imported — the statement PDF for that month converts on its own and fills the hole without touching the rows already entered around it."
+        }
+      ]
     },
     {
       "id": "start",
