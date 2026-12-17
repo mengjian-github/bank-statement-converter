@@ -1,140 +1,112 @@
 {
-  "title": "PDF Bank Statement to CSV — Convert Free in Your Browser",
-  "description": "Convert a PDF bank statement to CSV in your browser. Date, description, debit, credit and balance columns, a balance check before download, no upload.",
-  "h1": "Convert a PDF Bank Statement to CSV",
-  "lastUpdated": "2026-12-13",
-  "heroText": "Drop a text-layer bank statement PDF and get a CSV with date, description, debit, credit and balance — exactly as printed, checked against the opening and closing balance, and never uploaded.",
+  "title": "Bank Statement PDF to CSV — Free, On Your Device",
+  "description": "Convert a bank statement PDF to CSV in your browser. Get typed date, debit, credit and balance columns, choose the delimiter, and check the balance before you download.",
+  "h1": "Convert a Bank Statement PDF to CSV",
+  "heroText": "Drop a bank statement PDF and get a comma-separated file with one transaction per row — date, description, debit, credit, balance. Conversion runs on your device, with a balance check before the CSV download. No sign-up to try.",
+  "lastUpdated": "2026-12-17",
   "ctas": [
-    {
-      "label": "See plans",
-      "href": "/pricing/"
-    }
+    { "label": "Convert a PDF to CSV", "href": "#tool", "primary": true },
+    { "label": "See a PDF-to-CSV example", "href": "#csv-example" }
   ],
   "sections": [
     {
-      "id": "converter",
-      "title": "The converter, preset for CSV",
-      "body": "The tool below is set to CSV export. Drop a text-layer PDF bank statement, preview the rows, correct any cell, and download — one row per transaction, no retyping."
-    },
-    {
-      "id": "balance-check",
-      "title": "The balance check comes first",
-      "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the first screen so you can fix it before the file leaves the page. How the arithmetic works is on the [balance-check method](/methodology/) page.",
-      "table": {
-        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
-        "rows": [
-          ["", "", "", "", "$1,000.00 — opening"],
-          ["02 Mar", "Office rent", "$25.00", "", "$975.00"],
-          ["05 Mar", "Customer payment", "", "$120.00", "$1,095.00"],
-          ["Check", "$975.00 + $120.00 vs printed closing", "", "", "$1,095.00 ✓"]
-        ]
-      }
-    },
-    {
-      "id": "privacy",
-      "title": "Your statement never leaves your browser",
-      "body": "Parsing runs entirely in your browser tab, in JavaScript — the file is read and decoded on your machine and is not uploaded to a server at any point, which is why the free tier can run without an account. What this means for your data in detail is on the [privacy](/privacy/) page."
-    },
-    {
-      "id": "text-layer",
-      "title": "Text-layer PDFs only",
-      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so if your PDF is an image, this tool cannot parse it."
-    },
-    {
-      "id": "import",
-      "title": "Importing the CSV",
-      "body": "Once downloaded, the CSV opens directly in the tools below. Full import walkthroughs for QuickBooks Online and Xero are on the [QuickBooks import guide](/bank-statement-to-quickbooks/) page.",
-      "items": [
-        {
-          "title": "Excel",
-          "body": "Data → From Text/CSV, pick the file, and confirm the delimiter."
-        },
-        {
-          "title": "Google Sheets",
-          "body": "File → Import → Upload; Sheets detects the commas on its own."
-        },
-        {
-          "title": "QuickBooks Online",
-          "body": "In the Banking section, import the file and map the date, description and amount fields when prompted."
-        },
-        {
-          "title": "Xero",
-          "body": "In the bank account, choose 'Import a bank statement' and confirm the column mapping in the preview."
-        }
+      "id": "steps",
+      "title": "PDF to CSV in four steps",
+      "body": "Start with the original statement PDF downloaded from your bank. The converter reads its selectable text and turns the printed transaction table into CSV; it does not connect to your bank account.",
+      "steps": [
+        { "title": "Drop the statement PDF", "body": "Choose one complete statement or drag it into the converter. The file is read on your device and is not uploaded." },
+        { "title": "Review the extracted rows", "body": "The preview shows the transaction table before anything is downloaded. Edit a date, description or money cell if the PDF's wrapped text needs a correction." },
+        { "title": "Check the statement arithmetic", "body": "The opening balance plus credits minus debits must reach the printed closing balance. A mismatch identifies a row to inspect before export." },
+        { "title": "Choose CSV settings and download", "body": "Select comma, semicolon or tab as the delimiter and UTF-8 with or without a BOM, then choose Download CSV. The file contains the rows currently shown in the preview." }
       ]
     },
     {
-      "id": "delimiter-encoding",
-      "title": "Delimiter and encoding for clean Excel opens",
-      "body": "A bank statement CSV usually opens fine when you double-click it. Two settings on the download step cover the classic failures: pick the delimiter (comma, semicolon or tab) if your region uses a comma as the decimal separator, and UTF-8 with a BOM if descriptions carry accented characters — then the file opens cleanly in your copy of Excel.",
+      "id": "pdf-table",
+      "title": "What the converter takes from the PDF",
+      "body": "A statement mixes transactions with balances, totals and repeated page furniture. The CSV keeps the transaction detail and leaves the rest out, so importing the file does not create duplicate deposits or withdrawals.",
+      "items": [
+        { "title": "Kept as rows", "body": "Transaction date, full description, debit, credit and the running balance printed after the transaction. Debit and credit stay in separate columns." },
+        { "title": "Read for verification", "body": "The opening and closing balances and statement totals are used to check the extracted transactions; the summary block is not exported as another transaction." },
+        { "title": "Left out", "body": "Repeated page headings, column titles, page numbers and other non-transaction text are not added to the CSV." }
+      ]
+    },
+    {
+      "id": "csv-example",
+      "title": "A PDF-to-CSV example with a balance check",
+      "body": "Suppose the PDF opens at **$1,000.00** and contains a $500.00 refund followed by a $25.00 purchase. The preview and downloaded CSV carry the same five fields, with an empty Credit cell for the purchase rather than a second signed amount.\n\nThe statement reconciles as **$1,000.00 + $500.00 − $25.00 = $1,475.00**. After the refund the running balance is $1,500.00; after the purchase it is $1,475.00. If the PDF prints a different closing figure, correct the preview before downloading.",
       "table": {
-        "head": ["Setting", "When to change it"],
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
         "rows": [
-          ["Comma (default)", "US and UK Excel, decimal point regions"],
-          ["Semicolon", "Regions where Excel shows 1.234,56"],
-          ["Tab", "Pasting the file into another spreadsheet"],
-          ["UTF-8 with BOM", "Descriptions carry accented characters"]
+          ["03/01", "Opening balance", "", "", "$1,000.00"],
+          ["03/05", "Card refund", "", "$500.00", "$1,500.00"],
+          ["03/08", "Card purchase", "$25.00", "", "$1,475.00"]
         ]
       }
     },
     {
-      "id": "csv-vs-xlsx",
-      "title": "CSV or XLSX — which to take",
-      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs.",
-      "table": {
-        "head": ["", "CSV", "XLSX"],
-        "rows": [
-          ["Best for", "Imports into accounting software, scripts", "Opening straight in Excel"],
-          ["Format", "Plain text, universal", "Excel workbook"],
-          ["Dates and numbers", "Typed at import", "Already typed, sort correctly"]
-        ]
-      }
+      "id": "csv-columns",
+      "title": "The five columns in the downloaded CSV",
+      "body": "The header row is **date, description, debit, credit, balance**. Each transaction occupies one row. Money fields contain numeric values rather than currency symbols, and an inapplicable debit or credit field is empty. That layout can be filtered, summed or mapped to an accounting import without first splitting a combined amount column.\n\nDates use **DD Mon YYYY**, such as 05 Mar 2026, so the month name cannot be confused with a day number. Descriptions retain the statement's text, including reference numbers that help match a row back to the PDF."
     },
     {
-      "id": "negatives-refunds-fees",
-      "title": "Negative amounts, refunds and fee rows",
-      "body": "Debits come out of the converter as negative amounts and credits as positive ones, so a column of amounts sums to the net movement — that is what the balance check relies on. A refund is a credit row like any deposit, and fees are their own small negative rows; keep them in the file, because the closing balance only reconciles with them in."
+      "id": "delimiter",
+      "title": "Choose the delimiter for the program that will open the CSV",
+      "body": "Comma is the default and suits most CSV importers. If your spreadsheet expects semicolons, or your descriptions contain many commas, select semicolon before downloading. Tab is available for programs that expect tab-separated text. Fields containing a delimiter or a line break are quoted so a description cannot shift the money values into the wrong columns.",
+      "items": [
+        { "title": "Comma ( , )", "body": "The conventional choice for accounting import screens and English-language spreadsheet settings." },
+        { "title": "Semicolon ( ; )", "body": "Useful where a spreadsheet's regional settings use a comma as the decimal separator." },
+        { "title": "Tab", "body": "A tab-delimited alternative for software whose import dialog asks for TSV or tab-separated text." }
+      ]
+    },
+    {
+      "id": "encoding",
+      "title": "UTF-8 encoding, with an Excel-safe option",
+      "body": "The CSV is UTF-8, which preserves accented names and non-Latin text in statement descriptions. **UTF-8 with BOM** is the default because Excel uses the marker to recognize the encoding when the file is opened directly. Choose plain UTF-8 when an importer specifies that it does not want a byte-order mark. The delimiter and encoding selectors sit beside the download button, so changing either one does not require parsing the PDF again."
+    },
+    {
+      "id": "page-breaks",
+      "title": "Transactions that cross PDF pages",
+      "body": "Convert the complete statement, not one screenshot per page. The parser reads the pages in order and joins the transaction rows into one table while removing repeated headers and footers. Check the first and last row around each page break in the preview, especially when a description wraps onto the next printed line. For several statement periods, convert each PDF separately and keep one CSV per period."
     },
     {
       "id": "limits",
-      "title": "Multi-page statements and daily limits",
-      "body": "A statement that runs over several pages converts in one pass — drop the whole PDF and the rows from every page come out in order. The free daily export allowance and the larger paid limits are on the [pricing](/pricing/) page."
-    },
-    {
-      "id": "credit-cards",
-      "title": "Credit card statements convert the same way",
-      "body": "Card issuers print statements in the same table shape as banks, so the converter reads them with no special mode — drop a Chase, Bank of America, American Express or Capital One card statement and the charges come out as rows. Which issuers are covered is listed on the [supported banks](/supported-banks/) page."
+      "title": "When a bank PDF needs a different file",
+      "body": "This converter needs a text-layer PDF. A scan or photograph may look identical on screen but has no selectable transaction text for the parser to read. Download the bank-generated statement PDF again rather than printing a scan to PDF.\n\nAn unusually formatted or damaged PDF can also leave a row incomplete. Use the editable preview and the balance check to find it; do not treat a successful file download as proof that the statement reconciles. The verification arithmetic is explained on the [methodology page](/methodology/)."
     },
     {
       "id": "start",
-      "title": "Convert your statement now",
-      "body": "Scroll back to the converter, drop your PDF, and check the balance before you download the CSV."
+      "title": "Convert your statement PDF to CSV",
+      "body": "Drop the PDF, check the preview and closing balance, choose the delimiter and encoding, and download the CSV. Free to try, on your device."
     }
   ],
   "faq": [
     {
-      "question": "Does the converter work with scanned statements?",
-      "answer": "No. What to do instead: download the statement PDF from your bank's website rather than scanning or photographing the paper — banks generate those downloads with the text layer this tool reads."
+      "question": "How do I turn a bank statement PDF into a CSV?",
+      "answer": "Drop the original statement PDF into the converter above, review and edit the extracted rows, and confirm that the balance check matches. Then choose a delimiter and encoding and press Download CSV. The downloaded file has one transaction per row and a header naming the five columns. No bank login or sign-up is needed."
     },
     {
-      "question": "Where do the free and paid page limits live?",
-      "answer": "On the [pricing](/pricing/) page — the free daily allowance and the paid plans are both listed there."
+      "question": "What appears in the CSV from my PDF?",
+      "answer": "Date, description, debit, credit and balance. Withdrawals and deposits remain separate, and the running balance is kept on its transaction row. Statement totals and opening or closing balances verify the rows but are not inserted as extra transactions."
     },
     {
-      "question": "Can I export straight to QBO or OFX for QuickBooks?",
-      "answer": "QBO/OFX export is a paid-plan capability and is not on sale yet. Today the tool downloads Excel (XLSX) and CSV; the CSV imports into QuickBooks Online and Xero by file import, as described above."
+      "question": "Which CSV delimiter should I use?",
+      "answer": "Use comma unless the receiving program asks for something else. Choose semicolon for spreadsheet settings that expect it, or tab for a tab-separated import. Set the delimiter before downloading; you can change it and download again without reconverting the PDF."
     },
     {
-      "question": "Can I convert several statements in one go?",
-      "answer": "Yes — paid plans cover batches, so a month-end stack of statements converts in one pass. On the free tier, convert them one file at a time; each result is given in full either way."
+      "question": "Why does my CSV look wrong when I open it in Excel?",
+      "answer": "Check both the delimiter and encoding. If every row appears in one cell, import with the delimiter you selected here. If accented characters are garbled, use the default UTF-8 with BOM option. For a controlled import, use Excel's Data > From Text/CSV command instead of relying on a double-click."
     },
     {
-      "question": "Does the Excel export differ from the CSV export?",
-      "answer": "The rows and the balance check are identical; only the file differs. Excel (XLSX) opens straight in Excel with typed dates and numbers, while CSV is the plain-text format accounting imports expect. The [Excel page](/bank-statement-to-excel/) describes the workbook version."
+      "question": "Can I convert a multi-page statement PDF?",
+      "answer": "Yes. Drop in the complete PDF and the pages are read in order into one CSV. Repeated page furniture is removed; review the rows at page boundaries before export. Convert separate statement periods to separate CSV files."
     },
     {
-      "question": "What if a row comes out wrong?",
-      "answer": "Every cell in the preview is editable before you download, so a misread description or amount is fixed on the page — and the balance check flags the row where opening balance plus movements stops matching the statement."
+      "question": "Can I correct the PDF extraction before downloading?",
+      "answer": "Yes. Every preview cell is editable. Correct the row, let the balance check run again, and download only after the opening balance and transactions reach the printed closing balance. The CSV reflects your edits."
+    },
+    {
+      "question": "Can the converter read a scanned statement?",
+      "answer": "No. Scans and photos have no selectable text layer. Download the original bank-generated PDF from your bank's statements area and use that file instead."
     }
   ]
 }

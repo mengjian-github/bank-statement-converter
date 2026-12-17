@@ -1,13 +1,12 @@
 {
-  "title": "Chase Bank Statement to Excel — Convert PDF to XLSX",
-  "description": "Convert a Chase bank statement PDF to Excel in your browser. Nothing is uploaded; date, description, debit, credit and running balance columns with a balance check before download.",
-  "h1": "Convert a Chase Bank Statement to Excel",
-  "heroText": "Convert a Chase bank statement to Excel in your browser: drop the PDF here and get date, description, debit and credit in Chase's own two money columns plus the running balance printed after each row — parsed on your device so the statement never leaves it, and checked against the opening and closing balances before you download.",
+  "title": "Chase Statement to Excel — Download the PDF and Convert to XLSX",
+  "description": "Convert a Chase statement to Excel: find the PDF on chase.com or in the app, turn withdrawals and deposits into typed columns, and verify the balance before download.",
+  "h1": "Chase Statement to Excel: Convert Your PDF",
+  "heroText": "Download a Chase statement PDF, preview its transactions as typed Excel columns, reconcile the running balance, and download the .xlsx workbook. Conversion runs on your device. No sign-up to try. Text-layer PDFs only.",
+  "lastUpdated": "2026-12-17",
   "ctas": [
-    {
-      "label": "See plans",
-      "href": "/pricing/"
-    }
+    { "label": "Convert your Chase statement", "href": "#tool", "primary": true },
+    { "label": "See the worked example", "href": "#worked-example" }
   ],
   "sections": [
     {
@@ -26,44 +25,85 @@
       "body": "A Chase checking or savings statement prints its transaction detail as **date, description, withdrawals/debits, deposits/credits**, and a **balance after each row** — the running balance is part of the table, not a summary. To convert a Chase statement to Excel cleanly, each figure has to land in its own debit or credit column as a number: a converter that merges the two money columns into one \"amount\" cell leaves the figures as text and the month does not add up. Chase also opens the statement with a summary block — beginning balance, total deposits, total withdrawals, ending balance — which is not transaction data. This converter emits **date, description, debit, credit, balance**, keeping the two-column split and the per-row balance, and reads the summary block only for the opening and closing figures the balance check needs."
     },
     {
-      "id": "description-codes",
-      "title": "Reading the abbreviations in Chase descriptions: ZELLE, payments to a Chase credit card, and monthly fee rows",
-      "body": "Chase packs meaning into the description text, and each of these becomes an ordinary typed row in the workbook. **ZELLE** rows carry \"ZELLE\" plus the counterparty's name — money received lands in the Deposits column, money sent in the Withdrawals column. **Payments to a Chase credit card** print as \"AUTOPAY PAYMENT\" or \"PAYMENT TO CHASE CARD\", a debit from the bank account that mirrors the payment credit on the card statement; convert the card's own statement with the [credit card statement to Excel](/credit-card-statement-to-excel/) guide. **Monthly fees** print as small debits near the period end — \"SERVICE FEE\" or \"MONTHLY SERVICE FEE\" — while interest posts as \"INTEREST EARNED\" in the Deposits column. Chase also appends reference numbers or location lines under card purchases; the converter folds those into the description so no orphan row breaks the table."
+      "id": "worked-example",
+      "title": "A Chase statement to Excel example: three rows and a closing-balance check",
+      "body": "Suppose a Chase statement opens at **$2,500.00**, then shows a $1,200.00 payroll deposit, a $75.40 card purchase and a $12.00 monthly service fee. The workbook keeps the two Chase money columns separate and carries the printed running balance into the fifth column.\n\nThe reconciliation is **$2,500.00 + $1,200.00 − $75.40 − $12.00 = $3,612.60**. The intermediate balances agree too: $3,700.00 after the deposit, $3,624.60 after the card purchase, and $3,612.60 after the fee. Only when those figures match the statement's printed closing balance is the workbook ready to download.",
+      "table": {
+        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          ["03/01", "Opening balance", "", "", "$2,500.00"],
+          ["03/04", "Payroll deposit", "", "$1,200.00", "$3,700.00"],
+          ["03/07", "Card purchase", "$75.40", "", "$3,624.60"],
+          ["03/10", "Monthly service fee", "$12.00", "", "$3,612.60"]
+        ]
+      }
     },
     {
-      "id": "misalignments",
-      "title": "Common Chase misparses: repeated headers on multi-page statements and negative numbers in parentheses",
-      "body": "Two things break most Chase exports. **Repeated page headers**: a multi-page Chase statement reprints the column headings and often a partial summary at every page turn, and plain extraction turns those lines into rows carrying a balance with no date — which snaps the running balance. The converter drops the repeated headers and keeps the rows of every page in order, so a whole statement converts in one pass. **Parenthesised negatives**: Chase prints some adjustments as amounts in parentheses, and a tool that drops the parentheses leaves a positive number where the statement means a negative — doubling the month's apparent inflow. The converter reads the parentheses as the sign and puts the figure in its own debit or credit column as a negative where Chase does. Whatever survives parsing is caught by the check below, which flags the row that breaks the chain on screen before you download."
+      "id": "download-workbook",
+      "title": "From the Chase PDF download to a checked Excel workbook",
+      "body": "The download is the last step, not the first. Check the extracted rows against the PDF while both are in front of you; an edit in the preview updates the workbook and runs the balance check again. The downloaded Statement sheet contains the same date, description, debit, credit and balance columns as the preview, with money cells written as numbers rather than text.",
+      "steps": [
+        { "title": "Download the statement", "body": "Save the PDF for the account and statement period you need from Chase's Statements list. Use the statement PDF rather than a screenshot or the shorter recent-activity export." },
+        { "title": "Preview and correct", "body": "Drop the PDF into the converter. Check dates and descriptions across page breaks, confirm that withdrawals sit in Debit and deposits in Credit, and edit any cell that needs correction." },
+        { "title": "Reconcile", "body": "Compare the opening balance, transaction totals and closing balance with Chase's summary. If the check does not match, return to the preview instead of downloading a workbook you have not verified." },
+        { "title": "Download Excel", "body": "Choose Download Excel to save the .xlsx file. Open it in Excel, Google Sheets or LibreOffice and total the debit and credit columns once more before using the figures in your books." }
+      ]
     },
     {
-      "id": "balance-check",
-      "title": "Using the balance check to confirm no Chase rows are missing",
-      "body": "Chase makes the check easy, because it prints a balance after every row and states the beginning and ending balance in the summary. Before download, the converter adds up the withdrawals and deposits it extracted and compares the result with the statement's figures: beginning balance plus deposits minus withdrawals should equal the ending balance, to the cent. If a row was dropped or misread — a duplicated header, a fee missed, a parenthesised amount flipped — the mismatch is flagged on screen, and the per-row running balance shows exactly where the chain broke. Once the workbook is open you can reproduce it in Excel: `=B1+SUM(E:E)-SUM(D:D)` against the closing balance cell confirms the sheet you build your books from still ties to Chase. The method is written out on the [methodology](/methodology/) page."
+      "id": "multi-page-workflow",
+      "title": "Multi-page and multi-month Chase statements",
+      "body": "One statement period converts in one pass. Drop the whole PDF in: the parser reads page by page, strips repeated page headers and footers, and stitches the transaction table across the page break into one continuous sheet — no per-page copy-paste. For a quarter or a year, convert each monthly statement to its own workbook and keep the files named by period. The closing balance of one month is the opening balance of the next, so a two-minute chain check across the set catches a missing month before the books do."
     },
     {
-      "id": "faq-block",
-      "title": "Chase-specific questions",
-      "body": "**Business accounts?** Chase Business Complete Checking statements use the same two-column layout with a per-row balance, so they convert the same way. **Combined account statements?** Chase prints each account's activity separately; the converter keeps the sections apart and checks each against its own beginning and ending balance. **Scanned statements?** Not read here — the converter needs a text layer, which statements downloaded from chase.com and the app have. **Credit card statements?** They convert too, with payments and refunds as credits — see the [credit card statement to Excel](/credit-card-statement-to-excel/) page."
+      "id": "business-statements",
+      "title": "Chase business checking statements",
+      "body": "Chase business checking statements print the same two money columns, so the same preset applies. Business statements add detail a personal statement may not have: the account summary by category, deposited-item and check images pages, and fee-analysis sections. Those pages are not transactions; the converter reads the transaction table and skips the summary and image pages. Export each business account separately and keep the workbooks in separate files — merging two accounts into one sheet would make the balance column meaningless."
     },
     {
-      "id": "who-uses",
-      "title": "Who converts Chase statements",
-      "body": "Bookkeepers closing the month across several Chase accounts, small-business owners reconciling a Chase Business Complete Checking account, and freelancers pulling a year of statements for tax preparation — all of them want the rows in one sortable sheet without retyping."
+      "id": "fees",
+      "title": "Monthly service fees and other bank-charge rows",
+      "body": "Chase prints the monthly service fee as a withdrawal, often on the last day of the statement period. In the workbook it lands in the Debit column with its own date and description, never folded into a netted amount. The same applies to overdraft fees, wire fees and interest: interest paid to you is a credit, every bank charge is a debit. Keeping them as separate rows is what makes the bank-charges line in your books tie back to the statement exactly."
+    },
+    {
+      "id": "summary",
+      "title": "Beginning balance, total deposits, total withdrawals, ending balance",
+      "body": "The four figures in Chase's summary block are the check, not the data. The converter reads them, then recomputes: beginning balance + deposits − withdrawals = ending balance, and compares the result against the statement's own ending figure. A mismatch means a row was misread — the common causes are a deposit read as a withdrawal or a wrapped description that swallowed a figure — so the summary tells you something is wrong before the spreadsheet ever reaches your books. The full arithmetic is on the [methodology page](/methodology/)."
+    },
+    {
+      "id": "formats",
+      "title": "CSV, QBO and OFX from the same Chase statement",
+      "body": "The Excel preset is not a lock. The same parsed statement can also download as CSV — for a plain-text archive or an import into another tool — as QBO for QuickBooks, or as OFX for software that reads Open Financial Exchange files. QBO and OFX are paid formats. The balance check runs once on the parsed rows and covers every export, so switching format never means reconverting the PDF."
     },
     {
       "id": "start",
-      "title": "Convert your Chase statement now",
-      "body": "Scroll back to the converter, drop your Chase PDF, and download the checked Excel workbook. To convert a chase bank statement to excel for a different export format, the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
+      "title": "Convert your Chase statement to Excel",
+      "body": "Download the statement PDF from Chase, drop it into the converter, check the preview against the worked reconciliation above, and save the workbook. Free to try, on your device."
     }
   ],
   "faq": [
     {
-      "question": "Does it work with Chase's scanned paper statements?",
-      "answer": "No — only PDFs with a text layer are parsed. Statements downloaded from Chase online work; photographed or scanned paper does not."
+      "question": "How do I convert a Chase statement to Excel?",
+      "answer": "On chase.com open the account and choose Statements, or open Statements & Documents in the Chase app, then download the statement-period PDF. Drop that PDF into the converter on this page, check and edit the preview, confirm the balance check passes, and choose Download Excel. The workbook contains date, description, debit, credit and balance columns. No account connection or sign-up is needed to try."
     },
     {
-      "question": "Is there a CSV option for Chase statements?",
-      "answer": "Yes — the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
+      "question": "Can I convert an old Chase statement?",
+      "answer": "Yes. Chase keeps statement PDFs for up to seven years in the Statements list. Download the period you need and convert it the same way as the current statement — older statements use the same column layout. For a multi-year export, convert one statement period at a time and check that each month's closing balance becomes the next month's opening balance."
+    },
+    {
+      "question": "Is my Chase statement uploaded?",
+      "answer": "No. The PDF is parsed in your browser, on your device. The statement itself is not sent to a server, so your account number and transaction history stay with you. Only the small page-view and step events the site needs to measure the tool are sent. The details are on the [privacy page](/privacy/)."
+    },
+    {
+      "question": "Does this work for Chase business checking?",
+      "answer": "Yes. Business checking statements use the same withdrawals and deposits columns, so the same converter and Excel preset apply. Summary, fee-analysis and check-image pages are not transaction data and are skipped. Convert each account to its own workbook."
+    },
+    {
+      "question": "Why does the balance check matter before downloading?",
+      "answer": "Because a spreadsheet that opens cleanly can still be wrong. The check recomputes beginning balance + deposits − withdrawals and compares the result with Chase's printed ending balance, while the per-row balances verify each intermediate figure. A mismatch points to a misread row that you can correct in the preview before the workbook is downloaded."
+    },
+    {
+      "question": "What if my Chase PDF is a scan?",
+      "answer": "A scanned or photographed statement has no text layer and cannot be read by this converter. Download the original statement PDF from chase.com or the Chase app instead: Chase's generated statements carry selectable text and convert directly."
     }
   ]
 }
