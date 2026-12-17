@@ -5,6 +5,8 @@
 // not-configured fallback while the owner's keys are not on the Worker yet)
 // and the contact form's storage.
 
+import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backend/payments.mjs";
+
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
   "pack-200": { name: "200-page pack", price_usd: 19, period: "once", monthly_pages: 200, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"], months_valid: 12 },
@@ -155,14 +157,6 @@ async function stripeApi(key, path, params, method = "POST") {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-async function verifyStripeSignature(payload, sigHeader, secret) {
-  const parts = Object.fromEntries(sigHeader.split(",").map((p) => p.split("=")));
-  const timestamp = parts.t;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const buf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${payload}`));
-  const expected = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return expected === parts.v1;
-}
 
 function fallbackUsage() {
   const plan = PLANS.free;
@@ -487,16 +481,52 @@ async function handlePay(path, request, env, headers, origin) {
     const paidBefore = isSubscription && db
       ? (await dbOne(db, "SELECT id FROM orders WHERE scope_id = ? AND status = 'active' LIMIT 1", [scope])) !== null
       : false;
+    const priceId = priceFor(env, plan);
+    // A stable local order id stamped on the session, the subscription and the
+    // PaymentIntent, and stored as a pending row: the webhook (direct or relay)
+    // can then verify the order and its expected amount before granting.
+    const orderId = "ord_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+    const now = nowIso();
+    let buyerEmail = null;
+    const signInSession = cookieValue(request, "bsc_session");
+    if (signInSession && db) {
+      const row = await dbOne(db, "SELECT email FROM sessions WHERE id = ? AND expires_at > ?", [signInSession, now]).catch(() => null);
+      buyerEmail = row?.email ?? null;
+    }
+    try {
+      if (!db) throw new Error("db_missing");
+      await dbRun(
+        db,
+        "INSERT INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at, project_id, price_id, currency, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', NULL, 'pending', NULL, NULL, ?, ?, ?, 'usd', ?)",
+        [orderId, scope, buyerEmail, plan, isSubscription ? "subscription" : "pack", PLANS[plan].price_usd, now, env.SHIPSITE_PROJECT_ID ?? null, priceId, now],
+      );
+    } catch {
+      await recordFunnelEvent(db, "checkout_error", { reason: "order_store_failed", plan }, "/pricing/", request);
+      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+    }
     const params = new URLSearchParams({
       mode: isSubscription ? "subscription" : "payment",
-      "line_items[0][price]": priceFor(env, plan),
+      "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/pricing/?checkout=cancelled`,
       client_reference_id: scope,
-      "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
-      "metadata[shipsite_tier_id]": plan,
     });
+    const orderMetadata = {
+      shipsite_project_id: env.SHIPSITE_PROJECT_ID ?? "",
+      shipsite_tier_id: plan,
+      shipsite_order_id: orderId,
+      shipsite_scope_id: scope,
+      shipsite_price_id: priceId,
+      shipsite_currency: "usd",
+      ...(buyerEmail ? { shipsite_email: buyerEmail } : {}),
+    };
+    for (const [k, v] of Object.entries(orderMetadata)) params.set(`metadata[${k}]`, v);
+    if (isSubscription) {
+      for (const [k, v] of Object.entries(orderMetadata)) params.set(`subscription_data[metadata][${k}]`, v);
+    } else {
+      for (const [k, v] of Object.entries(orderMetadata)) params.set(`payment_intent_data[metadata][${k}]`, v);
+    }
     if (plan === "plus" && !paidBefore && env.STRIPE_PROMO_PLUS) {
       params.set("discounts[0][promotion_code]", env.STRIPE_PROMO_PLUS);
     }
@@ -516,25 +546,9 @@ async function handlePay(path, request, env, headers, origin) {
   }
 
   if (path === "/api/pay/return") {
-    const sessionId = url.searchParams.get("session_id");
-    if (bound && sessionId && db) {
-      const { data } = await stripeApi(key, `checkout/sessions/${encodeURIComponent(sessionId)}`, null, "GET");
-      if (data?.id && data.payment_status === "paid") {
-        const tier = data.metadata?.shipsite_tier_id ?? null;
-        const plan = tier ? PLANS[tier] : null;
-        const scope = data.client_reference_id ?? (await ensureScope(request, headers, db));
-        if (plan && scope) {
-          const end = plan.period === "once"
-            ? new Date(Date.now() + (plan.months_valid ?? 12) * 31 * 864e5)
-            : plan.period === "year" ? new Date(Date.now() + 366 * 864e5) : new Date(Date.now() + 31 * 864e5);
-          await dbRun(
-            db,
-            "INSERT OR IGNORE INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, 'active', ?, ?, ?)",
-            [data.id, scope, data.customer_details?.email ?? data.customer_email ?? null, tier, plan.period === "once" ? "pack" : "subscription", (data.amount_total ?? 0) / 100, data.id, nowIso(), end.toISOString(), nowIso()],
-          );
-        }
-      }
-    }
+    // The redirect never grants an order: the signed webhook (direct or relay)
+    // is the only path that commits an entitlement. Returning reports the
+    // browser to the page; the visit refreshes usage from the stored order.
     return Response.redirect(`${origin}/?paid=1`, 302);
   }
 
@@ -545,26 +559,57 @@ async function handlePay(path, request, env, headers, origin) {
     if (!secret || !sig || !(await verifyStripeSignature(payload, sig, secret))) {
       return json({ error: "bad_signature" }, 400);
     }
-    const event = JSON.parse(payload);
-    if (db && event.type === "checkout.session.completed") {
-      const s = event.data?.object ?? {};
-      const tier = s.metadata?.shipsite_tier_id;
-      const plan = tier ? PLANS[tier] : null;
-      if (plan && s.client_reference_id) {
-        const end = plan.period === "once"
-          ? new Date(Date.now() + (plan.months_valid ?? 12) * 31 * 864e5)
-          : plan.period === "year" ? new Date(Date.now() + 366 * 864e5) : new Date(Date.now() + 31 * 864e5);
-        await dbRun(
-          db,
-          "INSERT OR IGNORE INTO orders (id, scope_id, email, tier, kind, amount_usd, provider, provider_ref, status, period_start, period_end, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, 'active', ?, ?, ?)",
-          [s.id, s.client_reference_id, s.customer_details?.email ?? null, tier, plan.period === "once" ? "pack" : "subscription", (s.amount_total ?? 0) / 100, s.id, nowIso(), end.toISOString(), nowIso()],
-        );
-        await recordFunnelEvent(db, "checkout_completed", { plan: tier, amount_usd: (s.amount_total ?? 0) / 100, provider: "stripe", order_id: s.id }, "/api/pay/webhook", request);
-      } else {
-        await recordFunnelEvent(db, "checkout_error", { reason: "webhook_incomplete", tier, session: s.id }, "/api/pay/webhook", request);
-      }
+    let event;
+    try {
+      event = JSON.parse(payload);
+    } catch {
+      return json({ error: "invalid_json" }, 400);
     }
-    return json({ received: true }, 200);
+    const result = await processStripeEvent(event, {
+      db,
+      env,
+      source: "direct",
+      request,
+      plans: PLANS,
+      priceFor,
+      recordFunnel: recordFunnelEvent,
+      eventPath: "/api/pay/webhook",
+    });
+    return json(result.body, result.status);
+  }
+
+  if (path === "/api/pay/relay") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    // Dedicated secret for the relay only; the direct Stripe webhook above
+    // keeps its own STRIPE_WEBHOOK_SECRET and route untouched.
+    const secret = env.OWNER_RELAY_SECRET;
+    if (!secret) return json({ error: "relay_not_configured" }, 503);
+    const payload = await request.text();
+    const sig = request.headers.get("Stripe-Signature") ?? "";
+    if (!sig || !(await verifyStripeSignature(payload, sig, secret))) {
+      return json({ error: "bad_signature" }, 400);
+    }
+    let event;
+    try {
+      event = JSON.parse(payload);
+    } catch {
+      return json({ error: "invalid_json" }, 400);
+    }
+    if (event?.type === "shipsite.relay.probe") {
+      if (!probeMatches(event, request, env)) return json({ error: "probe_mismatch" }, 400);
+      return new Response(null, { status: 204 });
+    }
+    const result = await processStripeEvent(event, {
+      db,
+      env,
+      source: "relay",
+      request,
+      plans: PLANS,
+      priceFor,
+      recordFunnel: recordFunnelEvent,
+      eventPath: "/api/pay/relay",
+    });
+    return json(result.body, result.status);
   }
 
   if (path === "/api/pay/portal") {
@@ -573,7 +618,7 @@ async function handlePay(path, request, env, headers, origin) {
     const row = session && db ? await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ?", [session]) : null;
     if (!row) return Response.redirect(`${origin}/api/auth/google/start`, 302);
     const orders = await activeOrders(db, row.scope_id);
-    let customerId = orders[0]?.provider_ref;
+    let customerId = orders.find((o) => o.customer_id)?.customer_id ?? orders[0]?.provider_ref;
     // provider_ref stores the checkout session id; the portal needs the customer.
     if (customerId && !String(customerId).startsWith("cus_")) {
       const { data: cs } = await stripeApi(key, `checkout/sessions/${customerId}`, null, "GET");
