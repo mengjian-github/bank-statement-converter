@@ -968,6 +968,7 @@
   ],
   "footerNote": "Bank Statement Converter is an independent site run by its owner. It is not a bank and not affiliated with any bank it names. Figures are a reading of the text layer, not bookkeeping or tax advice.",
   "attribution": false,
+  "contactEmail": "hello@bank-statement-converter.net",
   "analyticsTags": {
     "ga4": "G-W4JQSJZ1XH",
     "clarity": "zqw12n2754",

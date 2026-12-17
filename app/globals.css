@@ -1272,6 +1272,7 @@ main .st-tool .st-input:has(.st-drop) .capability-actions button.st-primary-read
   box-shadow: none;
 }
 main .st-tool .st-input .st-sample { min-height: 2.5rem; }
+main .st-tool .st-input #statement-page-note { justify-self: center; }
 @media (max-width: 480px) {
   main .st-tool .st-input .st-drop {min-height: 14rem; padding-inline: 0.875rem;}
   main .st-tool .st-drop .st-drop-hint {text-wrap:balance;}
@@ -1482,4 +1483,54 @@ main .st-tool .st-tablewrap > table.st-table thead th:nth-child(2) {
 .st-code code {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   white-space: pre;
+}
+
+/* Keep the original header controls usable at narrow widths. */
+header.ss-header .ss-header-row .ss-header-menu > summary {min-width:44px;min-height:44px;flex-shrink:0;justify-content:center}
+header.ss-header .ss-header-row > .sc-brand {min-height:44px;line-height:1.2}
+header.ss-header .ss-header-row [data-shipsite-account] {--account-hit:44px;--account-width:176px;--account-menu-min:0px}
+header.ss-header .ss-header-row [data-shipsite-account][data-shipsite-account="signed-in"] > div[id] {width:min(260px,calc(100vw - 104px));box-sizing:border-box}
+header.ss-header .ss-header-row [data-shipsite-account][data-shipsite-account="signed-in"] > div[id] > * {min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px) {
+ header.ss-header .ss-header-row > .sc-brand > span {white-space:normal;overflow-wrap:normal;line-height:1.16;text-wrap:balance}
+ header.ss-header .ss-header-row > .sc-brand {gap:5px;min-width:0}
+ header.ss-header .ss-header-row [data-shipsite-account="signed-out"] > :is(a,button) {--login-pad:5px 10px;--login-line-height:1.2;--login-size:15px;justify-content:center}
+ header.ss-header .ss-header-row [data-shipsite-account] {--account-width:132px}
+}
+@media (max-width:520px) {
+ header.ss-header .ss-header-row [data-shipsite-account] > button[aria-expanded] {width:44px;justify-content:center;--account-gap:0px;--account-pad:4px}
+ header.ss-header .ss-header-row [data-shipsite-account] > button[aria-expanded] > span:last-child {max-width:0}
+ header.ss-header .ss-header-row [data-shipsite-account="signed-out"] > button:is(:disabled,[aria-disabled="true"]) {
+  width:94px;text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:normal;
+  --login-pad:4px;--login-size:13px;--login-weight:500;--login-line-height:1.2;
+  --login-ink:currentColor;--login-fill:transparent;--login-edge:transparent;--login-opacity:.88
+ }
+}
+@media (max-width:360px) {
+ header.ss-header .ss-header-row > .sc-brand > span {font-size:14px}
+}
+
+@media (max-width:640px) {
+ header.ss-header .ss-header-row {width:100%;padding-inline:0;gap:6px}
+ header.ss-header .ss-header-row .ss-header-actions {gap:4px;max-width:none}
+}
+@media (min-width:1024px) {
+ header.ss-header .ss-header-row .ss-header-nav {gap:clamp(10px,1.2vw,18px)}
+ header.ss-header .ss-header-row .ss-header-nav > :is(a,details) {white-space:nowrap;font-size:16px}
+ header.ss-header .ss-header-row .ss-header-nav > a {display:inline-flex;align-items:center;min-height:44px}
+}
+
+@media (max-width:360px) {
+ header.ss-header .ss-header-row {width:auto;margin-inline:-8px}
+ header.ss-header .ss-header-row > .sc-brand img {width:22px;height:22px}
+}
+@media (max-width:640px) {
+ header.ss-header .ss-header-row > .sc-brand > span {font-size:clamp(14px,4vw,17px);letter-spacing:-.02em}
+}
+header.ss-header .ss-header-row [data-shipsite-account] {--account-ink:var(--paper)}
+@media (min-width:1024px) {
+ header.ss-header .ss-header-row {gap:18px}
+ header.ss-header .ss-header-row .sc-header-actions {gap:10px}
+ header.ss-header .ss-header-row .sc-header-cta {font-size:16px;white-space:nowrap}
+ header.ss-header .ss-header-row [data-shipsite-account="signed-out"] > :is(a,button) {--login-size:16px;--login-pad:8px 12px}
 }

@@ -383,6 +383,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             data-tool-input="statement"
             type="file"
             aria-label={t.chooseFile}
+            aria-describedby="statement-page-note"
             accept="application/pdf,.pdf"
             className="st-file-input"
             onChange={(e) => {
@@ -391,11 +392,14 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               e.target.value = "";
             }}
           />
-          <button type="button" className="st-choose" onClick={() => inputRef.current?.click()}>
+          <button type="button" className="st-choose" aria-describedby="statement-page-note" onClick={() => inputRef.current?.click()}>
             {t.chooseFile}
           </button>
         </div>
-        <button type="button" className="st-sample" onClick={loadSample}>
+        <p id="statement-page-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
+          Each page read counts toward your allowance, including the sample and pages with no transactions.
+        </p>
+        <button type="button" className="st-sample" aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
         </button>
         <div className="capability-actions">
