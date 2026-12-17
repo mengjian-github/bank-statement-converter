@@ -155,7 +155,7 @@
     {
       "id": "direct-answer",
       "title": "The short answer",
-      "body": "A statement to spreadsheet converter in one paragraph: **what you put in** is a bank statement PDF whose text is selectable — a text-layer PDF, not a scan or a photo. **What you get out** is an Excel (.xlsx) or CSV file with every transaction as a row — date, description, debit, credit, and the printed balance — and the transactions balance: opening balance − withdrawals + deposits = closing balance, checked automatically before you download. **Whether the file is uploaded**: no. The PDF is parsed locally in your own browser, nothing is sent to a server, and it converts even with your Wi-Fi off. No sign-up to start, and you can try the built-in sample statement first."
+      "body": "A statement to spreadsheet converter in one paragraph: **what you put in** is a bank statement PDF with a text layer. **What you get out** is an Excel (.xlsx) or CSV file with every transaction as a row and the balance check already applied; the columns are under [Columns and the check](#what-it-does). **Whether the file is uploaded**: no — see [Your statement never leaves this device](#privacy). No sign-up to start, and you can try the built-in sample statement first."
     },
     {
       "id": "worked-example",
