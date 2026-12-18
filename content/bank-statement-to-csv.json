@@ -2,27 +2,46 @@
   "title": "Bank Statement PDF to CSV — Free, On Your Device",
   "description": "Convert a bank statement PDF to CSV in your browser. Get typed date, debit, credit and balance columns, choose the delimiter, and check the balance before you download.",
   "h1": "Convert a Bank Statement PDF to CSV",
-  "heroText": "Drop a bank statement PDF and get a comma-separated file with one transaction per row — date, description, debit, credit, balance. Conversion runs on your device, with a balance check before the CSV download. No sign-up to try.",
+  "heroText": "Drop a bank statement PDF and get a comma-separated file with one transaction per row. Conversion runs on your device, with a balance check before the CSV download. No sign-up to try.",
   "lastUpdated": "2026-12-17",
   "ctas": [
-    { "label": "Convert a PDF to CSV", "href": "#tool", "primary": true },
-    { "label": "See a PDF-to-CSV example", "href": "#csv-example" }
+    {
+      "label": "Convert a PDF to CSV",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "See a PDF-to-CSV example",
+      "href": "#csv-example"
+    }
   ],
   "sections": [
     {
       "id": "converter",
       "title": "The converter, preset for CSV",
-      "body": "The converter above is set to CSV export. Drop a text-layer PDF bank statement, preview the rows, correct any cell, and download. Columns come out as date, description, debit, credit and balance — one row per transaction, no retyping."
+      "body": "The converter above is set to CSV export. Drop a text-layer PDF bank statement, preview the rows, correct any cell, and download. The file preserves the rows and corrections shown in the preview, with no retyping."
     },
     {
       "id": "steps",
       "title": "PDF to CSV in four steps",
       "body": "Start with the original statement PDF downloaded from your bank. The converter reads its selectable text and turns the printed transaction table into CSV; it does not connect to your bank account.",
       "steps": [
-        { "title": "Drop the statement PDF", "body": "Choose one complete statement or drag it into the converter. The file is read on your device and is not uploaded." },
-        { "title": "Review the extracted rows", "body": "The preview shows the transaction table before anything is downloaded. Edit a date, description or money cell if the PDF's wrapped text needs a correction." },
-        { "title": "Check the statement arithmetic", "body": "The opening balance plus credits minus debits must reach the printed closing balance. A mismatch identifies a row to inspect before export." },
-        { "title": "Choose CSV settings and download", "body": "Select comma, semicolon or tab as the delimiter and UTF-8 with or without a BOM, then choose Download CSV. The file contains the rows currently shown in the preview." }
+        {
+          "title": "Drop the statement PDF",
+          "body": "Choose one complete statement or drag it into the converter. The file is read on your device and is not uploaded."
+        },
+        {
+          "title": "Review the extracted rows",
+          "body": "The preview shows the transaction table before anything is downloaded. Edit a date, description or money cell if the PDF's wrapped text needs a correction."
+        },
+        {
+          "title": "Check the statement arithmetic",
+          "body": "The opening balance plus credits minus debits must reach the printed closing balance. A mismatch identifies a row to inspect before export."
+        },
+        {
+          "title": "Choose CSV settings and download",
+          "body": "Select comma, semicolon or tab as the delimiter and UTF-8 with or without a BOM, then choose Download CSV. The file contains the rows currently shown in the preview."
+        }
       ]
     },
     {
@@ -30,9 +49,18 @@
       "title": "What the converter takes from the PDF",
       "body": "A statement mixes transactions with balances, totals and repeated page furniture. The CSV keeps the transaction detail and leaves the rest out, so importing the file does not create duplicate deposits or withdrawals.",
       "items": [
-        { "title": "Kept as rows", "body": "Transaction date, full description, debit, credit and the running balance printed after the transaction. Debit and credit stay in separate columns." },
-        { "title": "Read for verification", "body": "The opening and closing balances and statement totals are used to check the extracted transactions; the summary block is not exported as another transaction." },
-        { "title": "Left out", "body": "Repeated page headings, column titles, page numbers and other non-transaction text are not added to the CSV." }
+        {
+          "title": "Kept as rows",
+          "body": "Transaction date, full description, debit, credit and the running balance printed after the transaction. Debit and credit stay in separate columns."
+        },
+        {
+          "title": "Read for verification",
+          "body": "The opening and closing balances and statement totals are used to check the extracted transactions; the summary block is not exported as another transaction."
+        },
+        {
+          "title": "Left out",
+          "body": "Repeated page headings, column titles, page numbers and other non-transaction text are not added to the CSV."
+        }
       ]
     },
     {
@@ -45,11 +73,35 @@
       "title": "A PDF-to-CSV example with a balance check",
       "body": "Suppose the PDF opens at **$1,000.00** and contains a $500.00 refund followed by a $25.00 purchase. The preview and downloaded CSV carry the same five fields, with an empty Credit cell for the purchase rather than a second signed amount.\n\nThe statement reconciles as **$1,000.00 + $500.00 − $25.00 = $1,475.00**. After the refund the running balance is $1,500.00; after the purchase it is $1,475.00. If the PDF prints a different closing figure, correct the preview before downloading.",
       "table": {
-        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance"
+        ],
         "rows": [
-          ["03/01", "Opening balance", "", "", "$1,000.00"],
-          ["03/05", "Card refund", "", "$500.00", "$1,500.00"],
-          ["03/08", "Card purchase", "$25.00", "", "$1,475.00"]
+          [
+            "03/01",
+            "Opening balance",
+            "",
+            "",
+            "$1,000.00"
+          ],
+          [
+            "03/05",
+            "Card refund",
+            "",
+            "$500.00",
+            "$1,500.00"
+          ],
+          [
+            "03/08",
+            "Card purchase",
+            "$25.00",
+            "",
+            "$1,475.00"
+          ]
         ]
       }
     },
@@ -63,9 +115,18 @@
       "title": "Choose the delimiter for the program that will open the CSV",
       "body": "Comma is the default and suits most CSV importers. If your spreadsheet expects semicolons, or your descriptions contain many commas, select semicolon before downloading. Tab is available for programs that expect tab-separated text. Fields containing a delimiter or a line break are quoted so a description cannot shift the money values into the wrong columns.",
       "items": [
-        { "title": "Comma ( , )", "body": "The conventional choice for accounting import screens and English-language spreadsheet settings." },
-        { "title": "Semicolon ( ; )", "body": "Useful where a spreadsheet's regional settings use a comma as the decimal separator." },
-        { "title": "Tab", "body": "A tab-delimited alternative for software whose import dialog asks for TSV or tab-separated text." }
+        {
+          "title": "Comma ( , )",
+          "body": "The conventional choice for accounting import screens and English-language spreadsheet settings."
+        },
+        {
+          "title": "Semicolon ( ; )",
+          "body": "Useful where a spreadsheet's regional settings use a comma as the decimal separator."
+        },
+        {
+          "title": "Tab",
+          "body": "A tab-delimited alternative for software whose import dialog asks for TSV or tab-separated text."
+        }
       ]
     },
     {
@@ -78,10 +139,22 @@
       "title": "Importing the CSV",
       "body": "Once downloaded, the CSV opens directly in the tools below.",
       "items": [
-        { "title": "Excel", "body": "Open Excel, choose Data → From Text/CSV, pick the file, and confirm the comma delimiter. The columns land as date, description, debit, credit and balance." },
-        { "title": "Google Sheets", "body": "File → Import → Upload, then choose 'Replace spreadsheet' or 'Insert new sheet'. Sheets detects the commas on its own." },
-        { "title": "QuickBooks Online", "body": "In the Banking section, connect the account manually if needed, then use the file import to bring in the CSV and map the date, description and amount fields when prompted." },
-        { "title": "Xero", "body": "In the bank account, choose 'Import a bank statement', upload the CSV, and confirm the date and amount column mapping in the import preview." }
+        {
+          "title": "Excel",
+          "body": "Open Excel, choose Data → From Text/CSV, pick the file, and confirm the comma delimiter. In the import preview, check that each money field is mapped to its intended destination before loading the sheet."
+        },
+        {
+          "title": "Google Sheets",
+          "body": "File → Import → Upload, then choose 'Replace spreadsheet' or 'Insert new sheet'. Sheets detects the commas on its own."
+        },
+        {
+          "title": "QuickBooks Online",
+          "body": "In the Banking section, connect the account manually if needed, then use the file import to bring in the CSV and map the date, description and amount fields when prompted."
+        },
+        {
+          "title": "Xero",
+          "body": "In the bank account, choose 'Import a bank statement', upload the CSV, and confirm the date and amount column mapping in the import preview."
+        }
       ]
     },
     {
@@ -97,12 +170,12 @@
     {
       "id": "limits",
       "title": "When a bank PDF needs a different file",
-      "body": "This converter needs a text-layer PDF. A scan or photograph may look identical on screen but has no selectable transaction text for the parser to read. Download the bank-generated statement PDF again rather than printing a scan to PDF.\n\nAn unusually formatted or damaged PDF can also leave a row incomplete. Use the editable preview and the balance check to find it; do not treat a successful file download as proof that the statement reconciles. The verification arithmetic is explained on the [methodology page](/methodology/)."
+      "body": "This converter needs a text-layer PDF. A scan or photograph may look identical on screen but has no selectable transaction text for the parser to read. Printing a scan to PDF does not create the selectable text this converter needs.\n\nAn unusually formatted or damaged PDF can also leave a row incomplete. Use the editable preview and the balance check to find it; do not treat a successful file download as proof that the statement reconciles."
     },
     {
       "id": "text-layer",
       "title": "Text-layer PDFs only",
-      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it; download the original bank-generated statement PDF again instead."
+      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it: OCR is not applied, so no transaction rows or balance check are produced."
     },
     {
       "id": "privacy",
@@ -137,7 +210,7 @@
     },
     {
       "question": "What appears in the CSV from my PDF?",
-      "answer": "Date, description, debit, credit and balance. Withdrawals and deposits remain separate, and the running balance is kept on its transaction row. Statement totals and opening or closing balances verify the rows but are not inserted as extra transactions."
+      "answer": "Withdrawals and deposits remain separate, and the running balance is kept on its transaction row. Statement totals and opening or closing balances verify the rows but are not inserted as extra transactions."
     },
     {
       "question": "Which CSV delimiter should I use?",
