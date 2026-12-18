@@ -1,8 +1,3 @@
-// /bank-statement-to-csv/: the tool_variant of the home page. Same header,
-// footer, type and palette; the converter is the page's first screen, preset
-// for CSV export, with the CSV-specific copy from the approved content below
-// the tool and the page ending back at the tool.
-
 import { HeroTool, Section, Points, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -19,21 +14,22 @@ type SectionBody = {
   items?: { title: string; body: string }[];
   steps?: { title: string; body: string }[];
   table?: { head: string[]; rows: string[][] };
+  code?: string;
 };
 
 type ToolVariantContent = {
   h1: string;
-  heroText: string;
   lastUpdated?: string;
+  heroText: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
   faq: { question: string; answer: string }[];
 };
 
-export default function ToolVariantPage({ route, content }: NativeRouteProps) {
+export default function ToolVariantPage({ content, route }: NativeRouteProps) {
   const page = content as unknown as ToolVariantContent;
   const t = uiStringsFor(siteConfig.language ?? "en");
-  // The export the page's converter is preset for, named on the closing action.
+  const excelPage = route.path === "/bank-statement-to-excel/";
   const exportName = route.path.includes("excel") ? "Excel" : "CSV";
 
   return (
@@ -45,14 +41,24 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
           title={page.h1}
           lead={
             <>
-              {page.heroText}
+              {page.heroText}{" "}
               {page.lastUpdated ? (
-                <>
-                  {" "}
-                  <span className="st-updated">
-                    Last updated <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
-                  </span>
-                </>
+                <span className="st-updated">
+                  Last updated <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
+                </span>
+              ) : null}
+              {excelPage && page.ctas?.length ? (
+                <span className="st-pagehead-cta">
+                  {page.ctas.map((cta) => (
+                    <a
+                      key={cta.href}
+                      className={cta.primary ? "fx-btn fx-btn-primary" : "fx-btn"}
+                      href={cta.href}
+                    >
+                      {cta.label}
+                    </a>
+                  ))}
+                </span>
               ) : null}
             </>
           }
@@ -60,72 +66,72 @@ export default function ToolVariantPage({ route, content }: NativeRouteProps) {
           <StatementConverter t={t} />
         </HeroTool>
 
-        {page.sections
-          .filter((section) => section.id !== "tool" && section.id !== "start")
-          .map((section) => (
-            <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
-              {section.table && (
-                <div className="ss-scroll">
-                  <table className="st-table">
-                    <thead>
-                      <tr>
-                        {section.table.head.map((heading) => (
-                          <th key={heading}>{heading}</th>
+        {page.sections.filter((s) => s.id !== "tool" && s.id !== "start").map((section) => (
+          <Section key={section.id} id={section.id} title={section.title} lead={<Inline text={section.body} />}>
+            {section.table && (
+              <div className="ss-scroll">
+                <table className="st-table">
+                  <thead>
+                    <tr>
+                      {section.table.head.map((heading) => (
+                        <th key={heading}>{heading}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.table.rows.map((row, i) => (
+                      <tr key={i}>
+                        {row.map((cell, j) => (
+                          <td key={j}>
+                            <Inline text={cell} />
+                          </td>
                         ))}
                       </tr>
-                    </thead>
-                    <tbody>
-                      {section.table.rows.map((row, i) => (
-                        <tr key={i}>
-                          {row.map((cell, j) => (
-                            <td key={j}>
-                              <Inline text={cell} />
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {section.items && section.items.length > 0 && (
-                <Points
-                  items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))}
-                />
-              )}
-            </Section>
-          ))}
-
-        {page.faq.length > 0 && (
-          <Section id="faq" title="Questions and answers">
-            <div className="st-faq">
-              {page.faq.map((entry) => (
-                <details key={entry.question} className="st-faq-item">
-                  <summary>{entry.question}</summary>
-                  <p>
-                    <Inline text={entry.answer} />
-                  </p>
-                </details>
-              ))}
-            </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {section.code && (
+              <pre className="st-code">
+                <code>{section.code}</code>
+              </pre>
+            )}
+            {section.items && section.items.length > 0 && (
+              <Points items={section.items.map((item) => ({ title: item.title, text: <Inline text={item.body} /> }))} />
+            )}
+            {excelPage && section.steps && section.steps.length > 0 && (
+              <Points
+                ordered
+                items={section.steps.map((step) => ({ title: step.title, text: <Inline text={step.body} /> }))}
+              />
+            )}
           </Section>
-        )}
+        ))}
 
-        {page.sections
-          .filter((section) => section.id === "start")
-          .map((section) => (
-            <Closing
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              line={<Inline text={section.body} />}
-              action={
-                <a className="fx-btn fx-btn-primary" href="#tool">
-                  Convert to {exportName}
-                </a>
-              }
-            />
-          ))}
+        <Section id="faq" title="Questions and answers">
+          <div className="st-faq">
+            {page.faq.map((entry) => (
+              <details key={entry.question} className="st-faq-item">
+                <summary>{entry.question}</summary>
+                <p><Inline text={entry.answer} /></p>
+              </details>
+            ))}
+          </div>
+        </Section>
+        {page.sections.filter((s) => s.id === "start").map((s) => (
+          <Closing
+            key={s.id}
+            id={s.id}
+            title={s.title}
+            line={<Inline text={s.body} />}
+            action={
+              <a className="fx-btn fx-btn-primary" href="#tool">
+                Convert to {exportName}
+              </a>
+            }
+          />
+        ))}
       </main>
       <SiteFooter config={siteConfig as unknown as SiteConfig} />
     </div>

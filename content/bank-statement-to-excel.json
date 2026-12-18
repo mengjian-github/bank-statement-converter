@@ -1,141 +1,153 @@
 {
-  "title": "Bank Statement to Excel — PDF to XLSX in Your Browser",
-  "description": "Convert a bank statement PDF to Excel in your browser — nothing is uploaded. Date, description, debit, credit and balance columns with a balance check.",
-  "h1": "Convert a Bank Statement PDF to Excel",
-  "heroText": "Drop a text-layer bank statement PDF and download an Excel (XLSX) workbook — date, description, debit, credit and running balance in proper columns, checked against the opening and closing balance before you download, parsed in your browser so the statement never leaves your device.",
+  "title": "Bank Statement to Excel | Bank Statement Converter",
+  "h1": "Bank Statement to Excel Converter",
+  "description": "Use this bank statement to Excel converter to turn a PDF into a typed XLSX workbook in your browser, with editable rows and an opening-to-closing balance check.",
+  "heroText": "Convert a bank statement PDF to Excel in your browser: one typed row per transaction, editable before download, and checked against the statement's opening and closing balances.",
+  "lastUpdated": "2026-12-18",
   "ctas": [
     {
-      "label": "See plans",
-      "href": "/pricing/"
+      "href": "#tool",
+      "label": "Convert a PDF to Excel",
+      "primary": true
+    },
+    {
+      "href": "#checked-example",
+      "label": "See the checked example"
     }
   ],
   "sections": [
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "The tool below is set to XLSX export. Drop a text-layer bank statement PDF, preview the rows, correct any cell, and download the workbook. Parsing runs in your browser — the PDF is never uploaded to a server, which is what lets the free tier run without an account. What happens to your data is covered on the [privacy](/privacy/) page."
+      "body": "The tool below is preset for XLSX. Drop a text-layer bank statement PDF, review and correct the rows, then download the workbook. Parsing stays in your browser; the statement is not uploaded to a server. Data handling is explained on the [privacy](/privacy/) page."
     },
     {
-      "id": "columns",
-      "title": "What the workbook contains",
-      "body": "Each transaction becomes one row with five columns: the transaction date, the description as printed, the debit amount, the credit amount, and the running balance. Dates and amounts come out typed as real dates and numbers, so sorting and formulas work the moment the file opens."
+      "id": "direct-answer",
+      "title": "The direct answer",
+      "body": "To convert bank statement PDF to Excel, drop the original downloadable PDF into the tool above. The bank statement to Excel converter extracts one row per transaction with Date, Description, Debit, Credit and Balance columns. Dates and amounts are typed as real Excel dates and numbers, so sorting, filters, SUM and SUMIF work without a cleanup pass. Correct any cell in the preview, confirm the balance check, and download the XLSX workbook. Nothing is uploaded: when you convert bank statement to excel here, the PDF is parsed on your device. Scans and photographs have no text layer and are not read."
     },
     {
-      "id": "balance-check",
-      "title": "The balance check before download",
-      "body": "Before you download, the converter adds up the movements it extracted and compares them with the opening and closing balances printed on the statement. If opening balance plus movements equals the closing balance, the check passes; if a row was dropped or misread, the mismatch is flagged on screen so you can fix it before the workbook leaves the page. Most converters hide reconciliation behind a paid tier — here it is on the first screen, free."
-    },
-    {
-      "id": "in-excel",
-      "title": "Working with the XLSX in Excel",
-      "body": "Open the downloaded workbook straight in Excel — no import step. Filter the transaction column by date to isolate a statement month, search the description column for a payee, or apply your bookkeeping template's number formats. Because the columns are already typed, pivot tables and SUM formulas over debits and credits work without cleanup."
-    },
-    {
-      "id": "csv-or-excel",
-      "title": "When CSV is the better export",
-      "body": "Pick Excel when you will work with the data inside Excel itself — formatting, formulas, reconciliation sheets. Pick CSV when the destination is elsewhere: a plain file for accounting-software imports or scripts. If that is your job, the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
-    },
-    {
-      "id": "who-uses",
-      "title": "Who converts statements to Excel",
-      "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row. The layout rules differ by bank, so the per-bank guides go deeper: [chase bank statement to excel](/chase-bank-statement-to-excel/) covers the Chase statement's own column layout."
-    },
-    {
-      "id": "limits",
-      "title": "What the converter reads — and what it doesn't",
-      "body": "The converter parses PDFs with a text layer — the kind your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here.",
-      "items": [
-        {
-          "title": "Multi-page statements",
-          "body": "A statement running over several pages converts in one pass: drop the whole PDF and rows from every page come out in order."
-        },
-        {
-          "title": "Free daily allowance",
-          "body": "The free tier covers a daily export allowance; heavier use moves to a paid plan, with both listed on the [pricing](/pricing/) page."
-        }
-      ]
-    },
-    {
-      "id": "workbook-example",
-      "title": "What a converted statement looks like in full: sample rows and SUMIF balance-check formulas",
-      "body": "A workbook built to convert a bank statement to excel comes out as one sheet, with nothing else in the way:\n\n**Row 1** holds the opening balance the statement printed.\n\n**The rows beneath** are the transactions, in the five typed columns.\n\n**The last row's balance** must equal the closing balance.",
-      "items": [
-        {
-          "title": "Sample rows from a month of activity",
-          "body": "When you convert a bank statement PDF to excel for a month of activity, the sheet might read: `2026-11-03 | DIRECT DEP ACME PAYROLL | | 2,410.55 | 3,410.55`, then `2026-11-05 | CARD PURCHASE GROCERY | 86.20 | | 3,324.35`, and so on to the month's end."
-        },
-        {
-          "title": "Two formulas verify the sheet",
-          "body": "Because every figure is a real number in its own debit or credit cell, your own verification is two formulas: `=B1+SUM(D:D)-SUM(C:C)` gives the balance the closing line must match, and a `SUMIF` over the description column — `=SUMIF(B:B,\"*GROCERY*\",C:C)` — totals a payee's spending for the month without touching the printed rows."
-        },
-        {
-          "title": "Why the typed columns matter",
-          "body": "A `pdf bank statement to excel` export that stored any of those figures as text would break both formulas at once, which is why the typed columns matter."
-        }
-      ]
+      "id": "checked-example",
+      "title": "A complete checked example",
+      "body": "This complete sample statement covers 01–30 Jun 2026 and keeps every transaction in print order. It opens at 100.00, receives 1,500.05 in credits, records 729.64 in debits, and closes at 870.41. The check is **100.00 + 1,500.05 − 729.64 = 870.41**, which matches the printed closing balance. The opening and closing lines are shown around the six transaction rows here so the whole check can be followed; the workbook contains the transaction rows.",
+      "table": {
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance"
+        ],
+        "rows": [
+          [
+            "",
+            "Opening balance",
+            "",
+            "",
+            "100.00"
+          ],
+          [
+            "03 Jun 2026",
+            "Grocer",
+            "45.30",
+            "",
+            "54.70"
+          ],
+          [
+            "05 Jun 2026",
+            "Salary",
+            "",
+            "1,500.00",
+            "1,554.70"
+          ],
+          [
+            "12 Jun 2026",
+            "Electric utility",
+            "84.39",
+            "",
+            "1,470.31"
+          ],
+          [
+            "18 Jun 2026",
+            "Transfer to savings",
+            "500.00",
+            "",
+            "970.31"
+          ],
+          [
+            "20 Jun 2026",
+            "Card purchase refund",
+            "",
+            "0.05",
+            "970.36"
+          ],
+          [
+            "25 Jun 2026",
+            "Streaming subscription",
+            "99.95",
+            "",
+            "870.41"
+          ],
+          [
+            "",
+            "Closing balance",
+            "",
+            "",
+            "870.41"
+          ]
+        ]
+      }
     },
     {
       "id": "multi-page",
-      "title": "Multi-page statements: how per-page headers, footers and totals rows are handled",
-      "body": "A monthly statement PDF runs two to ten pages, and each page repeats furniture that is not transaction data.",
-      "items": [
+      "title": "Multi-page statements",
+      "body": "The PDF page count is the page count used. Transactions are extracted in print order across pages, so a statement that runs over several pages produces one continuous row sequence in the XLSX file. Page furniture is stripped: a bank's running header, the 'Page 3 of 9' line and the footer are not transactions and do not become rows. The balance check runs over the whole statement, not per page — the opening balance on page 1 is checked against the closing balance on the last page. A multi-page statement where one page is a scan and the rest have text will show a text-layer problem for that page; such mixed files are not supported. Statements with 20 or more pages take longer to parse: the progress bar tracks pages read, and the rows appear once the whole file is processed. There is no hard page cap on the tool itself — the page allowance of your plan applies (free allowance on the [pricing](/pricing/) page)."
+    },
+    {
+      "id": "excel-fixes",
+      "title": "Excel fixes, before you download",
+      "body": "The editable preview is where you resolve statement-specific problems before they reach the workbook. These fixes keep the export useful for sorting, filtering and reconciliation:",
+      "steps": [
         {
-          "title": "How the pages come out together",
-          "body": "The converter reads the whole PDF in one pass and drops it, so the rows from every page come out in page order as one continuous table."
+          "title": "Numbers stored as text",
+          "body": "If a cell shows a green triangle or a column will not sum, the value is text rather than a number. Select the column in Excel and choose Convert to Number. This exporter writes amount cells as numbers, so this should not occur in a downloaded file; it is common after a copy-and-paste from another source."
         },
         {
-          "title": "What counts as furniture and is dropped",
-          "body": "The repeated column headings, the account and page number in the header or footer, and the carried-forward lines that restate a balance but hold no transaction."
+          "title": "Dates Excel will not sort",
+          "body": "Excel shows dates that it could not parse as left-aligned text. Use Data → Text to Columns → Finish, or DATEVALUE, to convert them. Dates from this tool are written as real date cells, so year-first and month-first sorts behave as expected."
         },
         {
-          "title": "Statement totals stay out of the rows",
-          "body": "Totals printed at the period end are kept out of the transaction rows and used for the balance check instead, so the sums in your workbook stay sums of actual movements."
+          "title": "Money values",
+          "body": "1,284.59 must stay a number, not the text '$1,284.59'. The preview strips currency symbols and thousands separators, places a negative amount in Debit or Credit rather than relying on a symbol, and exports a numeric cell. A balance can still be negative when the statement prints it that way."
         },
         {
-          "title": "How you can see the page-turn join is clean",
-          "body": "Where a bank closes one page and opens the next mid-table, the running balance column is your evidence: it continues across the page turn without a step."
+          "title": "Wrong, missing or deleted rows",
+          "body": "Edit any cell directly in the preview, add a missing line, or delete a line that is not a transaction. Then confirm the printed opening balance, every debit and credit, and the running balance on each row. The check must reconcile to the printed closing balance before you rely on the XLSX."
         }
       ]
     },
     {
-      "id": "types-fixes",
-      "title": "Fixing numbers stored as text and dates turned into serial numbers",
-      "body": "Two export faults show up after the fact, and both have a quick fix in Excel. This converter avoids both at the source — amounts are written as numbers in their own cells and dates as true dates — which is why the sample formulas above work without a cleanup pass.",
-      "items": [
-        {
-          "title": "Numbers as text",
-          "body": "Figures that arrived as strings sort wrongly and are skipped by SUM — a small green triangle marks each cell. Select the column, then Data → Text to Columns → Finish, and every text figure in the column converts to a number in one pass; `=VALUE(cell)` fixes a single one."
-        },
-        {
-          "title": "Dates as serial numbers",
-          "body": "Excel stores a date as a count of days from 1900, so a date column whose cells show 45654 is a formatting problem, not a data problem — select the column and apply a date number format (Home → Number Format → Short Date), and the serials read as dates again."
-        }
-      ]
-    },
-    {
-      "id": "scanned-alternatives",
-      "title": "Why scanned and photographed statements can't be read, and the workable alternatives",
-      "body": "A scanned or photographed statement is an image — a grid of pixels with no text behind it. The converter parses the PDF's text layer, and where there is none there is nothing to read; asking a tool to re-type pixels is OCR, a different job with its own error rate, and figures it guesses wrong land silently in your ledger. The workable path is to get a real PDF: every major bank issues downloadable statements with selectable text — the [supported banks](/supported-banks/) page lists them, each with its own guide. If a period is too old for download, the bank re-issues it as a PDF on request. A last resort is re-typing the handful of rows you actually need — for a short statement it is faster than vetting an OCR result line by line."
-    },
-    {
-      "id": "csv-difference",
-      "title": "How the same tool set to CSV export differs, and when to use it",
-      "body": "The same parser set to CSV emits the same five columns as a plain text file, and the difference is what a plain text file can carry: no types, so a CSV opened directly in Excel may store dates and amounts as text and lose the leading zero of an account reference; no formulas or formatting; and quoting rules that wrap descriptions containing commas. That is exactly right when the destination is another program — a CSV import into accounting software, a script, a database — and wrong when the workbook itself is where you will work, since XLSX keeps dates, numbers and the balance column typed from the first open. If your job ends in an import, use the same converter preset for CSV at the [CSV converter](/bank-statement-to-csv/)."
-    },
-    {
-      "id": "start",
-      "title": "Convert your statement now",
-      "body": "Ready when you are — the converter at the top of this page does the whole job in one pass, and the first conversion needs no account."
+      "id": "csv-choice",
+      "title": "When CSV is the better choice",
+      "body": "This page presets Excel; the same parser with the CSV preset is at the [CSV converter](/bank-statement-to-csv/). Choose XLSX when the destination is Excel or Google Sheets and you will sort, filter, calculate or reconcile in the workbook. Choose CSV when another program, script or accounting import needs a plain delimited file: any tool can read it, and you can pick the delimiter and encoding, but dates and numbers are not typed. The CSV page also covers three-column statements (one signed amount column) and four-column import layouts. For QuickBooks mapping, see [Convert a bank statement for QuickBooks](/bank-statement-to-quickbooks/)."
     }
   ],
   "faq": [
     {
       "question": "Does it work with scanned statements?",
-      "answer": "No — only PDFs with a text layer are parsed. See the limits section above."
+      "answer": "No. This converter reads PDFs with a selectable text layer, not scans or photographs. Download the original statement PDF from your bank; the [supported banks](/supported-banks/) page links to bank-specific guidance."
     },
     {
       "question": "Which banks are covered?",
-      "answer": "Any bank that issues downloadable PDF statements, including Chase, Bank of America, Wells Fargo, Capital One and Citi — the full list is on the [supported banks](/supported-banks/) page."
+      "answer": "Any bank that provides a downloadable PDF with a text layer, including Chase, Bank of America, Wells Fargo, Capital One and Citi. See the [supported banks](/supported-banks/) directory."
+    },
+    {
+      "question": "Do I need an account to convert a statement?",
+      "answer": "No account is needed for the first conversion. The free allowance and any paid options are shown by the site's current plan controls."
+    },
+    {
+      "question": "Should I download Excel or CSV?",
+      "answer": "Choose Excel when you will sort, filter, calculate or reconcile in a workbook. Choose the [CSV converter](/bank-statement-to-csv/) when another program, script or accounting import needs a plain delimited file."
     }
   ]
 }

@@ -255,11 +255,29 @@
       "contentKey": "bank-statement-to-excel",
       "role": "tool_variant",
       "title": "Bank Statement to Excel — PDF to XLSX in Your Browser",
-      "description": "Convert a bank statement PDF to Excel in your browser — nothing is uploaded. Date, description, debit, credit and balance columns with a balance check.",
+      "description": "Use this bank statement to Excel converter to turn a PDF into a typed XLSX workbook in your browser, with editable rows and an opening-to-closing balance check.",
       "index": true,
       "navLabel": "Bank statement to Excel",
-      "lastModified": "2026-12-11",
-      "canonical": "/bank-statement-to-excel/"
+      "lastModified": "2026-12-18",
+      "canonical": "/bank-statement-to-excel/",
+      "faqs": [
+        {
+          "question": "Does it work with scanned statements?",
+          "answer": "No. This converter reads PDFs with a selectable text layer, not scans or photographs. Download the original statement PDF from your bank; the [supported banks](/supported-banks/) page links to bank-specific guidance."
+        },
+        {
+          "question": "Which banks are covered?",
+          "answer": "Any bank that provides a downloadable PDF with a text layer, including Chase, Bank of America, Wells Fargo, Capital One and Citi. See the [supported banks](/supported-banks/) directory."
+        },
+        {
+          "question": "Do I need an account to convert a statement?",
+          "answer": "No account is needed for the first conversion. The free allowance and any paid options are shown by the site's current plan controls."
+        },
+        {
+          "question": "Should I download Excel or CSV?",
+          "answer": "Choose Excel when you will sort, filter, calculate or reconcile in a workbook. Choose the [CSV converter](/bank-statement-to-csv/) when another program, script or accounting import needs a plain delimited file."
+        }
+      ]
     },
     {
       "path": "/bank-statement-to-quickbooks/",
