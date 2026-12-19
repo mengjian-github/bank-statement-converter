@@ -54,16 +54,16 @@
         },
         {
           "title": "200-page pack",
-          "body": "**200 pages** in one purchase — valid 12 months, no renewal\n- Up to 20 files in one drop"
+          "body": "**200 pages** in one purchase — valid 12 months, no renewal"
         },
         {
           "title": "Plus",
-          "body": "**500 pages** every month, reset monthly\n- Up to 20 files in one drop\n- $15/month, first month $9 — or $150/year, the same as $12.50 a month (save $30)",
-          "trust": "Not sure monthly or yearly? Yearly is $150 — the same as $12.50 a month. Checkout opens on Stripe and the plan is granted right away; cancel anytime from the billing portal, refund terms on the [refunds](/refunds/) page, or read [what happens at checkout](#faq) first."
+          "body": "**500 pages** every month, reset monthly\n- $15/month, first month $9",
+          "trust": "Not sure monthly or yearly? The yearly plan works out to $12.50 a month. Checkout opens on Stripe and the plan is granted right away."
         },
         {
           "title": "Studio",
-          "body": "**1,500 pages** every month, reset monthly\n- Up to 50 files in one drop\n- $29/month — or $290/year (save $58)"
+          "body": "**1,500 pages** every month, reset monthly"
         }
       ]
     },

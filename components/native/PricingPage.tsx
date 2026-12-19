@@ -212,15 +212,23 @@ export default function PricingPage({ content }: NativeRouteProps) {
                 <tbody>
                   {comparison.table.rows.map((row) => (
                     <tr key={row.cells[0]}>
-                      {row.cells.map((cell, index) =>
-                        index === 0 ? (
-                          <th key={index} scope="row">
+                      {row.cells.map((cell, index) => {
+                        if (index === 0)
+                          return (
+                            <th key={index} scope="row">
+                              {cell}
+                            </th>
+                          );
+                        // Equal neighbouring cells state one fact once: span them.
+                        if (index > 1 && row.cells[index - 1] === cell) return null;
+                        let span = 1;
+                        for (let j = index + 1; j < row.cells.length && row.cells[j] === cell; j++) span++;
+                        return (
+                          <td key={index} colSpan={span}>
                             {cell}
-                          </th>
-                        ) : (
-                          <td key={index}>{cell}</td>
-                        ),
-                      )}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>
