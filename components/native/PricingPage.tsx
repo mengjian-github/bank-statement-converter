@@ -145,6 +145,9 @@ export default function PricingPage({ content }: NativeRouteProps) {
                         >
                           {buy?.label ?? "Buy now"}
                         </a>
+                        <p className="st-plan-trust">
+                          Refunds per our <a href="/refunds/">refund policy</a> · <a href="#faq">billing questions</a> below. Cancel anytime.
+                        </p>
                       </>
                     ) : null}
                   </div>

@@ -1125,6 +1125,19 @@ p.ss-lead {
   line-height: 1.55;
 }
 
+/* Trust note by each paid card's checkout: refund policy and the billing
+   FAQ one click away, in the card's own measure. */
+.st-plan-trust {
+  width: 100%;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.st-plan-trust a { color: inherit; }
+
 .st-figure {
   display: grid;
   grid-template-columns: max-content 1fr;
