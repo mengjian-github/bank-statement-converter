@@ -29,13 +29,13 @@
       "href": "/api/pay/checkout?plan=studio"
     },
     {
-      "label": "Plus yearly — $150/yr",
+      "label": "Plus yearly — $150/yr (save $30)",
       "action": "checkout",
       "product": "plus-annual",
       "href": "/api/pay/checkout?plan=plus-annual"
     },
     {
-      "label": "Studio yearly — $290/yr",
+      "label": "Studio yearly — $290/yr (save $58)",
       "action": "checkout",
       "product": "studio-annual",
       "href": "/api/pay/checkout?plan=studio-annual"
@@ -58,11 +58,11 @@
         },
         {
           "title": "Plus",
-          "body": "500 pages a month, for one or two banks. $15 a month, first month $9 — or $150 billed once a year ($30 saved)."
+          "body": "The first month costs $9, then $15 a month. Or pay $150 once for the whole year — the same as $12.50 a month, $30 saved."
         },
         {
           "title": "Studio",
-          "body": "1,500 pages a month, for a bookkeeper clearing several clients. $29 a month — or $290 billed once a year ($58 saved)."
+          "body": "1,500 pages a month — enough for a bookkeeper clearing several clients. $29 a month, or pay $290 once for the year ($58 saved)."
         }
       ]
     },

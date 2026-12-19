@@ -10,6 +10,7 @@ import { Inline } from "./inline";
 import ResultsCount from "@/components/ResultsCount";
 import siteConfig from "@/lib/site-config.json";
 import type { SiteConfig } from "@/lib/site-config";
+import type { ReactNode } from "react";
 import type { NativeRouteProps } from "./registry";
 
 type PlanItem = { title: string; body: string };
@@ -50,9 +51,23 @@ type PricingContent = {
 
 const FIGURES: Record<string, { big: string; was?: string; terms: string }> = {
   Free: { big: "$0", terms: "no account needed" },
-  "200-page pack": { big: "$19", terms: "once · 200 pages, valid 12 months" },
-  Plus: { big: "$9", was: "$15", terms: "first month · then $15/mo" },
-  Studio: { big: "$29", terms: "a month · 1,500 pages a month" },
+  "200-page pack": { big: "$19", terms: "one payment · 200 pages, valid 12 months" },
+  Plus: { big: "$9", was: "$15", terms: "first month only · then $15/mo" },
+  Studio: { big: "$29", terms: "a month · 1,500 pages" },
+};
+// Each paid card gets its own trust line — the same sentence three times reads
+// as filler (owner's post-launch note on /pricing), so state each plan's own
+// refund/cancel fact once.
+const PLAN_TRUST: Record<string, ReactNode> = {
+  "200-page pack": (
+    <>One payment, no subscription. Refund terms on the <a href="/refunds/">refunds</a> page — write within 14 days of the charge.</>
+  ),
+  Plus: (
+    <>Cancel anytime from the billing portal — pages already paid for stay until the month ends. <a href="#faq">Billing questions</a> below.</>
+  ),
+  Studio: (
+    <>Same terms as Plus: cancel anytime, pages stay to the month's end. Refund requests go through the <a href="/contact/">contact form</a> — name the plan and charge date.</>
+  ),
 };
 
 export default function PricingPage({ content }: NativeRouteProps) {
@@ -145,9 +160,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
                         >
                           {buy?.label ?? "Buy now"}
                         </a>
-                        <p className="st-plan-trust">
-                          Refunds per our <a href="/refunds/">refund policy</a> · <a href="#faq">billing questions</a> below. Cancel anytime.
-                        </p>
+                        <p className="st-plan-trust">{PLAN_TRUST[item.title]}</p>
                       </>
                     ) : null}
                   </div>
