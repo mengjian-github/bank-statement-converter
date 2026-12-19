@@ -43,6 +43,44 @@ type Outcome = {
   badRows: number[];
 };
 
+function statementDay(input: string, order: "mdy" | "dmy" | null = null) {
+  const d = input.trim().replace(/\s+/g, " ");
+  const iso = d.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+  const local = d.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  const named = d.match(/^([a-z]+)\.? (\d{1,2}),? (\d{4})$/i) ?? d.match(/^(\d{1,2}) ([a-z]+)\.?,? (\d{4})$/i);
+  let y = 0, m = 0, day = 0;
+  if (iso) {
+    [y, m, day] = iso.slice(1).map(Number);
+  } else if (local) {
+    const a = Number(local[1]), b = Number(local[2]);
+    if (a !== b && !order && a <= 12 && b <= 12) return "";
+    const monthFirst = order ? order === "mdy" : a <= 12;
+    y = Number(local[3]);
+    m = monthFirst ? a : b;
+    day = monthFirst ? b : a;
+  } else if (named) {
+    const names = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+    const name = (/^\d/.test(d) ? named[2] : named[1]).toLowerCase();
+    m = names.findIndex(x => name === x || name === x.slice(0,3) || x === "september" && name === "sept") + 1;
+    day = Number(/^\d/.test(d) ? named[1] : named[2]);
+    y = Number(named[3]);
+  }
+  if (y < 1000 || m < 1 || m > 12 || day < 1 || day > new Date(Date.UTC(y, m, 0)).getUTCDate()) return "";
+  return String(y) + String(m).padStart(2,"0") + String(day).padStart(2,"0");
+}
+function statementDates(rows: {date:string}[]) {
+  let order: "mdy" | "dmy" | null = null;
+  for (const {date} of rows) {
+    const pair = date.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-]\d{4}$/);
+    if (!pair) continue;
+    const hint = Number(pair[1]) > 12 ? "dmy" : Number(pair[2]) > 12 ? "mdy" : null;
+    if (hint && order && hint !== order) return [];
+    if (hint) order = hint;
+  }
+  const days = rows.map(r => statementDay(r.date,order));
+  return days.every(Boolean) ? days : [];
+}
+
 export default function StatementConverter({ t }: { t: UiStrings }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -59,6 +97,25 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // Formats the visitor's plan allows, from the contract read (null while it
   // loads, and on the offline fallback the free tier's own formats).
   const [planFormats, setPlanFormats] = useState<string[] | null>(null);
+  const [showRetry, setShowRetry] = useState(false);
+  const [formatError, setFormatError] = useState("");
+  const planRequest = useRef(0);
+  const checkFormats = useCallback(async () => {
+    const id = ++planRequest.current;
+    setPlanFormats(null);
+    setShowRetry(false);
+    setShowPaidFormat(null);
+    try {
+      const response = await fetch("/api/pay/plan", { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) return;
+      const plan = await response.json() as { current?: { formats?: unknown } };
+      const list = plan?.current?.formats;
+      if (planRequest.current === id && Array.isArray(list) && list.every(v => typeof v === "string")) {
+        setPlanFormats(list);
+        setShowRetry(false);
+      }
+    } catch { /* Only the confirmed formats can be used. */ }
+  }, []);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -70,20 +127,19 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         if (alive && j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
       })
       .catch(() => {});
-    fetch("/api/pay/plan", { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { formats?: string[] } | null) => {
-        if (alive && j && Array.isArray(j.formats)) setPlanFormats(j.formats);
-      })
-      .catch(() => {});
+    void checkFormats();
     return () => {
       alive = false;
+      planRequest.current += 1;
     };
-  }, []);
+  }, [checkFormats]);
 
   const convert = useCallback(
     async (file: File) => {
       setFileName(file.name);
+      setFormatError("");
+      setShowPaidFormat(null);
+      setShowRetry(false);
       setShowLimit(false);
       setError(null);
       setPhase("working");
@@ -199,13 +255,18 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   };
   // The plan boundary sits in the download itself: a paid format never leaves
   // the free tier, and the visitor is shown the one fitting paid offer.
-  const gatePaidFormat = (f: "qbo" | "ofx") => {
-    if (planFormats !== null && !planFormats.includes(f)) {
+  const gatePaidFormat = useCallback((f: "qbo" | "ofx") => {
+    setFormatError("");
+    if (!planFormats) {
+      setShowRetry(true);
+      return true;
+    }
+    if (!planFormats.includes(f)) {
       setShowPaidFormat(f);
       return true;
     }
     return false;
-  };
+  }, [planFormats]);
 
   const downloadXlsx = useCallback(async () => {
     if (!outcome) return;
@@ -229,16 +290,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     (qbo: boolean) => {
       if (!outcome) return "";
       const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const iso = (d: string) => {
-        const m = d.match(/^(\d{1,2}) (\w{3}) (\d{4})$/);
-        if (m) {
-          const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-          const mo = months.indexOf(m[2]) + 1;
-          if (mo > 0) return `${m[3]}${String(mo).padStart(2, "0")}${m[1].padStart(2, "0")}`;
-        }
-        const alt = d.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        return alt ? `${alt[1]}${alt[2].padStart(2, "0")}${alt[3].padStart(2, "0")}` : d.replace(/\D/g, "");
-      };
+      const dates = statementDates(outcome.rows);
+      if (!dates.length) return "";
+      const ordered = [...dates].sort();
       const header = qbo
         ? "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCHARSET:1252\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n"
         : "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n";
@@ -249,7 +303,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           return [
             "<STMTTRN>",
             `<TRNTYPE>${type}`,
-            `<DTPOSTED>${iso(r.date)}`,
+            `<DTPOSTED>${dates[i]}`,
             `<TRNAMT>${amount.toFixed(2)}`,
             `<FITID>${i + 1}`,
             `<NAME>${esc(r.description)}`,
@@ -268,8 +322,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           "<STMTRS><CURDEF>USD",
           `<BANKACCTFROM><BANKID>${bankId}<ACCTID>${acct}<ACCTTYPE>CHECKING</BANKACCTFROM>`,
           "<BANKTRANLIST>",
-          `<DTSTART>${outcome.rows.length ? iso(outcome.rows[0].date) : ""}`,
-          `<DTEND>${outcome.rows.length ? iso(outcome.rows[outcome.rows.length - 1].date) : ""}`,
+          `<DTSTART>${ordered[0]}`,
+          `<DTEND>${ordered[ordered.length - 1]}`,
           rows,
           "</BANKTRANLIST>",
           outcome.closing !== null ? `<BALAMT>${outcome.closing.toFixed(2)}` : "",
@@ -289,8 +343,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       return;
     }
     if (gatePaidFormat("qbo")) return;
+    if (!outcome.rows.length || !statementDates(outcome.rows).length) {
+      setFormatError("Check the dates in the table. Use YYYY-MM-DD for any missing or unclear dates.");
+      return;
+    }
     saveBlob(new Blob([buildOfx(true)], { type: "application/vnd.intu.QBO" }), ".qbo");
-  }, [outcome, buildOfx, blocked]);
+  }, [outcome, buildOfx, blocked, gatePaidFormat]);
 
   const downloadOfx = useCallback(() => {
     if (!outcome) return;
@@ -299,8 +357,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       return;
     }
     if (gatePaidFormat("ofx")) return;
+    if (!outcome.rows.length || !statementDates(outcome.rows).length) {
+      setFormatError("Check the dates in the table. Use YYYY-MM-DD for any missing or unclear dates.");
+      return;
+    }
     saveBlob(new Blob([buildOfx(false)], { type: "application/x-ofx" }), ".ofx");
-  }, [outcome, buildOfx, blocked]);
+  }, [outcome, buildOfx, blocked, gatePaidFormat]);
 
   const downloadCsv = useCallback(() => {
     if (!outcome) return;
@@ -568,6 +630,13 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               </ul>
             </div>
           ) : null}
+          {showRetry ? (
+            <div role="status" className="st-format-retry">
+              <p>Check your plan to use this format. Excel and CSV still work offline.</p>
+              <button className="st-download" type="button" onClick={() => void checkFormats()}>Try again</button>
+            </div>
+          ) : null}
+          {formatError ? <p role="alert">{formatError}</p> : null}
           {showPaidFormat ? (
             <div className="st-limit st-paid" role="status">
               <p className="st-limit-title">
@@ -589,11 +658,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             </div>
           ) : null}
           <div className="st-exportbar">
-          <div className="st-csv-options">
-            <label>
+          <div className="st-csv-options" style={{minWidth:0, maxWidth:"100%"}}>
+            <label style={{minWidth:0, maxWidth:"100%"}}>
               CSV delimiter{" "}
               <select
                 aria-label="CSV delimiter"
+                style={{maxWidth:"100%",minWidth:0,boxSizing:"border-box"}}
                 value={csvDelimiter}
                 onChange={(e) => setCsvDelimiter(e.target.value as "comma" | "semicolon" | "tab")}
               >
@@ -602,10 +672,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                 <option value="tab">Tab</option>
               </select>
             </label>
-            <label>
+            <label style={{minWidth:0, maxWidth:"100%"}}>
               Encoding{" "}
               <select
                 aria-label="CSV encoding"
+                style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}}
                 value={csvBom ? "utf8-bom" : "utf8"}
                 onChange={(e) => setCsvBom(e.target.value === "utf8-bom")}
               >
