@@ -1125,6 +1125,29 @@ p.ss-lead {
   line-height: 1.55;
 }
 
+/* Scannable limit lines under each plan's figure: one fact per line,
+   no prose block. */
+.st-plan-limits {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.st-plan-limits li + li {
+  margin-top: 3px;
+}
+
+.st-plan-trust {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .st-figure {
   display: grid;
   grid-template-columns: max-content 1fr;

@@ -12,7 +12,7 @@ import siteConfig from "@/lib/site-config.json";
 import type { SiteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 
-type PlanItem = { title: string; body: string };
+type PlanItem = { title: string; body: string; trust?: string };
 const CHECKOUT_PLAN: Record<string, string> = {
   "200-page pack": "pack-200",
   Plus: "plus",
@@ -117,9 +117,13 @@ export default function PricingPage({ content }: NativeRouteProps) {
                         <span className="st-figure-terms">{figure.terms}</span>
                       </p>
                     )}
-                    <p className="st-plan-body">
-                      <Inline text={item.body} />
-                    </p>
+                    <ul className="st-plan-limits">
+                      {item.body.split("\n").map((line, i) => (
+                        <li key={i}>
+                          <Inline text={line.replace(/^- /, "")} />
+                        </li>
+                      ))}
+                    </ul>
                     {free ? (
                       <a className="fx-btn fx-btn-primary st-plan-cta" href="/">
                         {pricing.ctas[0]?.label ?? "Start free"}
@@ -145,12 +149,22 @@ export default function PricingPage({ content }: NativeRouteProps) {
                         >
                           {buy?.label ?? "Buy now"}
                         </a>
+                        {item.trust && (
+                          <p className="st-plan-trust">
+                            <Inline text={item.trust} />
+                          </p>
+                        )}
                       </>
                     ) : null}
                   </div>
                 );
               })}
             </div>
+            <p className="st-trust">
+              <Inline
+                text="All paid checkouts are hosted by Stripe. Refunds within 14 days of a charge — full terms on the [refunds](/refunds/) page. Questions? [Billing FAQ](#faq) is just below."
+              />
+            </p>
             <p className="st-trust">
               <Inline text={pricing.trustNote} /> <ResultsCount />
             </p>
