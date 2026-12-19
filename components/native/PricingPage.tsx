@@ -130,8 +130,17 @@ export default function PricingPage({ content }: NativeRouteProps) {
                       </a>
                     ) : plan ? (
                       <>
+                        <a
+                          className="fx-btn fx-btn-primary st-plan-cta"
+                          data-shipsite-checkout
+                          data-product={plan}
+                          href={`/api/pay/checkout?plan=${plan}`}
+                        >
+                          {buy?.label ?? "Buy now"}
+                        </a>
                         {annual && buyAnnual ? (
                           <p className="st-plan-annual">
+                            or pay once for the year:{" "}
                             <a
                               data-shipsite-checkout
                               data-product={annual}
@@ -141,14 +150,6 @@ export default function PricingPage({ content }: NativeRouteProps) {
                             </a>
                           </p>
                         ) : null}
-                        <a
-                          className="fx-btn fx-btn-primary st-plan-cta"
-                          data-shipsite-checkout
-                          data-product={plan}
-                          href={`/api/pay/checkout?plan=${plan}`}
-                        >
-                          {buy?.label ?? "Buy now"}
-                        </a>
                         {item.trust && (
                           <p className="st-plan-trust">
                             <Inline text={item.trust} />

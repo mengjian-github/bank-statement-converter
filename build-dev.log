@@ -1,0 +1,17 @@
+
+ ⛅️ wrangler 4.148.0 (update available 4.176.0)
+───────────────────────────────────────────────
+Your Worker has access to the following bindings:
+Binding                                                                    Resource                     Mode
+env.ASSETS                                                                 Assets                       local
+env.CF_VERSION_METADATA                                                    Worker Version Metadata      local
+env.NEXT_PUBLIC_SITE_URL ("https://prj-60ae8b10-624-bank-stateme...")      Environment Variable         local
+env.SHIPSITE_ENVIRONMENT ("production")                                    Environment Variable         local
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe directory specified by the "assets.directory" field in your configuration file does not exist:[0m
+
+  /mnt/HC_Volume_105300089/shiplink/tmp/shipsite-link-session-GEpCpR/repo/dist
+
+
+🪵  Logs were written to "/mnt/HC_Volume_105300089/shiplink/.config/.wrangler/logs/wrangler-2026-12-19_20-09-45_000.log"

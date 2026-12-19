@@ -10,10 +10,10 @@ import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backe
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
   "pack-200": { name: "200-page pack", price_usd: 19, period: "once", monthly_pages: 200, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"], months_valid: 12 },
-  "plus": { name: "Plus", price_usd: 15, period: "month", monthly_pages: 80, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
-  "plus-annual": { name: "Plus (yearly)", price_usd: 150, period: "year", monthly_pages: 80, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
-  "studio": { name: "Studio", price_usd: 29, period: "month", monthly_pages: 250, max_pages_per_file: 50, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
-  "studio-annual": { name: "Studio (yearly)", price_usd: 290, period: "year", monthly_pages: 250, max_pages_per_file: 50, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "plus": { name: "Plus", price_usd: 15, period: "month", monthly_pages: 500, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "plus-annual": { name: "Plus (yearly)", price_usd: 150, period: "year", monthly_pages: 500, max_pages_per_file: 30, max_batch_files: 20, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "studio": { name: "Studio", price_usd: 29, period: "month", monthly_pages: 1500, max_pages_per_file: 50, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
+  "studio-annual": { name: "Studio (yearly)", price_usd: 290, period: "year", monthly_pages: 1500, max_pages_per_file: 50, max_batch_files: 50, scanned: true, formats: ["xlsx", "csv", "qbo", "ofx"] },
 };
 
 // Stripe price ids are filled in after the products are created; checkout

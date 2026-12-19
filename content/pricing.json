@@ -46,7 +46,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The cards below are the prices today — every paid card carries its own checkout. For comparison, DocuClipper sells 60 pages for $29.",
+      "body": "The cards below are the prices today — every paid card carries its own checkout. For comparison, DocuClipper sells 60 pages for $29. Every paid plan includes batch uploads, scanned (image-only) statements, and all four exports — XLSX, CSV, QBO, OFX; the table below shows exactly what changes between plans.",
       "items": [
         {
           "title": "Free",
@@ -54,16 +54,16 @@
         },
         {
           "title": "200-page pack",
-          "body": "**200 pages** in one purchase · valid 12 months · no renewal\n- Batch: up to 20 files in one drop\n- Scanned statements: included\n- Exports: XLSX, CSV, QBO, OFX"
+          "body": "**200 pages** in one purchase — valid 12 months, no renewal\n- Up to 20 files in one drop"
         },
         {
           "title": "Plus",
-          "body": "**500 pages** a month · pages reset monthly\n- Batch: up to 20 files in one drop · scanned statements included\n- Exports: XLSX, CSV, QBO, OFX\n- $15/month, first month $9 · or $150/year (save $30, same as $12.50/mo)",
-          "trust": "Not sure monthly or yearly? Yearly is $150 — the same as $12.50 a month. Cancel anytime from the billing portal; refund terms on the [refunds](/refunds/) page."
+          "body": "**500 pages** every month, reset monthly\n- Up to 20 files in one drop\n- $15/month, first month $9 — or $150/year, the same as $12.50 a month (save $30)",
+          "trust": "Not sure monthly or yearly? Yearly is $150 — the same as $12.50 a month. Checkout opens on Stripe and the plan is granted right away; cancel anytime from the billing portal, refund terms on the [refunds](/refunds/) page, or read [what happens at checkout](#faq) first."
         },
         {
           "title": "Studio",
-          "body": "**1,500 pages** a month · pages reset monthly\n- Batch: up to 50 files in one drop · scanned statements included\n- Exports: XLSX, CSV, QBO, OFX\n- $29/month · or $290/year (save $58)"
+          "body": "**1,500 pages** every month, reset monthly\n- Up to 50 files in one drop\n- $29/month — or $290/year (save $58)"
         }
       ]
     },
@@ -151,6 +151,10 @@
     }
   ],
   "faq": [
+    {
+      "question": "What happens when I open checkout?",
+      "answer": "Checkout is a secure page hosted by Stripe — you pay by card there, never on this site. The moment the payment settles, the plan is granted to your account, or to the email you paid with if you checked out as a guest; sign in with that email and it appears on any device. Charges are refundable within 14 days on the [refunds](/refunds/) page."
+    },
     {
       "question": "What do I pay today?",
       "answer": "Only what you choose: the free tool is 3 pages a day with no sign-up, and every paid plan below carries its own checkout button at the price on its card."
