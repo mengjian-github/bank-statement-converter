@@ -18,7 +18,7 @@
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "The converter on this page reads the text layer of a Wells Fargo statement PDF and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "body": "The converter on this page reads the text layer of a Wells Fargo statement PDF and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page. The same run works on any bank's text-layer PDF: the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest — [Chase statement to Excel](/chase-bank-statement-to-excel/), [Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/) and [Citi statement to Excel](/citi-bank-statement-to-excel/)."
     },
     {
       "id": "column-structure",
@@ -58,7 +58,7 @@
     },
     {
       "question": "Other banks?",
-      "answer": "Chase, Bank of America, Capital One, Citi and more are listed on the [supported banks](/supported-banks/) page."
+      "answer": "The same converter handles them: start from the [convert bank statement to Excel](/bank-statement-to-excel/) guide, or the per-bank pages — [Chase statement to Excel](/chase-bank-statement-to-excel/), [Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/), [Citi statement to Excel](/citi-bank-statement-to-excel/) — with the full list on the [supported banks](/supported-banks/) page."
     }
   ]
 }

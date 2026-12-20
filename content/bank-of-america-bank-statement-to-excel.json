@@ -6,34 +6,69 @@
   "ctas": [],
   "sections": [
     {
-      "id": "getting-statement",
-      "title": "Where Bank of America keeps the statement PDF",
-      "body": "Sign in at bankofamerica.com, open the account, and choose **Statements & Documents**; the mobile app lists the same PDFs under the account's documents menu. One PDF per statement period sits there, and Bank of America's generated statements carry a text layer, so the converter reads them directly — no retyping. The site's spreadsheet export covers limited periods; the PDF statements cover full months, and older periods can be ordered from the same screen and convert the same way. That PDF is what a bank of america pdf to excel conversion runs on."
+      "id": "answer",
+      "title": "Bank of America statement to Excel, in one pass",
+      "body": "Download the statement PDF from Bank of America's **Statements & Documents** page, drop it into the converter at the top of this page, and download the Excel workbook it produces. The converter reads the PDF's text layer in your browser — nothing is uploaded — writes each transaction as one row with **date, description, debit, credit and balance** in separate typed cells, and checks beginning balance + credits − debits against the statement's ending balance before the file downloads. A Bank of America PDF to Excel conversion is a single drop and download; the rest of this page covers where the PDF lives, and the BofA-specific quirks to check cell by cell once the workbook is open."
+    },
+    {
+      "id": "download-statement",
+      "title": "Downloading the statement PDF, step by step",
+      "body": "The PDF you convert comes from the bank itself, and every channel below serves the same text-layer file. One PDF per statement period, full months only — the site's spreadsheet export covers limited periods and is no substitute for a Bank of America statement to Excel run on the real statement.",
+      "items": [
+        {
+          "title": "Online banking (desktop site)",
+          "body": "Sign in at bankofamerica.com, open the account from the Accounts Overview page, and choose **Statements & Documents**. Each statement period is listed as a PDF; pick the month and download it. Older periods can be ordered from the same screen and convert the same way."
+        },
+        {
+          "title": "Mobile app",
+          "body": "Open the account and use the account's **documents menu** — it lists the same statement PDFs the site does. Download the PDF from there, or continue on the desktop site, which is easier for picking several months at once."
+        },
+        {
+          "title": "Checking the PDF before converting",
+          "body": "Open the downloaded PDF and select a transaction line with the mouse: if the text highlights, the file has the text layer the converter needs — Bank of America's generated statements always do. A photographed or scanned paper statement does not, and the converter says so rather than guessing."
+        }
+      ]
     },
     {
       "id": "converter",
-      "title": "Direct conversion, preset for Excel",
-      "body": "The converter on this page is preset to the .xlsx export, so a bank of america bank statement to excel run is three steps: drop the PDF, correct the rows, download the workbook. If you have searched for a way to convert Bank of America statement to Excel or turn a Bank of America PDF to Excel without uploading it anywhere, this is that run. It reads the text layer in your browser — the file is never uploaded — parses the transaction rows into typed columns, lets you fix any cell before export, runs the opening and closing balance check, and downloads the Excel file. What happens to your data is on the [privacy](/privacy/) page."
+      "title": "Uploading it here, and what comes back",
+      "body": "The converter on this page is preset to the .xlsx export, so a bank of america bank statement to excel run is three steps: drop the PDF, correct the rows, download the workbook. It parses the transaction rows into typed columns, lets you fix any cell in the preview before export, runs the opening and closing balance check, and downloads the Excel file. If you have searched for a way to convert Bank of America statement to Excel without uploading the file anywhere, this is that run. What happens to your data is on the [privacy](/privacy/) page."
     },
     {
-      "id": "advantage-grouping",
-      "title": "How Advantage Banking groups its transactions",
-      "body": "An Advantage Banking statement does not run its transactions as one strictly dated list: it opens with a **beginning balance and ending balance summary**, then prints activity in blocks — deposits and other credits added, then withdrawals and other debits subtracted — and closes with the ending balance repeated below the table. The per-row running balance sits after each transaction, which is what the balance check lines up against. To convert a bank of america statement to excel cleanly, the blocks have to be preserved in their printed order while every figure still lands in its own column: this converter emits **date, description, debit, credit, balance**, splitting the money into the two columns as numbers and reading the summary block only for the opening and closing figures the check needs."
+      "id": "quirks",
+      "title": "Cell-by-cell fixes for Bank of America's quirks",
+      "body": "Bank of America's layout breaks a naive export in a few predictable cells, and each has one fix. The converter applies them during parsing; if you clean a table by hand in Excel, they are the places to look when a column misbehaves.",
+      "table": {
+        "head": ["Column or cell", "What BofA's layout does", "The fix"],
+        "rows": [
+          ["Date", "Dates print as MM/DD/YYYY on the left of each row; a wrapped continuation line carries no date of its own.", "Fold the continuation into the row above and keep the first line's date; format the column as Date once in Excel so sorting works."],
+          ["Description (memo)", "Card purchases print merchant + city/state, checks print the check number, and long memos wrap onto an indented second line.", "Keep the whole string in one description cell — SEARCH still finds the payee — and merge wrapped lines upward rather than splitting them into rows."],
+          ["Leading zeros", "Check numbers, card-number prefixes and reference codes start with zeros; Excel strips them the moment a cell becomes a number.", "Leave those values in the description column as text. If you need one in its own column, format that column as Text before pasting."],
+          ["Debit / credit", "Activity prints in blocks — deposits and other credits, then withdrawals and other debits — not one dated list.", "Keep each figure in its own numeric column; a single combined \"amount\" cell leaves both as text and the month does not add up."],
+          ["Summary rows", "Beginning balance, the deposits total and the withdrawals total read as transactions and double every sum.", "Delete them from the rows; they belong to the balance check below, not the table."]
+        ]
+      }
     },
     {
-      "id": "description-tidying",
-      "title": "Tidying check, ACH and card transaction descriptions",
-      "body": "Bank of America packs the meaning into the description text, and each of these becomes an ordinary typed row in the workbook. **Card purchases** print the merchant with a city and state suffix and often a card-number prefix — the converter keeps the whole string in the description column, so SEARCH in Excel still finds the payee. **ACH entries** carry a company ID and entry detail; an ACH debit lands in the debit column and an ACH credit in the credit column like any other row. **Checks** print with the check number in the description, which is what makes a paid-check lookup possible after the transfer. Long descriptions wrap onto an indented second line, and the converter folds the continuation into the row above so no orphan row breaks the table."
+      "id": "reconciliation",
+      "title": "A worked balance reconciliation",
+      "body": "Bank of America prints a **beginning balance and ending balance summary** at the top of every statement and repeats the ending balance below the transaction table. Reconciliation is that summary plus one formula over the extracted rows:"
+    },
+    {
+      "id": "reconciliation-example",
+      "title": "Example: one Advantage Banking month",
+      "code": "Beginning balance            $2,415.66\nDeposits and other credits   $3,320.00\nWithdrawals and other debits $1,284.90\nEnding balance (printed)     $4,450.76\n\nCheck in Excel:  =B1+SUM(E:E)-SUM(D:D)\n                 2415.66 + 3320.00 - 1284.90 = 4450.76 ✓",
+      "body": "The converter runs exactly this comparison before download; a dropped or misread row breaks the chain, and the per-row running balance shows where — the offending row is flagged on screen, you correct the cell, and only then does the workbook download. Month by month the checks chain, because one statement's ending balance is the next statement's beginning balance. The method is on the [methodology](/methodology/) page."
     },
     {
       "id": "business-advantage",
-      "title": "Handling Business Advantage multi-account files",
+      "title": "Business Advantage: one file per account",
       "body": "A Business Advantage relationship often means several checking or savings accounts, each issuing its own statement PDF, plus analysis-type summary pages on the business side. Convert each account statement as its **own file**: the balance check runs per statement, so each file reconciles on its own and a mismatch points at the account it came from. Keep one sheet per account and period when the workbooks are combined for the bookkeeper — never append rows from two accounts into one table, because the running balance column then alternates between accounts and every SUM over it is wrong. The service-charge and analysis summary pages are not transaction tables; the converter passes them over and works from the transaction detail."
     },
     {
-      "id": "cross-page-balance",
-      "title": "Cross-page records and the closing balance check",
-      "body": "A monthly Bank of America statement runs several pages, with the column headings and often a partial summary repeated at every page turn — plain extraction turns those lines into rows carrying a balance with no date, which snaps the running balance exactly at a page boundary. This converter drops the repeated headers and keeps every page's rows in order, so the whole statement comes out of one pass. Before download it adds up the movements and compares them with the statement's figures: **beginning balance plus deposits minus withdrawals equals the ending balance**, to the cent. A dropped or misread row breaks the chain, and the per-row running balance shows exactly where — the row is flagged on screen, you correct the cell, and only then is the Excel file downloaded. The method is on the [methodology](/methodology/) page, and the [convert bank statement to excel](/bank-statement-to-excel/) guide explains the same steps for any bank, not only Bank of America."
+      "id": "other-banks",
+      "title": "Other banks, same workbook",
+      "body": "The converter is bank-agnostic: the same three steps work on any text-layer statement. If your accounts sit at more than one bank, the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest: [Chase statement to Excel](/chase-bank-statement-to-excel/), [Citi statement to Excel](/citi-bank-statement-to-excel/), [Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/) and [Capital One statement to Excel](/capital-one-bank-statement-to-excel/)."
     },
     {
       "id": "faq-block",
