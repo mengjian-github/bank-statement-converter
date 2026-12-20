@@ -25,7 +25,7 @@
         },
         {
           "title": "Checking the PDF before converting",
-          "body": "Open the downloaded PDF and select a transaction line with the mouse: if the text highlights, the file has the text layer the converter needs — Bank of America's generated statements always do. A photographed or scanned paper statement does not, and the converter says so rather than guessing."
+          "body": "Open the downloaded PDF and select a transaction line with the mouse: if the text highlights, the file has the text layer the converter needs — Bank of America's generated statements always do. Selecting a line is the thirty-second check: if nothing highlights, the file carries no text layer and the converter refuses it rather than guessing at the numbers."
         }
       ]
     },

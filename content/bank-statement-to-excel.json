@@ -132,7 +132,7 @@
         },
         {
           "title": "Wrong, missing or deleted rows",
-          "body": "Edit any cell directly in the preview, add a missing line, or delete a line that is not a transaction. Then confirm the printed opening balance, every debit and credit, and the running balance on each row. The check must reconcile to the printed closing balance before you rely on the XLSX."
+          "body": "Edit any cell directly in the preview, add a missing line, or delete a line that is not a transaction. The check must reconcile to the printed closing balance before you rely on the XLSX."
         }
       ]
     },
