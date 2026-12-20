@@ -1106,7 +1106,7 @@ p.ss-lead {
   width: 100%;
   padding: 0;
   font-size: 0.9rem;
-  text-align: center;
+  text-align: left;
   color: var(--text-muted);
 }
 
