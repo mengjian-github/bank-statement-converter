@@ -18,7 +18,7 @@
     {
       "id": "card-rows",
       "title": "What card statements turn into",
-      "body": "Purchases, payments, refunds, interest and fees each become one row: date, description, and the amount as a debit (money out) or credit (money back). Card statements print a new balance rather than a running balance on many issuers; where a running balance is printed, the converter carries it into the balance column and uses it for the check."
+      "body": "Purchases, payments, refunds, interest and fees each become one row: date, description, and the amount as a debit (money out) or credit (money back). Card statements print a new balance rather than a running balance on many issuers; where a running balance is printed, the converter carries it into the balance column and uses it for the check. Checking accounts use the same workflow with a per-row balance throughout — the [convert bank statement to excel](/bank-statement-to-excel/) guide walks through that shape."
     },
     {
       "id": "pending-refunds-interest",

@@ -72,7 +72,7 @@
     {
       "id": "formats",
       "title": "CSV, QBO and OFX from the same Chase statement",
-      "body": "The Excel preset is not a lock. The same parsed statement can also download as CSV — for a plain-text archive or an import into another tool — as QBO for QuickBooks, or as OFX for software that reads Open Financial Exchange files. QBO and OFX are paid formats. The balance check runs once on the parsed rows and covers every export, so switching format never means reconverting the PDF."
+      "body": "The Excel preset is not a lock. The same parsed statement can also download as CSV — for a plain-text archive or an import into another tool — as QBO for QuickBooks, or as OFX for software that reads Open Financial Exchange files. QBO and OFX are paid formats. The balance check runs once on the parsed rows and covers every export, so switching format never means reconverting the PDF. If you work across several banks, the general guide to [convert bank statement to excel](/bank-statement-to-excel/) covers the column shapes and the balance check for any institution."
     },
     {
       "id": "start",
