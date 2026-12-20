@@ -56,9 +56,64 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const [showLimit, setShowLimit] = useState(false);
   const [showExceptions, setShowExceptions] = useState(false);
   const [showPaidFormat, setShowPaidFormat] = useState<"qbo" | "ofx" | null>(null);
-  // Formats the visitor's plan allows, from the contract read (null while it
-  // loads, and on the offline fallback the free tier's own formats).
+  // Formats the visitor's plan allows, read from GET /api/pay/plan's
+  // current.formats. Loading and failed are never "allowed": the buttons
+  // stay off until a read succeeds and lists the format.
   const [planFormats, setPlanFormats] = useState<string[] | null>(null);
+  const [planFormatsError, setPlanFormatsError] = useState<string | null>(null);
+  const [planLoadAt, setPlanLoadAt] = useState(0);
+  // Account details for QBO/OFX: state only — never sent anywhere, never in
+  // the URL, analytics or logs; cleared on reset and on a new file.
+  const [bankId, setBankId] = useState("");
+  const [acctNumber, setAcctNumber] = useState("");
+  const [acctType, setAcctType] = useState("");
+  const [acctCurrency, setAcctCurrency] = useState("");
+  const [exportFormError, setExportFormError] = useState<string | null>(null);
+  const [exportFormTouched, setExportFormTouched] = useState(false);
+  const [exportGate, setExportGate] = useState<{ f: "qbo" | "ofx" | null; msg: string | null }>({ f: null, msg: null });
+  // The account fields the QBO/OFX builders were handed by the form, or null
+  // when the form has not been applied: the export never falls back to a
+  // guessed value.
+  const accountRef = useRef<{ bankId: string; acct: string; type: string; currency: string } | null>(null);
+
+  const clearAccountFields = useCallback(() => {
+    setBankId("");
+    setAcctNumber("");
+    setAcctType("");
+    setAcctCurrency("");
+    setExportFormError(null);
+    setExportFormTouched(false);
+    accountRef.current = null;
+    setExportGate({ f: null, msg: null });
+  }, []);
+
+  const readPlanFormats = useCallback(async (): Promise<string[] | null> => {
+    try {
+      const res = await fetch("/api/pay/plan", { credentials: "same-origin" });
+      if (!res.ok) throw new Error(String(res.status));
+      const j: unknown = await res.json();
+      // The worker answers {plans, current}; the allowed formats are on
+      // current.formats — never a top-level formats key.
+      const cur = j && typeof j === "object" ? (j as { current?: unknown }).current : undefined;
+      const formats = cur && typeof cur === "object" ? (cur as { formats?: unknown }).formats : undefined;
+      if (!Array.isArray(formats)) throw new Error("bad-shape");
+      const list = formats.filter((x): x is string => typeof x === "string" && x.length > 0);
+      if (list.length !== formats.length) throw new Error("bad-shape");
+      setPlanFormats(list);
+      setPlanFormatsError(null);
+      return list;
+    } catch {
+      // Nothing is allowed until a read succeeds: no silent pass on failure.
+      setPlanFormats(null);
+      setPlanFormatsError(t.formatsCheckFailed);
+      return null;
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void readPlanFormats();
+  }, [readPlanFormats, planLoadAt]);
+  const retryPlanFormats = () => setPlanLoadAt((n) => n + 1);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   // The file behind a failed first read is kept so the retry button can
@@ -66,6 +121,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const lastFileRef = useRef<File | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  const planLoading = planFormats === null && planFormatsError === null;
   // A chunk or fetch failure loading the parser or the exporter must not read
   // as "this file is unreadable": it keeps the visitor's file and work.
   const isNetworkError = (e: unknown) => {
@@ -79,12 +135,6 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { pages_remaining?: number } | null) => {
         if (alive && j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
-      })
-      .catch(() => {});
-    fetch("/api/pay/plan", { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { formats?: string[] } | null) => {
-        if (alive && j && Array.isArray(j.formats)) setPlanFormats(j.formats);
       })
       .catch(() => {});
     return () => {
@@ -102,8 +152,10 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       track("task_start");
       setProgress({ done: 0, total: 0 });
       try {
+        // A new file clears the QBO/OFX account fields: what was typed for
+        // the previous statement is never applied to this one.
+        clearAccountFields();
         if (file.size > MAX_BYTES) throw new Error("too_large");
-        if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") throw new Error("unsupported_format");
         const buf = await file.arrayBuffer();
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
         // One fresh browser module Worker per attempt, handed to pdf.js as an
@@ -254,12 +306,34 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   };
   // The plan boundary sits in the download itself: a paid format never leaves
   // the free tier, and the visitor is shown the one fitting paid offer.
-  const gatePaidFormat = (f: "qbo" | "ofx") => {
-    if (planFormats !== null && !planFormats.includes(f)) {
-      setShowPaidFormat(f);
-      return true;
+  // The entitlement is re-read at the click; a failed read blocks the file
+  // (no silent pass), and a format outside the plan is refused outright.
+  const gatePaidFormat = async (f: "qbo" | "ofx"): Promise<boolean> => {
+    setExportGate({ f: null, msg: null });
+    let list: string[] | null;
+    try {
+      const res = await fetch("/api/pay/plan", { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      const j: unknown = await res.json();
+      // The worker answers {plans, current}: the formats are on
+      // current.formats, never a top-level formats key.
+      const cur = j && typeof j === "object" ? (j as { current?: unknown }).current : undefined;
+      const formats = cur && typeof cur === "object" ? (cur as { formats?: unknown }).formats : undefined;
+      if (!Array.isArray(formats) || formats.some((x) => typeof x !== "string" || !x)) throw new Error("shape");
+      list = formats as string[];
+      setPlanFormats(list);
+      setPlanFormatsError(null);
+    } catch {
+      setPlanFormats(null);
+      setPlanFormatsError(t.formatsCheckFailed);
+      setExportGate({ f, msg: t.formatsCheckFailed });
+      return false;
     }
-    return false;
+    if (!list.includes(f)) {
+      setExportGate({ f, msg: t.formatsNeedPaid });
+      return false;
+    }
+    return true;
   };
 
   const downloadXlsx = useCallback(async () => {
@@ -662,6 +736,115 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                 <a href="/pricing/">{t.seePlans}</a>
               </p>
             </div>
+          ) : null}
+          {/* Only after the entitlement is confirmed AND a paid format is
+              chosen: a compact local-only form for the account details the
+              QBO/OFX file needs. Never prefilled, never sent anywhere. */}
+          {exportForm && planFormats !== null && planFormats.includes(exportForm.f) ? (
+            <form
+              className="st-form st-export-fields"
+              data-shipsite-export
+              onSubmit={(e) => {
+                e.preventDefault();
+                applyExportForm();
+              }}
+            >
+              <p className="st-export-fields-title">{t.exportFormTitle}</p>
+              <p className="st-export-fields-hint">{t.exportFormHint}</p>
+              <div className="st-export-fields-grid">
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-bank">
+                    {t.exportFieldBankId}
+                  </label>
+                  <input
+                    id="st-export-bank"
+                    ref={bankRef}
+                    type="text"
+                    value={bankId}
+                    aria-invalid={exportTouched && bankId.trim() === "" ? true : undefined}
+                    aria-describedby={exportTouched && bankId.trim() === "" ? "st-export-bank-err" : undefined}
+                    placeholder={t.exportBankIdPlaceholder}
+                    onChange={(e) => setBankId(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportTouched && bankId.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-bank-err" role="alert">
+                      {t.exportFieldBankIdError}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-acct">
+                    {t.exportFieldAccount}
+                  </label>
+                  <input
+                    id="st-export-acct"
+                    ref={accountRef}
+                    type="text"
+                    value={acctNumber}
+                    aria-invalid={exportTouched && acctNumber.trim() === "" ? true : undefined}
+                    aria-describedby={exportTouched && acctNumber.trim() === "" ? "st-export-acct-err" : undefined}
+                    onChange={(e) => setAcctNumber(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportTouched && acctNumber.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-acct-err" role="alert">
+                      {t.exportFieldAccountError}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-type">
+                    {t.exportFieldAccountType}
+                  </label>
+                  <select
+                    id="st-export-type"
+                    value={acctType}
+                    onChange={(e) => setAcctType(e.target.value)}
+                  >
+                    <option value="">{t.exportFieldAccountType}</option>
+                    <option value="CHECKING">{t.exportAccountTypeChecking}</option>
+                    <option value="SAVINGS">{t.exportAccountTypeSavings}</option>
+                    <option value="MONEYMRKT">{t.exportAccountTypeMoneyMarket}</option>
+                    <option value="CD">{t.exportAccountTypeCertificate}</option>
+                    <option value="CREDITCARD">{t.exportAccountTypeCredit}</option>
+                  </select>
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-cur">
+                    {t.exportFieldCurrency}
+                  </label>
+                  <input
+                    id="st-export-cur"
+                    type="text"
+                    value={acctCurrency}
+                    aria-invalid={exportTouched && acctCurrency.trim() === "" ? true : undefined}
+                    aria-describedby={exportTouched && acctCurrency.trim() === "" ? "st-export-cur-err" : undefined}
+                    placeholder="USD"
+                    onChange={(e) => setAcctCurrency(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportTouched && acctCurrency.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-cur-err" role="alert">
+                      {t.exportFieldCurrencyError}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+              {exportFormError ? (
+                <p className="st-field-error" role="alert">
+                  {exportFormError}
+                </p>
+              ) : null}
+              <div className="st-export-fields-actions">
+                <button type="submit" className="st-download st-export-apply">
+                  {t.exportFormApply}
+                </button>
+                <button type="button" className="st-choose" onClick={() => setExportForm(null)}>
+                  {t.exportFormCancel}
+                </button>
+              </div>
+            </form>
           ) : null}
           <div className="st-exportbar">
           <div className="st-csv-options">
