@@ -70,7 +70,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // as "this file is unreadable": it keeps the visitor's file and work.
   const isNetworkError = (e: unknown) => {
     const s = `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? String(e)}`;
-    return /ChunkLoadError|Loading chunk|Failed to fetch|NetworkError|Load failed|dynamically imported module|fetch failed/i.test(s);
+    return /ChunkLoadError|Loading chunk|Failed to fetch|NetworkError|Load failed|dynamically imported module|fetch failed|worker_load_failed/i.test(s);
   };
 
   useEffect(() => {
@@ -106,52 +106,86 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") throw new Error("unsupported_format");
         const buf = await file.arrayBuffer();
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const doc = await pdfjs.getDocument({ data: buf }).promise;
-        const totalPages = doc.numPages;
-        const allowed = Math.min(totalPages, remaining === null ? FREE_PAGES : Math.max(0, remaining));
-        const lines: Line[] = [];
-        let unreadCount = 0;
-        for (let i = 1; i <= allowed; i++) {
-          setProgress({ done: i, total: allowed });
-          const page = await doc.getPage(i);
-          const content = await page.getTextContent();
-          const words = content.items.map((item) => ({
-            str: "str" in item ? item.str : "",
-            x: item.transform[4],
-            y: item.transform[5],
-          }));
-          const pageLines = groupLines(words);
-          const parsed = parseStatement(pageLines);
-          unreadCount += parsed.unread.length;
-          lines.push(...pageLines);
-        }
-        const result = parseStatement(lines);
-        setOutcome({
-          name: file.name,
-          rows: result.rows,
-          unreadCount,
-          totalPages,
-          pagesShown: allowed,
-          opening: result.opening,
-          closing: result.closing,
-          agree: result.agree,
-          diff: result.diff,
-          badRows: result.badRows,
+        // One fresh browser module Worker per attempt, handed to pdf.js as an
+        // explicit PDFWorker({ port }). A blocked worker load poisons pdf.js's
+        // shared worker singleton (it caches the rejected promise and keeps
+        // falling back to a fake worker), so after the network recovers the
+        // retry would never re-fetch the worker script. An isolated worker
+        // per read makes every attempt real and retryable.
+        const worker = new Worker("/pdf.worker.min.mjs", { type: "module" });
+        const pdfWorker = new pdfjs.PDFWorker({ port: worker });
+        let rejectWorkerFailure: (e: Error) => void = () => {};
+        const workerFailure = new Promise<never>((_, reject) => {
+          rejectWorkerFailure = reject;
         });
-        setPhase("done");
-        track("task_complete");
-        fetch("/api/usage/pages", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pages: allowed }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: { pages_remaining?: number } | null) => {
-            if (j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
+        workerFailure.catch(() => {});
+        const onWorkerFailure = () =>
+          rejectWorkerFailure(new Error("worker_load_failed"));
+        worker.addEventListener("error", onWorkerFailure);
+        worker.addEventListener("messageerror", onWorkerFailure);
+        const raceRead = <T,>(p: Promise<T>): Promise<T> =>
+          Promise.race([p, workerFailure]) as Promise<T>;
+        const doc = await raceRead<import("pdfjs-dist").PDFDocumentProxy>(
+          pdfjs.getDocument({ data: buf, worker: pdfWorker }).promise,
+        );
+        try {
+          const totalPages = doc.numPages;
+          const allowed = Math.min(totalPages, remaining === null ? FREE_PAGES : Math.max(0, remaining));
+          const lines: Line[] = [];
+          let unreadCount = 0;
+          for (let i = 1; i <= allowed; i++) {
+            setProgress({ done: i, total: allowed });
+            const page = await raceRead(doc.getPage(i));
+            const content = await raceRead(page.getTextContent());
+            const words = content.items.map((item) => {
+              const tr = "transform" in item ? item.transform : [0, 0, 0, 0, 0, 0];
+              return {
+                str: "str" in item ? item.str : "",
+                x: tr[4],
+                y: tr[5],
+              };
+            });
+            const pageLines = groupLines(words);
+            const parsed = parseStatement(pageLines);
+            unreadCount += parsed.unread.length;
+            lines.push(...pageLines);
+          }
+          const result = parseStatement(lines);
+          setOutcome({
+            name: file.name,
+            rows: result.rows,
+            unreadCount,
+            totalPages,
+            pagesShown: allowed,
+            opening: result.opening,
+            closing: result.closing,
+            agree: result.agree,
+            diff: result.diff,
+            badRows: result.badRows,
+          });
+          setPhase("done");
+          track("task_complete");
+          fetch("/api/usage/pages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pages: allowed }),
           })
-          .catch(() => {});
-        requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest" }));
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j: { pages_remaining?: number } | null) => {
+              if (j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
+            })
+            .catch(() => {});
+          requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest" }));
+        } finally {
+          // Every attempt cleans up its own worker: listeners off, document
+          // and PDFWorker destroyed, browser worker terminated. Nothing of
+          // this attempt survives to poison the next one.
+          worker.removeEventListener("error", onWorkerFailure);
+          worker.removeEventListener("messageerror", onWorkerFailure);
+          try { await (doc as unknown as { destroy(): Promise<void> }).destroy(); } catch {}
+          try { pdfWorker.destroy(); } catch {}
+          worker.terminate();
+        }
       } catch (e) {
         if (isNetworkError(e)) {
           // A failed download of the reader script is not a bad file: keep it
