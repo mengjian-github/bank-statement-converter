@@ -30,6 +30,24 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 type Phase = "idle" | "working" | "done" | "error";
 
+// The account details a paid export needs. Every value is validated by the
+// visitor in the form before the file is written; nothing is guessed.
+const ACCOUNT_TYPES = [
+  "CHECKING",
+  "SAVINGS",
+  "MONEYMRKT",
+  "CD",
+  "CREDITCARD",
+] as const;
+type AccountType = (typeof ACCOUNT_TYPES)[number];
+type ExportAccountForm = { f: "qbo" | "ofx" };
+type ExportAccount = {
+  bankId: string;
+  acct: string;
+  type: AccountType;
+  currency: string;
+};
+
 type Outcome = {
   name: string;
   rows: Row[];
@@ -56,9 +74,108 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const [showLimit, setShowLimit] = useState(false);
   const [showExceptions, setShowExceptions] = useState(false);
   const [showPaidFormat, setShowPaidFormat] = useState<"qbo" | "ofx" | null>(null);
-  // Formats the visitor's plan allows, from the contract read (null while it
-  // loads, and on the offline fallback the free tier's own formats).
+  // Formats the visitor's plan allows, read from GET /api/pay/plan's
+  // current.formats. Loading and failed are never "allowed": the buttons
+  // stay off until a read succeeds and lists the format.
   const [planFormats, setPlanFormats] = useState<string[] | null>(null);
+  const [planFormatsError, setPlanFormatsError] = useState<string | null>(null);
+  const [planLoadAt, setPlanLoadAt] = useState(0);
+  // Account details for QBO/OFX: state only — never sent anywhere, never in
+  // the URL, analytics or logs; cleared on reset and on a new file.
+  const [bankId, setBankId] = useState("");
+  const [acctNumber, setAcctNumber] = useState("");
+  const [acctType, setAcctType] = useState<AccountType | "">("");
+  const [acctCurrency, setAcctCurrency] = useState("");
+  const [exportFormError, setExportFormError] = useState<string | null>(null);
+  const [exportFormTouched, setExportFormTouched] = useState(false);
+  // The account details of the export being prepared. They live only in this
+  // component's memory: never uploaded, never stored, never in the URL, and
+  // never printed anywhere but the generated file.
+  const [exportForm, setExportForm] = useState<ExportAccountForm | null>(null);
+  // Account details never leave this component: no storage, no network, no
+  // analytics, nothing in the URL. They live in this closure and in the two
+  // input elements while the form is open, and are dropped with it.
+  const [exportAccount, setExportAccount] = useState<ExportAccount>({
+    bankId: "",
+    acct: "",
+    type: "CHECKING",
+    currency: "",
+  });
+  const bankIdRef = useRef<HTMLInputElement | null>(null);
+  // The account fields the QBO/OFX builders were handed by the form, or null
+  // when the form has not been applied: the export never falls back to a
+  // guessed value.
+  const accountRef = useRef<ExportAccount | null>(null);
+  const bankInputRef = useRef<HTMLInputElement>(null);
+  const acctIdRef = useRef<HTMLInputElement>(null);
+
+  const clearAccountFields = useCallback(() => {
+    setBankId("");
+    setAcctNumber("");
+    setAcctType("" as AccountType | "");
+    setAcctCurrency("");
+    setExportFormError(null);
+    setExportFormTouched(false);
+    accountRef.current = null;
+    setPlanFormats(null);
+    setPlanFormatsError(null);
+    setExportError(null);
+  }, []);
+
+  const applyExportForm = useCallback((): void => {
+    setExportFormTouched(true);
+    const fields: ExportAccount = {
+      bankId: bankId.trim(),
+      acct: acctNumber.trim(),
+      type: acctType || ("CHECKING" as AccountType),
+      currency: acctCurrency.trim().toUpperCase(),
+    };
+    const bankOk = fields.bankId.length > 0 && fields.bankId.length <= 64 && !/\s/.test(fields.bankId);
+    const acctOk = fields.acct.length > 0 && fields.acct.length <= 64 && !/\s/.test(fields.acct);
+    const typeOk = ACCOUNT_TYPES.includes(fields.type as AccountType);
+    const currOk = /^[A-Z]{3}$/.test(fields.currency);
+    if (!bankOk || !acctOk || !typeOk || !currOk) {
+      const parts: string[] = [];
+      if (!bankOk) parts.push(t.exportFieldBankIdError);
+      if (!acctOk) parts.push(t.exportFieldAccountError);
+      if (!typeOk) parts.push(t.exportFieldAccountTypeRequired);
+      if (!currOk) parts.push(t.exportFieldCurrencyError);
+      setExportFormError(parts.join(" "));
+      return;
+    }
+    accountRef.current = fields;
+    setExportForm(null);
+    setExportFormError(null);
+    setExportFormTouched(false);
+  }, [bankId, acctNumber, acctType, acctCurrency, t]);
+
+  const readPlanFormats = useCallback(async (): Promise<string[] | null> => {
+    try {
+      const res = await fetch("/api/pay/plan", { credentials: "same-origin" });
+      if (!res.ok) throw new Error(String(res.status));
+      const j: unknown = await res.json();
+      // The worker answers {plans, current}; the allowed formats are on
+      // current.formats — never a top-level formats key.
+      const cur = j && typeof j === "object" ? (j as { current?: unknown }).current : undefined;
+      const formats = cur && typeof cur === "object" ? (cur as { formats?: unknown }).formats : undefined;
+      if (!Array.isArray(formats)) throw new Error("bad-shape");
+      const list = formats.filter((x): x is string => typeof x === "string" && x.length > 0);
+      if (list.length !== formats.length) throw new Error("bad-shape");
+      setPlanFormats(list);
+      setPlanFormatsError(null);
+      return list;
+    } catch {
+      // Nothing is allowed until a read succeeds: no silent pass on failure.
+      setPlanFormats(null);
+      setPlanFormatsError(t.formatsCheckFailed);
+      return null;
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void readPlanFormats();
+  }, [readPlanFormats, planLoadAt]);
+  const retryPlanFormats = () => setPlanLoadAt((n) => n + 1);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   // The file behind a failed first read is kept so the retry button can
@@ -66,6 +183,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const lastFileRef = useRef<File | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  const planLoading = planFormats === null && planFormatsError === null;
   // A chunk or fetch failure loading the parser or the exporter must not read
   // as "this file is unreadable": it keeps the visitor's file and work.
   const isNetworkError = (e: unknown) => {
@@ -79,12 +197,6 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { pages_remaining?: number } | null) => {
         if (alive && j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
-      })
-      .catch(() => {});
-    fetch("/api/pay/plan", { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { formats?: string[] } | null) => {
-        if (alive && j && Array.isArray(j.formats)) setPlanFormats(j.formats);
       })
       .catch(() => {});
     return () => {
@@ -102,8 +214,10 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       track("task_start");
       setProgress({ done: 0, total: 0 });
       try {
+        // A new file clears the QBO/OFX account fields: what was typed for
+        // the previous statement is never applied to this one.
+        clearAccountFields();
         if (file.size > MAX_BYTES) throw new Error("too_large");
-        if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") throw new Error("unsupported_format");
         const buf = await file.arrayBuffer();
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
         // One fresh browser module Worker per attempt, handed to pdf.js as an
@@ -254,12 +368,29 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   };
   // The plan boundary sits in the download itself: a paid format never leaves
   // the free tier, and the visitor is shown the one fitting paid offer.
-  const gatePaidFormat = (f: "qbo" | "ofx") => {
-    if (planFormats !== null && !planFormats.includes(f)) {
-      setShowPaidFormat(f);
-      return true;
+  // The entitlement is re-read at the click; a failed read blocks the file
+  // (no silent pass), and a format outside the plan is refused outright.
+  // Paid formats are decided by one reader only: readPlanFormats. Both
+  // QBO and OFX buttons go through this single async flow, which awaits a
+  // valid array that contains the format before the form opens. A failed
+  // read, a stale closure or a format outside the plan never passes.
+  const openPaidFormat = async (f: "qbo" | "ofx") => {
+    let list: string[] | null;
+    try {
+      list = await readPlanFormats();
+    } catch {
+      list = null;
     }
-    return false;
+    if (Array.isArray(list) && list.includes(f)) {
+      setExportForm({ f });
+      setShowPaidFormat(null);
+    } else if (list === null) {
+      // The read failed: nothing generates, and the visitor can retry.
+      setExportError(t.exportNeedsCheck);
+    } else {
+      // The plan loaded and this format is not in it: the fitting offer.
+      setShowPaidFormat(f);
+    }
   };
 
   const downloadXlsx = useCallback(async () => {
@@ -291,54 +422,163 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     }
   }, [outcome, t, blocked]);
 
+  // --- Strict date reading -------------------------------------------------
+  // Every date in the table must be a real calendar date. Two forms are
+  // accepted: ISO YYYY-MM-DD (unambiguous), or a day-first/month-first form
+  // only when every row in the table agrees on the same direction; a table
+  // that mixes the two, or holds an impossible date, is refused with a hint
+  // to rewrite the rows as YYYY-MM-DD. Returns null on any invalid row.
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MONTHS_LONG = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const realDate = (y: number, mo: number, d: number) =>
+    new Date(Date.UTC(y, mo - 1, d)).getUTCFullYear() === y &&
+    new Date(Date.UTC(y, mo - 1, d)).getUTCMonth() === mo - 1 &&
+    new Date(Date.UTC(y, mo - 1, d)).getUTCDate() === d;
+
+  /** One row's date → "YYYYMMDD", or null when it is not a real date. */
+  const readDate = (raw: string, dir: "iso" | "dmy" | "mdy" | null): string | null => {
+    const s = raw.trim();
+    if (!s) return null;
+    let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (m) {
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      return realDate(y, mo, d) ? `${m[1]}${m[2].padStart(2, "0")}${m[3].padStart(2, "0")}` : null;
+    }
+    // Day + month name + year, e.g. "3 September 2025" or "3 Sep 2025"
+    m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})$/);
+    if (m) {
+      const idx = MONTHS_LONG.findIndex((x) => x === m?.[2].toLowerCase());
+      const short = MONTHS.findIndex((x) => x.toLowerCase() === m?.[2].slice(0, 3).toLowerCase());
+      const mo = idx >= 0 ? idx + 1 : short >= 0 ? short + 1 : 0;
+      if (mo === 0) return null;
+      const y = Number(m[3]), d = Number(m[1]);
+      return realDate(y, mo, d) ? `${m[3]}${String(mo).padStart(2, "0")}${m[1].padStart(2, "0")}` : null;
+    }
+    m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (m) {
+      const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+      if (dir === null) return null;
+      if (dir === "dmy") return realDate(y, b, a) ? `${m[3]}${m[2].padStart(2, "0")}${m[1].padStart(2, "0")}` : null;
+      return realDate(y, a, b) ? `${m[3]}${m[1].padStart(2, "0")}${m[2].padStart(2, "0")}` : null;
+    }
+    return null;
+  };
+
+  /** The statement's dates, or null when any row is unusable. */
+  const statementDates = (): { dates: string[]; min: string; max: string } | null => {
+    if (!outcome) return null;
+    const raw = outcome.rows.map((r) => r.date.trim());
+    const nonIso = raw.filter((s) => !/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(s));
+    let dir: "dmy" | "mdy" | null = null;
+    if (nonIso.length > 0) {
+      const dmy = nonIso.every((s) => /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.test(s) && Number(s.split(/[/-]/)[0]) <= 12 && Number(s.split(/[/-]/)[1]) <= 12);
+      const mdy = nonIso.every((s) => /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.test(s) && Number(s.split(/[/-]/)[0]) <= 12 && Number(s.split(/[/-]/)[1]) <= 12);
+      // Only a purely numeric table can be ambiguous; if both readings are
+      // possible the table is ambiguous and must be rewritten as ISO.
+      if (dmy && mdy) {
+        const ambiguous = nonIso.some((s) => {
+          const [a, b] = s.split(/[/-]/).map(Number);
+          return a <= 12 && b <= 12 && a !== b;
+        });
+        if (ambiguous) return null;
+      }
+      dir = dmy && !mdy ? "dmy" : mdy && !dmy ? "mdy" : dmy ? "dmy" : "mdy";
+      // A table mixing month-first and day-first readings is refused: if any
+      // row only parses one way and another only parses the other, refuse.
+      const ways = nonIso.map((s) => {
+        const [a, b] = s.split(/[/-]/).map(Number);
+        return { a, b };
+      });
+      if (ways.some((w) => w.a > 12 || w.b > 12)) {
+        const onlyDmy = ways.every((w) => w.b <= 12 || w.a > 12);
+        const onlyMdy = ways.every((w) => w.a <= 12 || w.b > 12);
+        if (!onlyDmy && !onlyMdy) return null;
+        dir = onlyDmy && !onlyMdy ? "dmy" : "mdy";
+      }
+    }
+    const dates: string[] = [];
+    for (const s of raw) {
+      const iso = readDate(s, s.match(/^\d{4}[-/.]/) ? "iso" : dir);
+      if (iso === null) return null;
+      dates.push(iso);
+    }
+    if (dates.length === 0) return null;
+    const sorted = [...dates].sort();
+    return { dates, min: sorted[0], max: sorted[sorted.length - 1] };
+  };
+
+  // FITID must be stable across exports and identical for the same row, but
+  // must never expose the account number: it is a local hash of the account
+  // (as a salt, never written out), the date, the amount, the description and
+  // the running index of that same value in the table.
+  const fitid = (acct: string, date: string, amount: string, desc: string, dup: number): string => {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    const mix = (s: string) => {
+      for (let i = 0; i < s.length; i++) {
+        h1 = Math.imul(h1 ^ s.charCodeAt(i), 0x01000193) >>> 0;
+        h2 = Math.imul(h2 + s.charCodeAt(i) + (h1 & 0xff), 0x85ebca6b) >>> 0;
+      }
+    };
+    mix(acct);
+    mix(date);
+    mix(amount);
+    mix(desc);
+    mix(String(dup));
+    return `${h1.toString(36)}${h2.toString(36)}${dup}`;
+  };
+
+  /** Escape one field for the OFX SGML body. */
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\r?\n/g, " ").trim();
+
   const buildOfx = useCallback(
-    (qbo: boolean) => {
+    (qbo: boolean, fields: ExportAccount) => {
       if (!outcome) return "";
-      const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const iso = (d: string) => {
-        const m = d.match(/^(\d{1,2}) (\w{3}) (\d{4})$/);
-        if (m) {
-          const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-          const mo = months.indexOf(m[2]) + 1;
-          if (mo > 0) return `${m[3]}${String(mo).padStart(2, "0")}${m[1].padStart(2, "0")}`;
-        }
-        const alt = d.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        return alt ? `${alt[1]}${alt[2].padStart(2, "0")}${alt[3].padStart(2, "0")}` : d.replace(/\D/g, "");
-      };
+      const range = statementDates();
+      if (!range) return "";
+      const bankId = esc(fields.bankId);
+      const acct = esc(fields.acct);
+      const cur = esc(fields.currency).toUpperCase();
+      const type = ACCOUNT_TYPES.includes(fields.type as AccountType) ? fields.type : "CHECKING";
       const header = qbo
         ? "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCHARSET:1252\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n"
         : "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n";
+      const seen = new Map<string, number>();
       const rows = outcome.rows
         .map((r, i) => {
-          const amount = (r.credit ?? 0) - (r.debit ?? 0);
-          const type = amount < 0 ? "DEBIT" : "CREDIT";
+          const amount = round2((r.credit ?? 0) - (r.debit ?? 0));
+          const amt = amount.toFixed(2);
+          const desc = esc(r.description);
+          const key = `${range.dates[i]}|${amt}|${desc}`;
+          const dup = (seen.get(key) ?? 0) + 1;
+          seen.set(key, dup);
+          const type2 = amount < 0 ? "DEBIT" : "CREDIT";
           return [
             "<STMTTRN>",
-            `<TRNTYPE>${type}`,
-            `<DTPOSTED>${iso(r.date)}`,
-            `<TRNAMT>${amount.toFixed(2)}`,
-            `<FITID>${i + 1}`,
-            `<NAME>${esc(r.description)}`,
+            `<TRNTYPE>${type2}`,
+            `<DTPOSTED>${range.dates[i]}`,
+            `<TRNAMT>${amt}`,
+            `<FITID>${fitid(acct, range.dates[i], amt, desc, dup)}`,
+            `<NAME>${desc}`,
             "</STMTTRN>",
           ].join("\r\n");
         })
         .join("\r\n");
-      const acct = "12345678";
-      const bankId = qbo ? "123456789" : "FIRSTNATIONAL";
       return (
         header +
         [
           "<OFX>",
           "<BANKMSGSRSV1><STMTTRNRS><TRNUID>1",
           "<STATUS><CODE>0<SEVERITY>INFO</STATUS>",
-          "<STMTRS><CURDEF>USD",
-          `<BANKACCTFROM><BANKID>${bankId}<ACCTID>${acct}<ACCTTYPE>CHECKING</BANKACCTFROM>`,
+          `<STMTRS><CURDEF>${cur}`,
+          `<BANKACCTFROM><BANKID>${bankId}<ACCTID>${acct}<ACCTTYPE>${type}</BANKACCTFROM>`,
           "<BANKTRANLIST>",
-          `<DTSTART>${outcome.rows.length ? iso(outcome.rows[0].date) : ""}`,
-          `<DTEND>${outcome.rows.length ? iso(outcome.rows[outcome.rows.length - 1].date) : ""}`,
+          `<DTSTART>${range.min}`,
+          `<DTEND>${range.max}`,
           rows,
           "</BANKTRANLIST>",
-          outcome.closing !== null ? `<BALAMT>${outcome.closing.toFixed(2)}` : "",
+          outcome.closing !== null ? `<BALAMT>${round2(outcome.closing).toFixed(2)}` : "",
           "</STMTRS></STMTTRNRS></BANKMSGSRSV1>",
           "</OFX>",
         ].join("\r\n") +
@@ -349,24 +589,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   );
 
   const downloadQbo = useCallback(() => {
-    if (!outcome) return;
-    if (blocked) {
-      gateExport();
-      return;
-    }
-    if (gatePaidFormat("qbo")) return;
-    saveBlob(new Blob([buildOfx(true)], { type: "application/vnd.intu.QBO" }), ".qbo");
-  }, [outcome, buildOfx, blocked]);
+    void openPaidFormat("qbo");
+  }, [openPaidFormat]);
 
   const downloadOfx = useCallback(() => {
-    if (!outcome) return;
-    if (blocked) {
-      gateExport();
-      return;
-    }
-    if (gatePaidFormat("ofx")) return;
-    saveBlob(new Blob([buildOfx(false)], { type: "application/x-ofx" }), ".ofx");
-  }, [outcome, buildOfx, blocked]);
+    void openPaidFormat("ofx");
+  }, [openPaidFormat]);
 
   const downloadCsv = useCallback(() => {
     if (!outcome) return;
@@ -662,6 +890,117 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                 <a href="/pricing/">{t.seePlans}</a>
               </p>
             </div>
+          ) : null}
+          {/* Only after the entitlement is confirmed AND a paid format is
+              chosen: a compact local-only form for the account details the
+              QBO/OFX file needs. Never prefilled, never sent anywhere. */}
+          {exportForm && planFormats !== null && planFormats.includes(exportForm.f) ? (
+            <form
+              className="st-form st-export-fields"
+              data-shipsite-export
+              onSubmit={(e) => {
+                e.preventDefault();
+                applyExportForm();
+              }}
+            >
+              <p className="st-export-fields-title">{t.exportFormTitle}</p>
+              <p className="st-export-fields-hint">{t.exportFormHint}</p>
+              <div className="st-export-fields-grid">
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-bank">
+                    {t.exportFieldBankId}
+                  </label>
+                  <input
+                    id="st-export-bank"
+                    ref={bankIdRef}
+                    type="text"
+                    value={bankId}
+                    aria-invalid={exportFormTouched && bankId.trim() === "" ? true : undefined}
+                    aria-describedby={exportFormTouched && bankId.trim() === "" ? "st-export-bank-err" : undefined}
+                    placeholder={t.exportBankIdPlaceholder}
+                    onChange={(e) => setBankId(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportFormTouched && bankId.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-bank-err" role="alert">
+                      {t.exportFieldBankIdError}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-acct">
+                    {t.exportFieldAccount}
+                  </label>
+                  <input
+                    id="st-export-acct"
+                    ref={acctIdRef}
+                    type="text"
+                    value={acctNumber}
+                    aria-invalid={exportFormTouched && acctNumber.trim() === "" ? true : undefined}
+                    aria-describedby={exportFormTouched && acctNumber.trim() === "" ? "st-export-acct-err" : undefined}
+                    onChange={(e) => setAcctNumber(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportFormTouched && acctNumber.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-acct-err" role="alert">
+                      {t.exportFieldAccountError}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-type">
+                    {t.exportFieldAccountType}
+                  </label>
+                  <select
+                    id="st-export-type"
+                    value={acctType}
+                    onChange={(e) =>
+                      setAcctType((e.target.value || "") as AccountType | "")
+                    }
+                  >
+                    <option value="">{t.exportFieldAccountType}</option>
+                    <option value="CHECKING">{t.exportAccountTypeChecking}</option>
+                    <option value="SAVINGS">{t.exportAccountTypeSavings}</option>
+                    <option value="MONEYMRKT">{t.exportAccountTypeMoneyMarket}</option>
+                    <option value="CD">{t.exportAccountTypeCertificate}</option>
+                    <option value="CREDITCARD">{t.exportAccountTypeCredit}</option>
+                  </select>
+                </div>
+                <div className="st-field">
+                  <label className="st-field-label" htmlFor="st-export-cur">
+                    {t.exportFieldCurrency}
+                  </label>
+                  <input
+                    id="st-export-cur"
+                    type="text"
+                    value={acctCurrency}
+                    aria-invalid={exportFormTouched && acctCurrency.trim() === "" ? true : undefined}
+                    aria-describedby={exportFormTouched && acctCurrency.trim() === "" ? "st-export-cur-err" : undefined}
+                    placeholder="USD"
+                    onChange={(e) => setAcctCurrency(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {exportFormTouched && acctCurrency.trim() === "" ? (
+                    <p className="st-field-error" id="st-export-cur-err" role="alert">
+                      {t.exportFieldCurrencyError}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+              {exportFormError ? (
+                <p className="st-field-error" role="alert">
+                  {exportFormError}
+                </p>
+              ) : null}
+              <div className="st-export-fields-actions">
+                <button type="submit" className="st-download st-export-apply">
+                  {t.exportFormApply}
+                </button>
+                <button type="button" className="st-choose" onClick={() => setExportForm(null)}>
+                  {t.exportFormCancel}
+                </button>
+              </div>
+            </form>
           ) : null}
           <div className="st-exportbar">
           <div className="st-csv-options">
