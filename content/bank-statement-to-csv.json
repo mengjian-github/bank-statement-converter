@@ -180,7 +180,7 @@
     {
       "id": "text-layer",
       "title": "Text-layer PDFs only",
-      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it: OCR is not applied, so no transaction rows or balance check are produced."
+      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it: OCR is not applied, so no transaction rows or balance check are produced. When a Wells Fargo download is the one in hand, the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide walks through that bank's statement layout and checks, and the rows this tool produces are the file [bank statement to quickbooks](/bank-statement-to-quickbooks/) imports."
     },
     {
       "id": "privacy",

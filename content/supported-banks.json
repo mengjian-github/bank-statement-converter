@@ -18,7 +18,7 @@
     {
       "id": "how-it-reads",
       "title": "How a bank becomes \"supported\"",
-      "body": "There is no per-bank integration to maintain: the converter reads the text layer of any well-formed statement PDF, so a bank is supported when it issues downloadable PDF statements — which all the major banks do. Parsing runs in your browser, so your statements never leave your device; the details are on the [privacy](/privacy/) page."
+      "body": "There is no per-bank integration to maintain: the converter reads the text layer of any well-formed statement PDF, so a bank is supported when it issues downloadable PDF statements — which all the major banks do. Parsing runs in your browser, so your statements never leave your device; the details are on the [privacy](/privacy/) page. The Wells Fargo download is walked through in the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide, and whatever the bank, the rows land in the format the [bank statement to quickbooks](/bank-statement-to-quickbooks/) import expects."
     },
     {
       "id": "bank-converter-pages",

@@ -25,7 +25,7 @@
         },
         {
           "title": "Which PDFs it reads",
-          "body": "It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page."
+          "body": "It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page, with the Wells Fargo download walked through in the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide."
         },
         {
           "title": "Credit card statements too",

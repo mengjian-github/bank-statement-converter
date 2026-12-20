@@ -149,7 +149,7 @@
     {
       "id": "to-quickbooks",
       "title": "The same rows in QuickBooks",
-      "body": "The converter keeps the debit and credit columns side by side, which is the layout a QuickBooks import maps one field at a time. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them."
+      "body": "The converter keeps the debit and credit columns side by side, which is the layout a QuickBooks import maps one field at a time. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them. The same export set up for QuickBooks Online has its own guide: [bank statement to quickbooks](/bank-statement-to-quickbooks/), step by step."
     },
     {
       "id": "limits",
