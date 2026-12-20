@@ -1070,6 +1070,15 @@ p.ss-lead {
 #methods .ss-points[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #methods .ss-points[data-columns="3"] .ss-point { font-size: 0.9rem; }
 
+/* An odd item left alone in the last row of a point list in its two-column
+   mode spans the row instead of leaving the second column empty (the same
+   rule .ss-cards applies with data-odd). Two-column mode is the frame's
+   container band below 56rem and the #methods reading-measure override. */
+@container (min-width: 36rem) and (max-width: 55.99rem) {
+  .ss-points:is([data-columns="2"], [data-columns="3"]) > li:nth-child(odd):last-child { grid-column: 1 / -1; }
+}
+#methods .ss-points[data-columns="3"] > li:nth-child(odd):last-child { grid-column: 1 / -1; }
+
 @media (max-width: 640px) {
   .st-plans {
     grid-template-columns: 1fr;
