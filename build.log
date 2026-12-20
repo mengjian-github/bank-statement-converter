@@ -12,21 +12,21 @@ emit-static-assets: 1 cached file (/__shipsite/static/recipe.f0b2d5f6e251b995.cs
 > next build
 
 ▲ Next.js 16.4.5 (Turbopack)
-✓ Running next.config.ts took 28ms
+✓ Running next.config.ts took 40ms
 ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
 - Experiments (use with caution):
   · cpus: 2
 
   Creating an optimized production build ...
-✓ Compiled successfully in 3.2s
+✓ Compiled successfully in 4.7s
   Running TypeScript ...
-  Finished TypeScript in 3.3s ...
+  Finished TypeScript in 5.3s ...
   Collecting page data using 2 workers ...
   Generating static pages using 2 workers (0/26) ...
   Generating static pages using 2 workers (6/26) 
   Generating static pages using 2 workers (12/26) 
   Generating static pages using 2 workers (19/26) 
-✓ Generating static pages using 2 workers (26/26) in 564ms
+✓ Generating static pages using 2 workers (26/26) in 711ms
   Finalizing page optimization ...
 
 Route (app)
