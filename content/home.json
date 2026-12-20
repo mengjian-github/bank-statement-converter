@@ -126,6 +126,11 @@
       }
     },
     {
+      "id": "to-quickbooks",
+      "title": "The same rows in QuickBooks",
+      "body": "The debit and credit columns stay separate in every export, which is what a QuickBooks import maps one field at a time. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes the downloaded rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them."
+    },
+    {
       "id": "methods",
       "title": "Three ways to turn a statement into a spreadsheet",
       "body": "There are three routes, and they trade your time against your data:",

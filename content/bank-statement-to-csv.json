@@ -135,6 +135,11 @@
       "body": "The CSV is UTF-8, which preserves accented names and non-Latin text in statement descriptions. **UTF-8 with BOM** is the default because Excel uses the marker to recognize the encoding when the file is opened directly. Choose plain UTF-8 when an importer specifies that it does not want a byte-order mark. The delimiter and encoding selectors sit beside the download button, so changing either one does not require parsing the PDF again."
     },
     {
+      "id": "to-quickbooks",
+      "title": "The same CSV in QuickBooks",
+      "body": "QuickBooks Online takes this CSV one field at a time, which is why the date, description, debit, credit and balance columns are kept separate here. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what to confirm in the import preview before you load them."
+    },
+    {
       "id": "import",
       "title": "Importing the CSV",
       "body": "Once downloaded, the CSV opens directly in the tools below.",

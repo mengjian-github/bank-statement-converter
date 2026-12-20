@@ -147,6 +147,11 @@
       "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row. The layout rules differ by bank, so the per-bank guides go deeper: [chase bank statement to excel](/chase-bank-statement-to-excel/) covers the Chase statement's own column layout."
     },
     {
+      "id": "to-quickbooks",
+      "title": "The same rows in QuickBooks",
+      "body": "The converter keeps the debit and credit columns side by side, which is the layout a QuickBooks import maps one field at a time. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them."
+    },
+    {
       "id": "limits",
       "title": "What the converter reads — and what it doesn't",
       "body": "The converter parses PDFs with a text layer — the kind your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here.",
