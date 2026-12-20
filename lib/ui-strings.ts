@@ -34,6 +34,9 @@ const primary = {
   errorFormat: "This file could not be opened as a PDF. Check that it is a bank or card statement in PDF format.",
   errorNoText: "No selectable text found. A scan or photo cannot be read in the browser — the paid pack reads scanned statements.",
   errorUnreadable: "The PDF could not be read. Try the original file your bank sent you.",
+  errorNetwork: "The statement reader could not finish loading — check your internet connection and try again. Your file is kept.",
+  exportRetry: "The Excel export could not load. Check your internet connection, then press Download Excel (.xlsx) again.",
+  retryConvert: "Try again",
 
   // Result
   rowsLabel: "{count} rows",

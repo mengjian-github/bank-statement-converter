@@ -61,6 +61,17 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const [planFormats, setPlanFormats] = useState<string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  // The file behind a failed first read is kept so the retry button can
+  // re-run it without asking the visitor to pick it again.
+  const lastFileRef = useRef<File | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  // A chunk or fetch failure loading the parser or the exporter must not read
+  // as "this file is unreadable": it keeps the visitor's file and work.
+  const isNetworkError = (e: unknown) => {
+    const s = `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? String(e)}`;
+    return /ChunkLoadError|Loading chunk|Failed to fetch|NetworkError|Load failed|dynamically imported module|fetch failed/i.test(s);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -84,6 +95,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const convert = useCallback(
     async (file: File) => {
       setFileName(file.name);
+      lastFileRef.current = file;
       setShowLimit(false);
       setError(null);
       setPhase("working");
@@ -141,13 +153,22 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           .catch(() => {});
         requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest" }));
       } catch (e) {
-        setError(
-          e instanceof Error && e.message === "too_large"
-            ? t.errorTooLarge
-            : e instanceof Error && e.message === "unsupported_format"
-              ? t.errorFormat
-              : t.errorUnreadable,
-        );
+        if (isNetworkError(e)) {
+          // A failed download of the reader script is not a bad file: keep it
+          // and offer the retry button. Usage is charged only on success.
+          setError(t.errorNetwork);
+        } else {
+          setError(
+            e instanceof Error && e.message === "too_large"
+              ? t.errorTooLarge
+              : e instanceof Error && e.message === "unsupported_format"
+                ? t.errorFormat
+                : t.errorUnreadable,
+          );
+          if (!(e instanceof Error && (e.message === "too_large" || e.message === "unsupported_format"))) {
+            lastFileRef.current = null;
+          }
+        }
         setPhase("error");
         track("task_error");
       }
@@ -213,16 +234,27 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       gateExport();
       return;
     }
-    const XLSX = await import("xlsx");
-    const aoa: (string | number | null)[][] = [
-      [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance],
-      ...outcome.rows.map((r) => [r.date, r.description, r.debit, r.credit, r.balance]),
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Statement");
-    const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
-    saveBlob(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), ".xlsx");
+    setExportError(null);
+    try {
+      const XLSX = await import("xlsx");
+      const aoa: (string | number | null)[][] = [
+        [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance],
+        ...outcome.rows.map((r) => [r.date, r.description, r.debit, r.credit, r.balance]),
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Statement");
+      const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+      saveBlob(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), ".xlsx");
+    } catch (e) {
+      if (isNetworkError(e)) {
+        // A failed download of the exporter chunk keeps the statement, the
+        // table and every edit; pressing Download Excel again retries it.
+        setExportError(t.exportRetry);
+        return;
+      }
+      throw e;
+    }
   }, [outcome, t, blocked]);
 
   const buildOfx = useCallback(
@@ -442,6 +474,15 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             {error}
           </p>
         ) : null}
+        {error === t.errorNetwork && lastFileRef.current ? (
+          <button
+            type="button"
+            className="st-choose"
+            onClick={() => lastFileRef.current && convert(lastFileRef.current)}
+          >
+            {t.retryConvert}
+          </button>
+        ) : null}
       </div>
 
       {outcome ? (
@@ -628,6 +669,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               {t.downloadOfx}
             </button>
           </div>
+          {exportError ? (
+            <p className="st-error" role="alert">
+              {exportError}
+            </p>
+          ) : null}
           </div>
         </div>
       ) : null}
