@@ -95,18 +95,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // Account details never leave this component: no storage, no network, no
   // analytics, nothing in the URL. They live in this closure and in the two
   // input elements while the form is open, and are dropped with it.
-  const [exportAccount, setExportAccount] = useState<ExportAccount>({
-    bankId: "",
-    acct: "",
-    type: "CHECKING",
-    currency: "",
-  });
+  const seq=useRef(0), reads=useRef(0);
   const bankIdRef = useRef<HTMLInputElement | null>(null);
-  // The account fields the QBO/OFX builders were handed by the form, or null
-  // when the form has not been applied: the export never falls back to a
-  // guessed value.
-  const accountRef = useRef<ExportAccount | null>(null);
-  const bankInputRef = useRef<HTMLInputElement>(null);
   const acctIdRef = useRef<HTMLInputElement>(null);
 
   const clearAccountFields = useCallback(() => {
@@ -116,41 +106,31 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     setAcctCurrency("");
     setExportFormError(null);
     setExportFormTouched(false);
-    accountRef.current = null;
-    setPlanFormats(null);
-    setPlanFormatsError(null);
+    ++seq.current;setExportForm(null);setShowPaidFormat(null);
     setExportError(null);
   }, []);
 
-  const applyExportForm = useCallback((): void => {
+  const applyExportForm=async()=>{
+    if(!outcome||!exportForm)return;
+    if(blocked){gateExport();return}
     setExportFormTouched(true);
-    const fields: ExportAccount = {
-      bankId: bankId.trim(),
-      acct: acctNumber.trim(),
-      type: acctType || ("CHECKING" as AccountType),
-      currency: acctCurrency.trim().toUpperCase(),
-    };
-    const bankOk = fields.bankId.length > 0 && fields.bankId.length <= 64 && !/\s/.test(fields.bankId);
-    const acctOk = fields.acct.length > 0 && fields.acct.length <= 64 && !/\s/.test(fields.acct);
-    const typeOk = ACCOUNT_TYPES.includes(fields.type as AccountType);
-    const currOk = /^[A-Z]{3}$/.test(fields.currency);
-    if (!bankOk || !acctOk || !typeOk || !currOk) {
-      const parts: string[] = [];
-      if (!bankOk) parts.push(t.exportFieldBankIdError);
-      if (!acctOk) parts.push(t.exportFieldAccountError);
-      if (!typeOk) parts.push(t.exportFieldAccountTypeRequired);
-      if (!currOk) parts.push(t.exportFieldCurrencyError);
-      setExportFormError(parts.join(" "));
-      return;
-    }
-    accountRef.current = fields;
-    setExportForm(null);
-    setExportFormError(null);
-    setExportFormTouched(false);
-  }, [bankId, acctNumber, acctType, acctCurrency, t]);
+    const b=bankId.trim(),a=acctNumber.trim(),c=acctCurrency.trim().toUpperCase();
+    const id=(s:string)=>/^[A-Za-z0-9_.-]{1,64}$/.test(s)&&/[A-Za-z0-9]/.test(s);
+    if(!b||!a||!c)return setExportFormError(null);
+    if(!id(b))return setExportFormError(t.exportFieldBankIdError);
+    if(!id(a))return setExportFormError(t.exportFieldAccountError);
+    if(!acctType||!ACCOUNT_TYPES.includes(acctType))return setExportFormError(t.exportFieldAccountTypeRequired);
+    if(!/^[A-Z]{3}$/.test(c))return setExportFormError(t.exportFieldCurrencyError);
+    const {f}=exportForm;
+    if(!await allowed(f))return;
+    const body=buildOfx(f==="qbo",{bankId:b,acct:a,type:acctType,currency:c});
+    if(!body)return setExportFormError(t.exportDateRangeError);
+    saveBlob(new Blob([body],{type:f==="qbo"?"application/vnd.intu.QBO":"application/x-ofx"}),"."+f);
+    clearAccountFields();
+  };
 
   const readPlanFormats = useCallback(async (): Promise<string[] | null> => {
-    try {
+    const n=++reads.current;try{
       const res = await fetch("/api/pay/plan", { credentials: "same-origin" });
       if (!res.ok) throw new Error(String(res.status));
       const j: unknown = await res.json();
@@ -160,13 +140,13 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       const formats = cur && typeof cur === "object" ? (cur as { formats?: unknown }).formats : undefined;
       if (!Array.isArray(formats)) throw new Error("bad-shape");
       const list = formats.filter((x): x is string => typeof x === "string" && x.length > 0);
-      if (list.length !== formats.length) throw new Error("bad-shape");
-      setPlanFormats(list);
+      if(!list.length||list.length!==formats.length)throw new Error("bad-shape");
+      if(n!==reads.current)return null;setPlanFormats(list);
       setPlanFormatsError(null);
       return list;
     } catch {
       // Nothing is allowed until a read succeeds: no silent pass on failure.
-      setPlanFormats(null);
+      if(n!==reads.current)return null;setPlanFormats(null);
       setPlanFormatsError(t.formatsCheckFailed);
       return null;
     }
@@ -328,7 +308,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // so the visitor can fix a misread figure before the workbook leaves the page.
   const updateRow = useCallback(
     (index: number, field: "date" | "description" | "debit" | "credit" | "balance", raw: string) => {
-      setOutcome((prev) => {
+      ++seq.current;setOutcome((prev)=>{
         if (!prev) return prev;
         const rows = prev.rows.map((r, i) => {
           if (i !== index) return r;
@@ -374,23 +354,16 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // QBO and OFX buttons go through this single async flow, which awaits a
   // valid array that contains the format before the form opens. A failed
   // read, a stale closure or a format outside the plan never passes.
-  const openPaidFormat = async (f: "qbo" | "ofx") => {
-    let list: string[] | null;
-    try {
-      list = await readPlanFormats();
-    } catch {
-      list = null;
-    }
-    if (Array.isArray(list) && list.includes(f)) {
-      setExportForm({ f });
-      setShowPaidFormat(null);
-    } else if (list === null) {
-      // The read failed: nothing generates, and the visitor can retry.
-      setExportError(t.exportNeedsCheck);
-    } else {
-      // The plan loaded and this format is not in it: the fitting offer.
-      setShowPaidFormat(f);
-    }
+  const allowed=async(f:ExportAccountForm["f"])=>{
+    const n=++seq.current;
+    const list=await readPlanFormats();
+    if(n!==seq.current||!list)return false;
+    if(!list.includes(f)){clearAccountFields();setShowPaidFormat(f);return false}
+    setShowPaidFormat(null);return true;
+  };
+  const openPaidFormat=async(f:ExportAccountForm["f"])=>{
+    if(blocked)return gateExport();
+    if(await allowed(f)){setExportFormTouched(false);setExportFormError(null);setExportForm({f});requestAnimationFrame(()=>bankIdRef.current?.scrollIntoView({block:"center"}))}
   };
 
   const downloadXlsx = useCallback(async () => {
@@ -448,7 +421,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})$/);
     if (m) {
       const idx = MONTHS_LONG.findIndex((x) => x === m?.[2].toLowerCase());
-      const short = MONTHS.findIndex((x) => x.toLowerCase() === m?.[2].slice(0, 3).toLowerCase());
+      const short=MONTHS.findIndex(x=>x.toLowerCase()===m?.[2].toLowerCase());
       const mo = idx >= 0 ? idx + 1 : short >= 0 ? short + 1 : 0;
       if (mo === 0) return null;
       const y = Number(m[3]), d = Number(m[1]);
@@ -468,33 +441,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   const statementDates = (): { dates: string[]; min: string; max: string } | null => {
     if (!outcome) return null;
     const raw = outcome.rows.map((r) => r.date.trim());
-    const nonIso = raw.filter((s) => !/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(s));
-    let dir: "dmy" | "mdy" | null = null;
-    if (nonIso.length > 0) {
-      const dmy = nonIso.every((s) => /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.test(s) && Number(s.split(/[/-]/)[0]) <= 12 && Number(s.split(/[/-]/)[1]) <= 12);
-      const mdy = nonIso.every((s) => /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.test(s) && Number(s.split(/[/-]/)[0]) <= 12 && Number(s.split(/[/-]/)[1]) <= 12);
-      // Only a purely numeric table can be ambiguous; if both readings are
-      // possible the table is ambiguous and must be rewritten as ISO.
-      if (dmy && mdy) {
-        const ambiguous = nonIso.some((s) => {
-          const [a, b] = s.split(/[/-]/).map(Number);
-          return a <= 12 && b <= 12 && a !== b;
-        });
-        if (ambiguous) return null;
-      }
-      dir = dmy && !mdy ? "dmy" : mdy && !dmy ? "mdy" : dmy ? "dmy" : "mdy";
-      // A table mixing month-first and day-first readings is refused: if any
-      // row only parses one way and another only parses the other, refuse.
-      const ways = nonIso.map((s) => {
-        const [a, b] = s.split(/[/-]/).map(Number);
-        return { a, b };
-      });
-      if (ways.some((w) => w.a > 12 || w.b > 12)) {
-        const onlyDmy = ways.every((w) => w.b <= 12 || w.a > 12);
-        const onlyMdy = ways.every((w) => w.a <= 12 || w.b > 12);
-        if (!onlyDmy && !onlyMdy) return null;
-        dir = onlyDmy && !onlyMdy ? "dmy" : "mdy";
-      }
+    let dir:"dmy"|"mdy"|null=null;
+    for(const s of raw){
+      const x=s.match(/^(\d{1,2})[/-](\d{1,2})[/-]\d{4}$/);if(!x)continue;
+      const d=+x[1]>12?"dmy":+x[2]>12?"mdy":null;
+      if(dir&&d&&dir!==d)return null;if(d)dir=d;
     }
     const dates: string[] = [];
     for (const s of raw) {
@@ -540,7 +491,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       const bankId = esc(fields.bankId);
       const acct = esc(fields.acct);
       const cur = esc(fields.currency).toUpperCase();
-      const type = ACCOUNT_TYPES.includes(fields.type as AccountType) ? fields.type : "CHECKING";
+      const type=fields.type;
       const header = qbo
         ? "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCHARSET:1252\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n"
         : "OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nSECURITY:NONE\r\nENCODING:UTF-8\r\nCOMPRESSION:NONE\r\nOLDFILEUID:NONE\r\nNEWFILEUID:NONE\r\n\r\n";
@@ -894,7 +845,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           {/* Only after the entitlement is confirmed AND a paid format is
               chosen: a compact local-only form for the account details the
               QBO/OFX file needs. Never prefilled, never sent anywhere. */}
-          {exportForm && planFormats !== null && planFormats.includes(exportForm.f) ? (
+          {planLoading&&<p role="status">{t.formatsCheckLoading}</p>}
+          {planFormatsError&&<div role="status" className="st-format-retry">{planFormatsError}<button type="button" onClick={retryPlanFormats}>{t.formatsRetry}</button></div>}
+          {exportForm&&planFormats?.includes(exportForm.f)?(
             <form
               className="st-form st-export-fields"
               data-shipsite-export
@@ -918,8 +871,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                     aria-invalid={exportFormTouched && bankId.trim() === "" ? true : undefined}
                     aria-describedby={exportFormTouched && bankId.trim() === "" ? "st-export-bank-err" : undefined}
                     placeholder={t.exportBankIdPlaceholder}
-                    onChange={(e) => setBankId(e.target.value)}
-                    autoComplete="off"
+                    data-shipsite-export autoComplete="off" onChange={()=>{++seq.current;setExportFormError(null)}}
                   />
                   {exportFormTouched && bankId.trim() === "" ? (
                     <p className="st-field-error" id="st-export-bank-err" role="alert">
@@ -996,7 +948,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                 <button type="submit" className="st-download st-export-apply">
                   {t.exportFormApply}
                 </button>
-                <button type="button" className="st-choose" onClick={() => setExportForm(null)}>
+                <button type="button" className="st-choose" onClick={clearAccountFields}>
                   {t.exportFormCancel}
                 </button>
               </div>
