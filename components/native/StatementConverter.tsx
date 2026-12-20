@@ -851,7 +851,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             <form
               className="st-form st-export-fields"
               data-shipsite-export
-              onSubmit={(e) => {
+                autoComplete="off"
+                onChange={()=>{++seq.current;setExportFormError(null)}}
+                onSubmit={(e) => {
                 e.preventDefault();
                 applyExportForm();
               }}
@@ -871,7 +873,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
                     aria-invalid={exportFormTouched && bankId.trim() === "" ? true : undefined}
                     aria-describedby={exportFormTouched && bankId.trim() === "" ? "st-export-bank-err" : undefined}
                     placeholder={t.exportBankIdPlaceholder}
-                    data-shipsite-export autoComplete="off" onChange={()=>{++seq.current;setExportFormError(null)}}
+                    onChange={(e) => setBankId(e.target.value)}
                   />
                   {exportFormTouched && bankId.trim() === "" ? (
                     <p className="st-field-error" id="st-export-bank-err" role="alert">
