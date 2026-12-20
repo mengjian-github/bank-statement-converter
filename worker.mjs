@@ -235,17 +235,30 @@ function eventId(prefix) {
     .map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// The Worker's own version for server-written event rows: only this binding is
+// trusted. A browser claim of a version is never copied into a row.
+const SHIPSITE_EVENT_VERSION_RE = /^ver_[a-zA-Z0-9_.-]{1,124}$/;
+function validatedEventVersion(env) {
+  const raw = env?.SHIPSITE_EVENT_VERSION;
+  return typeof raw === "string" && SHIPSITE_EVENT_VERSION_RE.test(raw) ? raw : undefined;
+}
+
 // One funnel row straight into shipsite_events with an evs_ id: the checkout
 // route records the payment page opening (checkout_started) and every failure
 // (checkout_error), the webhook records the payment (checkout_completed).
-async function recordFunnelEvent(db, name, props, path, request) {
+async function recordFunnelEvent(db, name, props, path, request, env) {
   if (!db) return;
   const probe = request?.headers?.get("x-shipsite-probe") ? 1 : 0;
+  // Server events carry the Worker's own validated version when it is bound;
+  // an absent or malformed binding simply leaves the field out.
+  const tagged = { ...(props ?? {}) };
+  const version = validatedEventVersion(env);
+  if (version) tagged.site_version_id = version;
   try {
     await dbRun(
       db,
       "INSERT INTO shipsite_events (id, name, probe, props, path, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      [eventId("evs_"), name, probe, JSON.stringify(props ?? {}), path ?? "", nowIso()],
+      [eventId("evs_"), name, probe, JSON.stringify(tagged), path ?? "", nowIso()],
     );
   } catch { /* a D1 hiccup never breaks a checkout */ }
 }
@@ -263,6 +276,16 @@ async function handleEvents(request, env, headers) {
   const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
   const id = "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)))
     .map((b) => b.toString(16).padStart(2, "0")).join("");
+  // A browser may stamp the row only with the rendered version this Worker's own
+  // build declares, never a version it made up: validated env wins, and a bad
+  // or absent claim is dropped instead of being written through.
+  const claimed = typeof body?.props?.site_version_id === "string"
+    ? validatedEventVersion({ SHIPSITE_EVENT_VERSION: body.props.site_version_id })
+    : "";
+  const envVersion = validatedEventVersion({ SHIPSITE_EVENT_VERSION: env.SHIPSITE_EVENT_VERSION });
+  const rendered = claimed && claimed === envVersion ? claimed : envVersion;
+  if (rendered) body.props.site_version_id = rendered;
+  else delete body.props.site_version_id;
   try {
     await dbRun(
       db,
@@ -456,11 +479,11 @@ async function handlePay(path, request, env, headers, origin) {
   if (path === "/api/pay/checkout") {
     const plan = url.searchParams.get("plan") ?? "";
     if (!PLANS[plan]) {
-      await recordFunnelEvent(db, "checkout_error", { reason: "invalid_plan", plan }, "/pricing/", request);
+      await recordFunnelEvent(db, "checkout_error", { reason: "invalid_plan", plan }, "/pricing/", request, env);
       return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
     }
     if (!bound || !priceFor(env, plan)) {
-      await recordFunnelEvent(db, "checkout_error", { reason: "not_configured", plan }, "/pricing/", request);
+      await recordFunnelEvent(db, "checkout_error", { reason: "not_configured", plan }, "/pricing/", request, env);
       return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
     }
     const headersOut = new Headers(headers);
@@ -474,7 +497,7 @@ async function handlePay(path, request, env, headers, origin) {
     // Record the funnel step the owner asked for: every checkout open that
     // reaches the Worker (checkout_started), and the sign-in request the
     // portal path makes for a signed-out owner of a subscription.
-    await recordFunnelEvent(db, "checkout_started", { plan, provider: "stripe" }, "/pricing/", request);
+    await recordFunnelEvent(db, "checkout_started", { plan, provider: "stripe" }, "/pricing/", request, env);
     // Plus's first month $9 intro: a first-time-only promotion code, applied
     // only when this visitor has never paid (Stripe also enforces the
     // first-time restriction itself).
@@ -501,7 +524,7 @@ async function handlePay(path, request, env, headers, origin) {
         [orderId, scope, buyerEmail, plan, isSubscription ? "subscription" : "pack", PLANS[plan].price_usd, now, env.SHIPSITE_PROJECT_ID ?? null, priceId, now],
       );
     } catch {
-      await recordFunnelEvent(db, "checkout_error", { reason: "order_store_failed", plan }, "/pricing/", request);
+      await recordFunnelEvent(db, "checkout_error", { reason: "order_store_failed", plan }, "/pricing/", request, env);
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     const params = new URLSearchParams({
@@ -535,11 +558,11 @@ async function handlePay(path, request, env, headers, origin) {
       const { data } = await stripeApi(key, "checkout/sessions", params);
       payUrl = data?.url ?? null;
     } catch {
-      await recordFunnelEvent(db, "checkout_error", { reason: "provider_error", plan }, "/pricing/", request);
+      await recordFunnelEvent(db, "checkout_error", { reason: "provider_error", plan }, "/pricing/", request, env);
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     if (!payUrl) {
-      await recordFunnelEvent(db, "checkout_error", { reason: "no_url", plan }, "/pricing/", request);
+      await recordFunnelEvent(db, "checkout_error", { reason: "no_url", plan }, "/pricing/", request, env);
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     return Response.redirect(payUrl, 302);
