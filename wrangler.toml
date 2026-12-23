@@ -21,11 +21,6 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
-# The rendered version this Worker records on its own event rows; a browser
-# claim is never trusted, and an absent or malformed value leaves the field out
-# of the row. The build bakes the same id into the page as
-# NEXT_PUBLIC_SHIPSITE_VERSION_ID, so server and page agree.
-SHIPSITE_EVENT_VERSION = "ver_a2da8a1b-680"
 
 [env.preview]
 name = "bank-statement-converter-preview"
@@ -43,6 +38,9 @@ enabled = true
 [env.preview.version_metadata]
 binding = "CF_VERSION_METADATA"
 
+[env.preview.vars.SITE_VERSIONS]
+binding = "SITE_VERSIONS"
+
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "bsc-preview"
@@ -52,7 +50,6 @@ database_id = "b34e7b27-bbb4-44a2-8092-650ea3173728"
 NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"
-SHIPSITE_EVENT_VERSION = "ver_a2da8a1b-680"
 
 [env.production]
 name = "bank-statement-converter"
@@ -70,6 +67,9 @@ enabled = true
 [env.production.version_metadata]
 binding = "CF_VERSION_METADATA"
 
+[env.production.vars.SITE_VERSIONS]
+binding = "SITE_VERSIONS"
+
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "bsc-production"
@@ -79,4 +79,3 @@ database_id = "91d9e881-c1f2-4cc0-bec7-b642c59a9e27"
 NEXT_PUBLIC_SITE_URL = "https://bank-statement-converter.net"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"
-SHIPSITE_EVENT_VERSION = "ver_a2da8a1b-680"
