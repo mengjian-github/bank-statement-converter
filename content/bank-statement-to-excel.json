@@ -139,7 +139,7 @@
     {
       "id": "csv-or-excel",
       "title": "When CSV is the better export",
-      "body": "Pick Excel when you will work with the data inside Excel itself — formatting, formulas, reconciliation sheets. Pick CSV when the destination is elsewhere: a plain file for accounting-software imports or scripts. If that is your job, the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
+      "body": "Pick Excel when you will work with the data inside Excel itself — formatting, formulas, reconciliation sheets. Pick CSV when the destination is elsewhere: a plain file for accounting-software imports or scripts. If that is your job, the same converter preset for CSV lives at the [bank statement to csv](/bank-statement-to-csv/) converter."
     },
     {
       "id": "who-uses",

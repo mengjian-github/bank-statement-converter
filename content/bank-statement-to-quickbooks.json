@@ -269,7 +269,7 @@
     },
     {
       "question": "Can I import a credit card statement the same way?",
-      "answer": "Yes — the same converter reads credit card statement PDFs; see the [credit card statement to excel](/credit-card-statement-to-excel/) page, and download CSV instead of XLSX for the import."
+      "answer": "Yes — the same converter reads credit card statement PDFs; see the [credit card statement to excel](/credit-card-statement-to-excel/) page, and download the [bank statement to csv](/bank-statement-to-csv/) export instead of XLSX for the import."
     },
     {
       "question": "Is the QBO/OFX export available now?",

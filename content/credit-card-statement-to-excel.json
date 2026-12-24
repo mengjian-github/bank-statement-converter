@@ -213,7 +213,7 @@
   "faq": [
     {
       "question": "Can I import the result into QuickBooks?",
-      "answer": "Yes — download CSV instead of XLSX and use QBO's file upload; the steps are on the [QuickBooks import guide](/bank-statement-to-quickbooks/)."
+      "answer": "Yes — download CSV instead of XLSX (the [bank statement to csv](/bank-statement-to-csv/) export) and use QBO's file upload; the steps are on the [QuickBooks import guide](/bank-statement-to-quickbooks/)."
     },
     {
       "question": "Does it read scanned card statements?",
