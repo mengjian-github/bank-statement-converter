@@ -235,12 +235,46 @@ function eventId(prefix) {
     .map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// The Worker's own version for server-written event rows: only this binding is
-// trusted. A browser claim of a version is never copied into a row.
+// The version an event row is stamped with when the request carries none: the
+// one this Worker's own shipped pages declare in their
+// <meta name="shipsite-version"> tag, read from the built page at the moment
+// the event arrives. No version literal is kept in wrangler.toml and none is
+// inferred from a timestamp, so the row always names the build that actually
+// served the visitor.
 const SHIPSITE_EVENT_VERSION_RE = /^ver_[a-zA-Z0-9_.-]{1,124}$/;
-function validatedEventVersion(env) {
+const RENDERED_VERSION_RE = /<meta[^>]+name=["']shipsite-version["'][^>]*content=["'](ver_[a-zA-Z0-9_.-]{1,124})["']/i;
+const servedVersions = new Map();
+
+function boundEventVersion(env) {
   const raw = env?.SHIPSITE_EVENT_VERSION;
-  return typeof raw === "string" && SHIPSITE_EVENT_VERSION_RE.test(raw) ? raw : undefined;
+  return typeof raw === "string" && SHIPSITE_EVENT_VERSION_RE.test(raw) ? raw : "";
+}
+
+// The version of the page this Worker serves at pagePath (its own static
+// copy). Successful reads are kept per isolate; a failed read is retried.
+async function readServedVersion(env, request, pagePath) {
+  if (typeof env?.ASSETS?.fetch !== "function") return "";
+  const path = typeof pagePath === "string" && pagePath.startsWith("/") && !pagePath.includes("..") ? pagePath : "/";
+  const cached = servedVersions.get(path);
+  if (cached) return cached;
+  try {
+    const origin = new URL(request?.url ?? "https://localhost/").origin;
+    const res = await env.ASSETS.fetch(new Request(new URL(path, origin), { method: "GET" }));
+    if (res.ok) {
+      const found = RENDERED_VERSION_RE.exec((await res.text()).slice(0, 200000));
+      if (found) {
+        if (servedVersions.size < 200) servedVersions.set(path, found[1]);
+        return found[1];
+      }
+    }
+  } catch { /* an unreadable page leaves the row unassigned */ }
+  return "";
+}
+
+// The trusted version for a row: what the served page declares, or the
+// Worker's own binding when the page cannot be read.
+async function validatedEventVersion(env, request, pagePath) {
+  return (await readServedVersion(env, request, pagePath)) || boundEventVersion(env);
 }
 
 // One funnel row straight into shipsite_events with an evs_ id: the checkout
@@ -249,10 +283,10 @@ function validatedEventVersion(env) {
 async function recordFunnelEvent(db, name, props, path, request, env) {
   if (!db) return;
   const probe = request?.headers?.get("x-shipsite-probe") ? 1 : 0;
-  // Server events carry the Worker's own validated version when it is bound;
-  // an absent or malformed binding simply leaves the field out.
+  // Server events carry the Worker's own bound version when it has one; an
+  // absent or malformed binding simply leaves the field out.
   const tagged = { ...(props ?? {}) };
-  const version = validatedEventVersion(env);
+  const version = boundEventVersion(env);
   if (version) tagged.site_version_id = version;
   try {
     await dbRun(
@@ -276,21 +310,29 @@ async function handleEvents(request, env, headers) {
   const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
   const id = "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)))
     .map((b) => b.toString(16).padStart(2, "0")).join("");
-  // A browser may stamp the row only with the rendered version this Worker's own
-  // build declares, never a version it made up: validated env wins, and a bad
-  // or absent claim is dropped instead of being written through.
-  const claimed = typeof body?.props?.site_version_id === "string"
-    ? validatedEventVersion({ SHIPSITE_EVENT_VERSION: body.props.site_version_id })
+  // The kit sends the version of the page that rendered this view: its own
+  // build id and the rendered <meta name="shipsite-version"> must agree, or it
+  // sends none. A well-formed claim is kept, because it names the build the
+  // visitor actually loaded (a tab cached before a release included); a
+  // malformed one is dropped, never written. A request without a claim is
+  // stamped with the version of the page this Worker serves at that path.
+  // No version is hardcoded anywhere and none is inferred from a timestamp.
+  const props = body && typeof body.props === "object" && body.props !== null ? body.props : {};
+  const claimed = typeof props.site_version_id === "string" && SHIPSITE_EVENT_VERSION_RE.test(props.site_version_id)
+    ? props.site_version_id
     : "";
-  const envVersion = validatedEventVersion({ SHIPSITE_EVENT_VERSION: env.SHIPSITE_EVENT_VERSION });
-  const rendered = claimed && claimed === envVersion ? claimed : envVersion;
-  if (rendered) body.props.site_version_id = rendered;
-  else delete body.props.site_version_id;
+  if (claimed) {
+    props.site_version_id = claimed;
+  } else {
+    const served = await validatedEventVersion(env, request, typeof body?.path === "string" ? body.path : "/");
+    if (served) props.site_version_id = served;
+    else delete props.site_version_id;
+  }
   try {
     await dbRun(
       db,
       "INSERT INTO shipsite_events (id, name, probe, props, path, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      [id, name, probe, JSON.stringify(body?.props ?? {}), typeof body?.path === "string" ? body.path : "", nowIso()],
+      [id, name, probe, JSON.stringify(props), typeof body?.path === "string" ? body.path : "", nowIso()],
     );
   } catch { /* a D1 hiccup never turns a measurement ping into an error */ }
   return new Response(null, { status: 204, headers });
