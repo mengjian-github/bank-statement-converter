@@ -24,8 +24,9 @@ SHIPSITE_ENVIRONMENT = "production"
 # The rendered version this Worker records on its own event rows; a browser
 # claim is never trusted, and an absent or malformed value leaves the field out
 # of the row. The build bakes the same id into the page as
-# NEXT_PUBLIC_SHIPSITE_VERSION_ID, so server and page agree.
-SHIPSITE_EVENT_VERSION = "ver_a2da8a1b-680"
+# NEXT_PUBLIC_SHIPSITE_VERSION_ID, so server and page agree (the released
+# build: only one value per var table, or wrangler fails the duplicate key).
+SHIPSITE_EVENT_VERSION = "ver_0c6e23b8-870"
 
 [env.preview]
 name = "bank-statement-converter-preview"

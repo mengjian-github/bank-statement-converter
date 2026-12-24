@@ -276,14 +276,17 @@ async function handleEvents(request, env, headers) {
   const attempt = typeof body?.props?.attempt_id === "string" ? body.props.attempt_id : "";
   const id = "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)))
     .map((b) => b.toString(16).padStart(2, "0")).join("");
-  // A browser may stamp the row only with the rendered version this Worker's own
-  // build declares, never a version it made up: validated env wins, and a bad
-  // or absent claim is dropped instead of being written through.
+  // A browser may stamp the row only with the version its own page was built
+  // with — the rendered shipsite-version meta this Worker serves from the same
+  // build — never a version it made up: a valid claim is trusted (so rows stay
+  // attributable while this Worker's own binding lags the last release), an
+  // absent or malformed claim is dropped instead of being written through, and
+  // the Worker's binding only fills the field in for a claimless ping.
   const claimed = typeof body?.props?.site_version_id === "string"
     ? validatedEventVersion({ SHIPSITE_EVENT_VERSION: body.props.site_version_id })
     : "";
   const envVersion = validatedEventVersion({ SHIPSITE_EVENT_VERSION: env.SHIPSITE_EVENT_VERSION });
-  const rendered = claimed && claimed === envVersion ? claimed : envVersion;
+  const rendered = claimed || envVersion;
   if (rendered) body.props.site_version_id = rendered;
   else delete body.props.site_version_id;
   try {
