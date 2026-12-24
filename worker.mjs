@@ -6,6 +6,8 @@
 // and the contact form's storage.
 
 import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backend/payments.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
@@ -53,6 +55,60 @@ function cookieValue(request, name) {
     if (eq > 0 && part.slice(0, eq) === name) return part.slice(eq + 1);
   }
   return null;
+}
+
+// SHA-256 hex of a token, as lib/shipsite-auth.mjs stores it in
+// shipsite_sessions.token_hash. Session rows are matched on the digest, so a
+// database read never carries the cookie's raw value.
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// The session row lib/shipsite-auth.mjs writes (id, token_hash, user_sub,
+// user_email, user_name, expires_at); null when the cookie names no live row.
+async function sessionRowFromCookie(request, db) {
+  const token = cookieValue(request, "shipsite_session");
+  if (!token || !db) return null;
+  try {
+    await ensureTables(db);
+  } catch { return null; }
+  const tokenHash = await sha256Hex(token);
+  const row = await dbOne(db, "SELECT * FROM shipsite_sessions WHERE token_hash = ?", [tokenHash]).catch(() => null);
+  if (!row || !row.expires_at || row.expires_at <= nowIso()) return null;
+  return row;
+}
+
+// The reader's plan: a standing subscription stays with the buyer (Stripe is
+// the only source for it), a pack order is one of its own, everything else is
+// free.
+async function tierFromSessionRow(db, row) {
+  const subscription = await dbOne(
+    db,
+    "SELECT tier FROM shipsite_subscriptions WHERE user_sub = ? AND status = 'active' ORDER BY created_at DESC LIMIT 1",
+    [row.user_sub],
+  ).catch(() => null);
+  if (subscription?.tier) return { tier: subscription.tier, subscription: true };
+  const order = await dbOne(
+    db,
+    "SELECT tier FROM shipsite_orders WHERE user_sub = ? AND status = 'paid' ORDER BY created_at DESC LIMIT 1",
+    [row.user_sub],
+  ).catch(() => null);
+  if (order?.tier && order.tier !== "free") return { tier: order.tier, subscription: false };
+  return { tier: "free", subscription: false };
+}
+
+// Signed in as a member of this project (shipsite_projects holds it) whose
+// session has not expired.
+function sessionUser(row) {
+  return {
+    signedIn: true,
+    user: {
+      email: row.user_email ?? "",
+      name: row.user_name ?? null,
+      picture: row.user_picture ?? null,
+    },
+  };
 }
 
 async function ensureScope(request, headers, db) {
@@ -395,28 +451,68 @@ async function handleAuth(path, request, env, headers, origin) {
     return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
-    const session = cookieValue(request, "bsc_session");
-    if (!session || !db) return json({ signed_in: false }, 200, headers);
-    const row = await dbOne(db, "SELECT email, scope_id, expires_at FROM sessions WHERE id = ?", [session]);
-    if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
-    // The session's scope is the one sign-in verified; the visitor-forgeable
-    // bsc_scope cookie never overrides it, so a paid entitlement follows the
-    // account onto another device where the cookie is absent or stale.
-    const u = await currentUsage(db, row.scope_id);
+    // The session table is shipsite_sessions, written by lib/shipsite-auth.mjs;
+    // the row is found on the SHA-256 of the shipsite_session cookie token.
+    const row = await sessionRowFromCookie(request, db);
+    if (!row) return json({ signedIn: false, signed_in: false }, 401, headers);
+    const { tier, subscription } = await tierFromSessionRow(db, row);
     return json({
-      signedIn: true, signed_in: true, email: row.email,
-      user: { email: row.email, name: null, picture: null },
-      plan: u.tier, subscription: u.tier !== "free" && u.tier !== "pack-200",
-      tier: u.tier, pages_remaining: u.remaining,
+      ...sessionUser(row),
+      signed_in: true,
+      plan: tier,
+      subscription,
+      tier,
     }, 200, headers);
   }
   if (path === "/api/auth/logout") {
-    const session = cookieValue(request, "bsc_session");
-    if (session && db) await dbRun(db, "DELETE FROM sessions WHERE id = ?", [session]);
-    setCookie(headers, "bsc_session", "", 0);
-    return json({ signed_in: false }, 200, headers);
+    // Ends the session row and clears both cookies; a browser navigation gets
+    // a 303 back to the site, a fetch gets JSON.
+    const token = cookieValue(request, "shipsite_session");
+    if (token && db) {
+      try {
+        const tokenHash = await sha256Hex(token);
+        await dbRun(db, "DELETE FROM shipsite_sessions WHERE token_hash = ?", [tokenHash]);
+      } catch { /* no row, no table: the cookies still clear below */ }
+    }
+    const outHeaders = new Headers(headers);
+    setCookie(outHeaders, "shipsite_session", "", 0);
+    setCookie(outHeaders, "shipsite_session_hint", "", 0);
+    const accept = request.headers.get("Accept") ?? "";
+    const wantsHtml = accept.includes("text/html") && !request.headers.get("X-Requested-With");
+    if (request.method === "GET" && wantsHtml) {
+      outHeaders.set("Location", origin);
+      return new Response(null, { status: 303, headers: outHeaders });
+    }
+    return json({ signedIn: false, signed_in: false }, 200, outHeaders);
   }
   return json({ error: "not_found" }, 404, headers);
+}
+
+// Shared Stripe fulfillment for the direct /api/pay/webhook (which verifies
+// STRIPE_WEBHOOK_SECRET first) and the signed /api/pay/relay (which
+// handleShipsiteRelay verifies first). It takes an already-verified event,
+// applies the site's order, buyer, plan, price, currency, refund and
+// entitlement rules through processStripeEvent, and returns { received: true }
+// only after the writes commit. It throws on any failure (carrying the HTTP
+// status for the webhook to map) so a retryable failure is never reported as
+// received. Both callers de-duplicate by order/business effect and by Stripe
+// event id inside processStripeEvent.
+async function fulfillStripeEvent(event, env, options = {}) {
+  const result = await processStripeEvent(event, {
+    db: env?.DB,
+    env,
+    source: options.source ?? "relay",
+    request: options.request,
+    plans: PLANS,
+    priceFor,
+    recordFunnel: recordFunnelEvent,
+    eventPath: options.eventPath ?? "/api/pay/relay",
+  });
+  if (result.status >= 200 && result.status < 300) return result.body;
+  const error = new Error((result.body && result.body.error) || "fulfillment_failed");
+  error.status = result.status;
+  error.body = result.body;
+  throw error;
 }
 
 async function handlePay(path, request, env, headers, origin) {
@@ -588,17 +684,18 @@ async function handlePay(path, request, env, headers, origin) {
     } catch {
       return json({ error: "invalid_json" }, 400);
     }
-    const result = await processStripeEvent(event, {
-      db,
-      env,
-      source: "direct",
-      request,
-      plans: PLANS,
-      priceFor,
-      recordFunnel: recordFunnelEvent,
-      eventPath: "/api/pay/webhook",
-    });
-    return json(result.body, result.status);
+    try {
+      const body = await fulfillStripeEvent(event, env, {
+        source: "direct",
+        request,
+        eventPath: "/api/pay/webhook",
+      });
+      return json(body, 200);
+    } catch (error) {
+      const status = Number.isInteger(error?.status) ? error.status : 500;
+      const body = error?.body ?? { error: String((error && error.message) || error), received: false };
+      return json(body, status);
+    }
   }
 
   if (path === "/api/pay/relay") {
@@ -719,6 +816,15 @@ export default {
     const headers = new Headers();
 
     try {
+      const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+      if (authResponse) return authResponse;
+
+      const relayResponse = await handleShipsiteRelay(request, env, {
+        projectId: env.SHIPSITE_PROJECT_ID,
+        fulfill: (event, e) => fulfillStripeEvent(event, e),
+      });
+      if (relayResponse) return relayResponse;
+
       if (path.startsWith("/api/")) {
         if (path === "/api/usage" || path === "/api/usage/pages" || path === "/api/pay/plan") {
           const scope = await ensureScope(request, headers, env.DB);
