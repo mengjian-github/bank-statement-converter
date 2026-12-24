@@ -6,6 +6,8 @@
 // and the contact form's storage.
 
 import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backend/payments.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
@@ -44,6 +46,13 @@ function setCookie(headers, name, value, maxAge) {
     "Set-Cookie",
     `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`,
   );
+}
+
+// SHA-256 hex of the shipsite_session cookie token: exactly what the auth
+// module (lib/shipsite-auth.mjs) stores as shipsite_sessions.token_hash.
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function cookieValue(request, name) {
@@ -395,28 +404,79 @@ async function handleAuth(path, request, env, headers, origin) {
     return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
-    const session = cookieValue(request, "bsc_session");
-    if (!session || !db) return json({ signed_in: false }, 200, headers);
-    const row = await dbOne(db, "SELECT email, scope_id, expires_at FROM sessions WHERE id = ?", [session]);
-    if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
-    // The session's scope is the one sign-in verified; the visitor-forgeable
+    // Session = shipsite_sessions row written by handleShipsiteAuth; the row is
+    // looked up by SHA-256 hash of the shipsite_session cookie token.
+    const token = cookieValue(request, "shipsite_session");
+    let row = null;
+    if (token && db) {
+      const hash = await sha256Hex(token);
+      row = await dbOne(db, "SELECT user_email, user_sub, expires_at FROM shipsite_sessions WHERE token_hash = ?", [hash]).catch(() => null);
+    }
+    // Existing legacy sessions (site's own Google callback) stay valid.
+    const legacy = !row ? cookieValue(request, "bsc_session") : null;
+    if (legacy && db) {
+      row = await dbOne(db, "SELECT email AS user_email, scope_id, expires_at FROM sessions WHERE id = ?", [legacy]);
+    }
+    if (!row || row.expires_at < nowIso()) return json({ signedIn: false, signed_in: false }, 401, headers);
+    const email = row.user_email;
+    // The session's scope is the one sign-in verified; the forgeable
     // bsc_scope cookie never overrides it, so a paid entitlement follows the
     // account onto another device where the cookie is absent or stale.
-    const u = await currentUsage(db, row.scope_id);
+    let scope = row.scope_id ?? null;
+    if (!scope && db) {
+      const byEmail = await dbOne(db, "SELECT scope_id FROM orders WHERE email = ? ORDER BY created_at DESC LIMIT 1", [email]);
+      const hint = cookieValue(request, "bsc_scope");
+      scope = byEmail?.scope_id ?? (hint && /^[a-f0-9-]{16,64}$/.test(hint) ? hint : null);
+    }
+    const u = scope && db ? await currentUsage(db, scope) : { tier: "free", remaining: 0 };
     return json({
-      signedIn: true, signed_in: true, email: row.email,
-      user: { email: row.email, name: null, picture: null },
+      signedIn: true, signed_in: true, email,
+      user: { email, name: null, picture: null },
       plan: u.tier, subscription: u.tier !== "free" && u.tier !== "pack-200",
       tier: u.tier, pages_remaining: u.remaining,
     }, 200, headers);
   }
   if (path === "/api/auth/logout") {
-    const session = cookieValue(request, "bsc_session");
-    if (session && db) await dbRun(db, "DELETE FROM sessions WHERE id = ?", [session]);
+    if (db) {
+      const token = cookieValue(request, "shipsite_session");
+      if (token) await dbRun(db, "DELETE FROM shipsite_sessions WHERE token_hash = ?", [await sha256Hex(token)]);
+      const legacy = cookieValue(request, "bsc_session");
+      if (legacy) await dbRun(db, "DELETE FROM sessions WHERE id = ?", [legacy]);
+    }
+    setCookie(headers, "shipsite_session", "", 0);
+    setCookie(headers, "shipsite_session_hint", "", 0);
     setCookie(headers, "bsc_session", "", 0);
-    return json({ signed_in: false }, 200, headers);
+    const isNavigation = (request.headers.get("Accept") ?? "").includes("text/html");
+    if (isNavigation) return new Response(null, { status: 303, headers: new Headers({ ...Object.fromEntries(headers), Location: "/" }) });
+    return json({ signedIn: false, signed_in: false }, 200, headers);
   }
   return json({ error: "not_found" }, 404, headers);
+}
+
+async function fulfillStripeEvent(event, env, opts = {}) {
+  // Shared fulfillment for /api/pay/webhook (signature verified by the caller
+  // here) and the relay mount in handleShipsiteRelay (verified upstream). No
+  // signature or secret check inside. processStripeEvent dedupes by event id
+  // in payment_events, so retries through either route grant once.
+  const db = env.DB;
+  if (!db) return false;
+  try {
+    const result = await processStripeEvent(event, {
+      db,
+      env,
+      source: opts.source ?? "webhook",
+      request: opts.request ?? null,
+      plans: PLANS,
+      priceFor,
+      recordFunnel: recordFunnelEvent,
+      eventPath: opts.source === "relay" ? "/api/pay/relay" : "/api/pay/webhook",
+    });
+    if (!result || (result.status ?? 200) >= 300) return false;
+    return { received: true, status: result.status ?? 200, body: result.body ?? { received: true } };
+  } catch (err) {
+    console.error("fulfill_failed", event?.type, err);
+    return false;
+  }
 }
 
 async function handlePay(path, request, env, headers, origin) {
@@ -588,17 +648,9 @@ async function handlePay(path, request, env, headers, origin) {
     } catch {
       return json({ error: "invalid_json" }, 400);
     }
-    const result = await processStripeEvent(event, {
-      db,
-      env,
-      source: "direct",
-      request,
-      plans: PLANS,
-      priceFor,
-      recordFunnel: recordFunnelEvent,
-      eventPath: "/api/pay/webhook",
-    });
-    return json(result.body, result.status);
+    const outcome = await fulfillStripeEvent(event, env, { source: "webhook", request });
+    if (!outcome) return json({ error: "fulfill_failed" }, 500);
+    return json(outcome.body, outcome.status);
   }
 
   if (path === "/api/pay/relay") {
@@ -622,17 +674,9 @@ async function handlePay(path, request, env, headers, origin) {
       if (!probeMatches(event, request, env)) return json({ error: "probe_mismatch" }, 400);
       return new Response(null, { status: 204 });
     }
-    const result = await processStripeEvent(event, {
-      db,
-      env,
-      source: "relay",
-      request,
-      plans: PLANS,
-      priceFor,
-      recordFunnel: recordFunnelEvent,
-      eventPath: "/api/pay/relay",
-    });
-    return json(result.body, result.status);
+    const outcome = await fulfillStripeEvent(event, env, { source: "relay", request });
+    if (!outcome) return json({ error: "fulfill_failed" }, 500);
+    return json(outcome.body, outcome.status);
   }
 
   if (path === "/api/pay/portal") {
@@ -719,6 +763,18 @@ export default {
     const headers = new Headers();
 
     try {
+      // Platform mounts first, before the API dispatch, static fallback and
+      // any catch-all: Google sign-in (lib/shipsite-auth.mjs owns
+      // /api/auth/config, /api/auth/google/start and the callback, and writes
+      // shipsite_sessions) and the owner's event relay (lib/shipsite-relay.mjs
+      // verifies OWNER_RELAY_SECRET on /api/pay/relay, then calls the same
+      // fulfillStripeEvent the direct webhook uses). The site's own
+      // /api/auth/me, /api/auth/logout and /api/pay/webhook keep reaching the
+      // site's handlers below.
+      const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+      if (authResponse) return authResponse;
+      const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e, { source: "relay", request }) });
+      if (relayResponse) return relayResponse;
       if (path.startsWith("/api/")) {
         if (path === "/api/usage" || path === "/api/usage/pages" || path === "/api/pay/plan") {
           const scope = await ensureScope(request, headers, env.DB);
