@@ -78,7 +78,7 @@
             "cells": [
               "Amex, Discover and other card issuers",
               "Credit card statement PDFs",
-              "[credit card statement to excel](/credit-card-statement-to-excel/)"
+              "The credit card statement converter"
             ]
           }
         ]
@@ -103,7 +103,7 @@
         },
         {
           "title": "Card statements",
-          "body": "Card issuers run a balance instead of a per-line one; payments and refunds come out as credits. The [credit card statement to Excel](/credit-card-statement-to-excel/) page explains what that means for the check."
+          "body": "Card issuers run a balance instead of a per-line one; payments and refunds come out as credits. The [credit card statement to excel](/credit-card-statement-to-excel/) page explains what that means for the check."
         }
       ]
     },

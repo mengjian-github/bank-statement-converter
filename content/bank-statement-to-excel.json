@@ -144,7 +144,7 @@
     {
       "id": "who-uses",
       "title": "Who converts statements to Excel",
-      "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row. The layout rules differ by bank, so the per-bank guides go deeper: [chase bank statement to excel](/chase-bank-statement-to-excel/) covers the Chase statement's own column layout."
+      "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row. The layout rules differ by bank, so the per-bank guides go deeper: [chase bank statement to excel](/chase-bank-statement-to-excel/) covers the Chase statement's own column layout. Card statements read a little differently — payments and refunds arrive as credits — and the [credit card statement to excel](/credit-card-statement-to-excel/) converter is set up for exactly that layout."
     },
     {
       "id": "to-quickbooks",
