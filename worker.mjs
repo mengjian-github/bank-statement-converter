@@ -1,3 +1,6 @@
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { processStripeEvent as shipsiteProcessStripeEvent } from "./backend/payments.mjs";
 // Bank Statement Converter — the site's own Worker.
 // Serves the built pages from ASSETS and answers the /api routes the plan
 // declares: usage counting, Stripe checkout/portal/webhook, the pricing
@@ -696,6 +699,14 @@ export default {
     const headers = new Headers();
 
     try {
+    const shipsiteAuthResponse = await handleShipsiteAuth(request, env, { projectId: "prj_60ae8b10-624" });
+    if (shipsiteAuthResponse) return shipsiteAuthResponse;
+    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_60ae8b10-624", fulfill: async (event, e) => {
+      const r = await shipsiteProcessStripeEvent(event, { db: e.DB, env: e, source: "relay", plans: PLANS, priceFor, recordFunnel: recordFunnelEvent, eventPath: "/api/pay/relay" });
+      return Boolean(r && r.status >= 200 && r.status < 300);
+    } });
+    if (shipsiteRelayResponse) return shipsiteRelayResponse;
+
       if (path.startsWith("/api/")) {
         if (path === "/api/usage" || path === "/api/usage/pages" || path === "/api/pay/plan") {
           const scope = await ensureScope(request, headers, env.DB);
