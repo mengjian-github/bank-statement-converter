@@ -161,6 +161,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // The file behind a failed first read is kept so the retry button can
   // re-run it without asking the visitor to pick it again.
   const lastFileRef = useRef<File | null>(null);
+  // True while the statement on screen came from "Try a sample": its result
+  // and exports are the site's own example, so they never count toward the
+  // visitor's usage or the analytics totals (SiteEvents marks the same runs
+  // via data-shipsite-sample).
+  const sampleRef = useRef(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
   const planLoading = planFormats === null && planFormatsError === null;
@@ -185,13 +190,14 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   }, []);
 
   const convert = useCallback(
-    async (file: File) => {
+    async (file: File, sample = false) => {
       setFileName(file.name);
       lastFileRef.current = file;
+      sampleRef.current = sample;
       setShowLimit(false);
       setError(null);
       setPhase("working");
-      track("task_start");
+      if (!sample) track("task_start");
       setProgress({ done: 0, total: 0 });
       try {
         // A new file clears the QBO/OFX account fields: what was typed for
@@ -224,7 +230,10 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         );
         try {
           const totalPages = doc.numPages;
-          const allowed = Math.min(totalPages, remaining === null ? FREE_PAGES : Math.max(0, remaining));
+          const allowed = Math.min(
+            totalPages,
+            sample ? FREE_PAGES : remaining === null ? FREE_PAGES : Math.max(0, remaining),
+          );
           const lines: Line[] = [];
           let unreadCount = 0;
           for (let i = 1; i <= allowed; i++) {
@@ -258,17 +267,19 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             badRows: result.badRows,
           });
           setPhase("done");
-          track("task_complete");
-          fetch("/api/usage/pages", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ pages: allowed }),
+          if (!sample) track("task_complete");
+          if (!sample) {
+            fetch("/api/usage/pages", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pages: allowed }),
           })
             .then((r) => (r.ok ? r.json() : null))
             .then((j: { pages_remaining?: number } | null) => {
               if (j && typeof j.pages_remaining === "number") setRemaining(j.pages_remaining);
             })
             .catch(() => {});
+          }
           requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest" }));
         } finally {
           // Every attempt cleans up its own worker: listeners off, document
@@ -298,7 +309,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           }
         }
         setPhase("error");
-        track("task_error");
+        if (!sample) track("task_error");
       }
     },
     [remaining, t],
@@ -331,7 +342,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   );
 
   const saveBlob = (blob: Blob, suffix: string) => {
-    track("export", { format: suffix.replace(/^\./, "").toLowerCase() });
+    if (!sampleRef.current) {
+      track("export", { format: suffix.replace(/^\./, "").toLowerCase() });
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = (fileName ?? "statement").replace(/\.pdf$/i, "") + suffix;
@@ -572,7 +585,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     try {
       const res = await fetch("/sample-statement.pdf");
       const blob = await res.blob();
-      await convert(new File([blob], "sample-statement.pdf", { type: "application/pdf" }));
+      await convert(new File([blob], "sample-statement.pdf", { type: "application/pdf" }), true);
     } catch {
       setError(t.errorUnreadable);
       setPhase("error");
@@ -642,7 +655,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           </button>
         </div>
         <p id="statement-page-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
-          Each page read counts toward your allowance, including the sample and pages with no transactions.
+          Each page read counts toward your allowance, including pages with no transactions.
         </p>
         <button type="button" className="st-sample" data-shipsite-sample aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
