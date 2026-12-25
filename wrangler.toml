@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-60ae8b10-624-bank-statement.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_60ae8b10-624"
 # The rendered version this Worker records on its own event rows; a browser
 # claim is never trusted, and an absent or malformed value leaves the field out
 # of the row. The build bakes the same id into the page as

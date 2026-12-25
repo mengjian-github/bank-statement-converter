@@ -6,6 +6,8 @@
 // and the contact form's storage.
 
 import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backend/payments.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
@@ -314,6 +316,47 @@ async function handleStats(request, env, headers) {
   return json({ since, visits_7d: visits, results_7d: results }, 200, headers);
 }
 
+// SHA-256 hex of a cookie token, matching how lib/shipsite-auth.mjs writes
+// shipsite_sessions.token_hash.
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Shared Stripe fulfillment for a verified event: no signature or relay secret
+// check in here. The direct webhook verifies STRIPE_WEBHOOK_SECRET, the relay
+// is verified by handleShipsiteRelay; both land here, deduplicated by Stripe
+// event id in payment_events (and by order effect), and { received: true }
+// answers only after the DB writes commit. false means the caller must not
+// claim receipt.
+async function fulfillStripeEvent(event, env, source = "relay") {
+  const db = env.DB;
+  if (!event || typeof event !== "object" || !db) return false;
+  const result = await processStripeEvent(event, {
+    db,
+    env,
+    source,
+    plans: PLANS,
+    priceFor,
+    recordFunnel: recordFunnelEvent,
+    eventPath: source === "direct" ? "/api/pay/webhook" : "/api/pay/relay",
+  });
+  return result.status === 200 && result.body?.received === true ? { received: true } : false;
+}
+
+// The platform broker's session table, created on demand so /api/auth/me and
+// logout answer correctly even before the broker ever ran on this database.
+// Columns match lib/shipsite-auth.mjs's own CREATE TABLE.
+async function ensureShipsiteSessions(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS shipsite_sessions (
+    id TEXT PRIMARY KEY,
+    token_hash TEXT NOT NULL,
+    user_sub TEXT NOT NULL,
+    user_email TEXT,
+    expires_at TEXT NOT NULL
+  )`).run();
+}
+
 async function handleAuth(path, request, env, headers, origin) {
   const clientId = env.GOOGLE_CLIENT_ID ?? null;
   const db = env.DB;
@@ -395,10 +438,34 @@ async function handleAuth(path, request, env, headers, origin) {
     return new Response(null, { status: 302, headers: resHeaders });
   }
   if (path === "/api/auth/me") {
+    // Two session stores: the site's direct Google login (sessions, keyed by
+    // raw id) and the platform broker's shipsite_sessions (keyed by the
+    // SHA-256 of the shipsite_session cookie token). Either alone signs the
+    // visitor in; an unexpired row in the other keeps older sessions valid.
+    const brokerToken = cookieValue(request, "shipsite_session");
+    if (brokerToken && db) {
+      if (db) { try { await ensureShipsiteSessions(db); } catch { /* table on demand may fail offline; fall through */ } }
+    try {
+      const brow = await dbOne(db, "SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ?", [
+          await sha256Hex(brokerToken),
+        ]);
+        if (brow && brow.expires_at > nowIso()) {
+          const email = brow.user_email;
+          const claimed = await dbOne(db, "SELECT scope_id FROM orders WHERE email = ? ORDER BY created_at DESC LIMIT 1", [email]).catch(() => null);
+          const u = await currentUsage(db, claimed?.scope_id || brow.user_sub || email);
+          return json({
+            signedIn: true, signed_in: true, email,
+            user: { email, name: email ? email.split("@")[0] : null, picture: null },
+            plan: u.tier, subscription: u.tier !== "free" && u.tier !== "pack-200",
+            tier: u.tier, pages_remaining: u.remaining,
+          }, 200, headers);
+        }
+      } catch { /* shipsite_sessions may not exist yet; the direct store decides */ }
+    }
     const session = cookieValue(request, "bsc_session");
-    if (!session || !db) return json({ signed_in: false }, 200, headers);
+    if (!session || !db) return json({ signedIn: false }, 401, headers);
     const row = await dbOne(db, "SELECT email, scope_id, expires_at FROM sessions WHERE id = ?", [session]);
-    if (!row || row.expires_at < nowIso()) return json({ signed_in: false }, 200, headers);
+    if (!row || row.expires_at < nowIso()) return json({ signedIn: false }, 401, headers);
     // The session's scope is the one sign-in verified; the visitor-forgeable
     // bsc_scope cookie never overrides it, so a paid entitlement follows the
     // account onto another device where the cookie is absent or stale.
@@ -411,10 +478,24 @@ async function handleAuth(path, request, env, headers, origin) {
     }, 200, headers);
   }
   if (path === "/api/auth/logout") {
+    // Both session stores sign out: the direct Google login row and, when the
+    // broker was bound, the platform's shipsite_sessions row.
     const session = cookieValue(request, "bsc_session");
     if (session && db) await dbRun(db, "DELETE FROM sessions WHERE id = ?", [session]);
+    const brokerToken = cookieValue(request, "shipsite_session");
+    if (brokerToken && db) {
+      try {
+      await ensureShipsiteSessions(db);
+        await dbRun(db, "DELETE FROM shipsite_sessions WHERE token_hash = ?", [await sha256Hex(brokerToken)]);
+      } catch { /* table may not exist when the broker was never bound */ }
+    }
+    const browser = (request.headers.get("sec-fetch-mode") || "").toLowerCase() === "navigate"
+      || (request.headers.get("accept") || "").includes("text/html");
     setCookie(headers, "bsc_session", "", 0);
-    return json({ signed_in: false }, 200, headers);
+    setCookie(headers, "shipsite_session", "", 0);
+    setCookie(headers, "shipsite_session_hint", "", 0);
+    if (browser) return new Response(null, { status: 303, headers: { Location: "/", ...Object.fromEntries(headers) } });
+    return json({ signed_in: false, signedIn: false }, 200, headers);
   }
   return json({ error: "not_found" }, 404, headers);
 }
@@ -480,11 +561,11 @@ async function handlePay(path, request, env, headers, origin) {
     const plan = url.searchParams.get("plan") ?? "";
     if (!PLANS[plan]) {
       await recordFunnelEvent(db, "checkout_error", { reason: "invalid_plan", plan }, "/pricing/", request, env);
-      return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
+      return json({ error: "unknown_plan", plan }, 400, headers);
     }
     if (!bound || !priceFor(env, plan)) {
       await recordFunnelEvent(db, "checkout_error", { reason: "not_configured", plan }, "/pricing/", request, env);
-      return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
+      return json({ error: "not_configured", plan }, 400, headers);
     }
     const headersOut = new Headers(headers);
     const scope = await ensureScope(request, headersOut, db);
@@ -588,17 +669,9 @@ async function handlePay(path, request, env, headers, origin) {
     } catch {
       return json({ error: "invalid_json" }, 400);
     }
-    const result = await processStripeEvent(event, {
-      db,
-      env,
-      source: "direct",
-      request,
-      plans: PLANS,
-      priceFor,
-      recordFunnel: recordFunnelEvent,
-      eventPath: "/api/pay/webhook",
-    });
-    return json(result.body, result.status);
+    const ok = await fulfillStripeEvent(event, env, "direct");
+    if (!ok) return json({ error: "fulfillment_unconfirmed" }, 502);
+    return json({ received: true }, 200);
   }
 
   if (path === "/api/pay/relay") {
@@ -717,6 +790,21 @@ export default {
     const path = url.pathname;
     const origin = url.origin;
     const headers = new Headers();
+
+    // Platform kit mounts first: the unified sign-in broker and the payment
+    // relay answer only when their bindings exist, and return null otherwise
+    // so the site's own handlers below still serve every route.
+    try {
+      const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+      if (authResponse) return withTransport(authResponse, env);
+    } catch { /* never fall back on a broker error; the site handler runs */ }
+    try {
+      const relayResponse = await handleShipsiteRelay(request, env, {
+        projectId: env.SHIPSITE_PROJECT_ID,
+        fulfill: (event, e) => fulfillStripeEvent(event, e),
+      });
+      if (relayResponse) return withTransport(relayResponse, env);
+    } catch { /* the site's own relay handler below still runs */ }
 
     try {
       if (path.startsWith("/api/")) {
