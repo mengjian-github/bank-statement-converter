@@ -572,3 +572,43 @@ export async function processStripeEvent(event, ctx) {
     return { status: 500, body: { error: "write_failed", received: false } };
   }
 }
+
+/**
+ * Shared fulfillment for an ALREADY VERIFIED Stripe event — no
+ * Stripe-Signature or OWNER_RELAY_SECRET check happens here. Used by the
+ * site's own /api/pay/webhook (which verifies STRIPE_WEBHOOK_SECRET first)
+ * and by the platform relay mount (handleShipsiteRelay) after its own
+ * verification. Dedupe runs by Stripe event id across both paths: the row
+ * (payment_events, status processed) is written in the same transaction as
+ * the business effect, so a retry on either path sees it and answers
+ * received:true without reapplying the effect.
+ *
+ * Returns { received: true } only after the DB writes commit; throws (or
+ * the relay sees a non-true outcome) on failure so the sender retries.
+ *
+ * The site registers its plan table, price mapping and funnel recorder once
+ * at module load (setFulfillContext); the event itself is ALREADY VERIFIED by
+ * whichever path called this (the Worker's STRIPE_WEBHOOK_SECRET check, or
+ * handleShipsiteRelay's OWNER_RELAY_SECRET check) — no signature check here.
+ */
+let fulfillCtx = {};
+export function setFulfillContext(ctx) { fulfillCtx = ctx ?? {}; }
+
+export async function fulfillStripeEvent(event, env, opts = {}) {
+  const result = await processStripeEvent(event, {
+    db: opts.db ?? env.DB,
+    env,
+    source: opts.source ?? "relay",
+    request: opts.request ?? null,
+    plans: fulfillCtx.plans ?? {},
+    priceFor: fulfillCtx.priceFor ?? null,
+    recordFunnel: fulfillCtx.recordFunnel ?? (() => {}),
+    eventPath: opts.eventPath ?? "/api/pay/relay",
+  });
+  if (result?.status && (result.status < 200 || result.status >= 300)) {
+    return result.body && typeof result.body === "object" ? result.body : { received: false };
+  }
+  const body = result?.body && typeof result.body === "object" ? result.body : result;
+  if (body && typeof body === "object" && body.received === true) return body;
+  return { received: false };
+}
