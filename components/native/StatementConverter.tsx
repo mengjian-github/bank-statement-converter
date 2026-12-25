@@ -760,6 +760,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
 
       {outcome ? (
         <div className="st-result" ref={resultRef} data-tool-output>
+          {sampleRef.current ? (
+            <p className="st-status st-sample-note">Sample result — this is the site's own example file; it does not count toward your allowance. Upload your own PDF for a result you can export.</p>
+          ) : null}
           <p className="st-status">
             {formatMessage(t.rowsLabel, { count: String(outcome.rows.length) })}
             {outcome.pagesShown < outcome.totalPages
