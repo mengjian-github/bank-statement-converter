@@ -593,6 +593,24 @@ table.conv-table {
   min-width: 0;
 }
 
+/* Example output (sample preview shown before the visitor's own result) */
+
+.st-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 16px 0 0;
+}
+
+.st-example > * {
+  min-width: 0;
+}
+
+.st-example .st-tablewrap {
+  max-height: none;
+}
+
 .st-status {
   margin: 0;
   font-size: 0.92rem;

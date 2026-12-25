@@ -657,7 +657,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         <p id="statement-page-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
           Each page read counts toward your allowance, including pages with no transactions.
         </p>
-        <button type="button" className="st-sample" data-shipsite-sample aria-describedby="statement-page-note" onClick={loadSample}>
+        <button type="button" className="st-sample" data-shipsite-sample data-demo-sample aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
         </button>
         <div className="capability-actions">
@@ -710,6 +710,53 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           </button>
         ) : null}
       </div>
+
+      {!outcome ? (
+        <figure className="st-example" data-product-demo="public-sample">
+          <figcaption className="st-status">
+            Example output — sample-statement.pdf (June 2026): opening balance 1,250.00, 8 transactions, closing balance 3,058.80; balance check agrees (opening + credits − debits = closing).
+          </figcaption>
+          <div className="st-tablewrap st-example-output" data-demo-result>
+            <table className="st-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t.colDate}</th>
+                  <th scope="col">{t.colDescription}</th>
+                  <th scope="col">{t.colDebit}</th>
+                  <th scope="col">{t.colCredit}</th>
+                  <th scope="col">{t.colBalance}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>01 Jun 2026</td>
+                  <td>Salary deposit</td>
+                  <td className="st-money"></td>
+                  <td className="st-money">2,400.00</td>
+                  <td className="st-money">3,650.00</td>
+                </tr>
+                <tr>
+                  <td>03 Jun 2026</td>
+                  <td>Grocery Store</td>
+                  <td className="st-money">86.40</td>
+                  <td className="st-money"></td>
+                  <td className="st-money">3,563.60</td>
+                </tr>
+                <tr>
+                  <td>26 Jun 2026</td>
+                  <td>Transfer to savings</td>
+                  <td className="st-money">500.00</td>
+                  <td className="st-money"></td>
+                  <td className="st-money">3,058.80</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="st-status">
+            This is a sample conversion, shown before you upload anything — the visitor result you get from your own file replaces it and is the one you can export.
+          </p>
+        </figure>
+      ) : null}
 
       {outcome ? (
         <div className="st-result" ref={resultRef} data-tool-output>
