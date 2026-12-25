@@ -413,11 +413,17 @@ async function handlePay(path, request, env, headers, origin) {
 
   if (path === "/api/pay/plan") {
     const headersOut = new Headers(headers);
+    // Identity is verified before any private grant is shown: the scope comes
+    // only from a live session row (bsc_session), never from the visitor-
+    // forgeable bsc_scope cookie, and none is minted here. A cookie-free
+    // visitor therefore answers with the public plan catalog and the free
+    // plan's limits only; a buyer's tier, remaining pages and paid formats
+    // appear only to a verified session.
     let scope = null;
-    try {
-      scope = db ? await ensureScope(request, headersOut, db) : null;
-    } catch {
-      scope = null;
+    const planSession = cookieValue(request, "bsc_session");
+    if (planSession && db) {
+      const row = await dbOne(db, "SELECT scope_id FROM sessions WHERE id = ? AND expires_at > ?", [planSession, nowIso()]).catch(() => null);
+      scope = row?.scope_id ?? null;
     }
     const u = db && scope ? await safeUsage(db, scope) : null;
     const plans = Object.fromEntries(
