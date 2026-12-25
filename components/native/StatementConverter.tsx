@@ -644,7 +644,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         <p id="statement-page-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
           Each page read counts toward your allowance, including the sample and pages with no transactions.
         </p>
-        <button type="button" className="st-sample" aria-describedby="statement-page-note" onClick={loadSample}>
+        <button type="button" className="st-sample" data-shipsite-sample aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
         </button>
         <div className="capability-actions">
