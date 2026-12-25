@@ -1,6 +1,8 @@
 // Shared Stripe payment event verification and processing for the direct
 // webhook (/api/pay/webhook) and the signed owner relay (/api/pay/relay).
 
+import { recordTrialTask } from "./trial-task.mjs";
+
 const encoder = new TextEncoder();
 
 function bytesToHex(bytes) {
@@ -223,6 +225,10 @@ async function applyCheckoutSessionCompleted(event, ctx) {
     await ctx.recordFunnel(db, "checkout_completed", {
       plan: tier, tier, amount_usd: amountCents / 100, provider: "stripe", order_id: sessionId,
     }, ctx.eventPath, ctx.request);
+    await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, {
+      stableJobId: `purchase:${sessionId}`, access: "paid", outcome: "ok",
+      costMicros: amountCents * 10000, allowance: null, hit: 0,
+    });
     return accept();
   }
 
@@ -273,6 +279,10 @@ async function applyCheckoutSessionCompleted(event, ctx) {
     await ctx.recordFunnel(db, "checkout_completed", {
       plan: tier, tier, amount_usd: s.amount_total / 100, provider: "stripe", order_id: orderId,
     }, ctx.eventPath, ctx.request);
+    await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, {
+      stableJobId: `purchase:${orderId}`, access: "paid", outcome: "ok",
+      costMicros: s.amount_total * 10000, allowance: null, hit: 0,
+    });
   }
   return accept();
 }

@@ -9,6 +9,7 @@ import { processStripeEvent as shipsiteProcessStripeEvent } from "./backend/paym
 // and the contact form's storage.
 
 import { verifyStripeSignature, processStripeEvent, probeMatches } from "./backend/payments.mjs";
+import { recordTrialTask } from "./backend/trial-task.mjs";
 
 const PLANS = {
   free: { name: "Free", price_usd: 0, period: "day", monthly_pages: 3, daily_pages: 3, max_pages_per_file: 4, max_batch_files: 1, scanned: false, formats: ["xlsx", "csv"] },
@@ -193,10 +194,40 @@ async function handleUsage(request, env, headers, scope) {
     try {
       const u = await currentUsage(db, scope);
       if (u.remaining < pages) {
+        // Server-only settlement of the denied job: hit is 1 once per scope,
+        // on the first job that reaches the free limit, never per retry.
+        let hit = 0;
+        try {
+          const prior = await dbOne(db, "SELECT id FROM shipsite_events WHERE name = 'trial_task' AND json_extract(props, '$.scope') = ? AND json_extract(props, '$.hit') = 1 LIMIT 1", [scope]);
+          hit = prior ? 0 : 1;
+        } catch {
+          hit = 0;
+        }
+        await recordTrialTask(env.DB, env.SHIPSITE_PROJECT_ID, {
+          stableJobId: `usage-denied:${scope}:${todayUtc()}`,
+          access: u.tier === "free" ? "free" : "paid",
+          outcome: "error",
+          costMicros: 0,
+          allowance: PLANS.free.monthly_pages,
+          hit,
+          scope,
+        });
         return json({ error: "free_limit", pages_remaining: u.remaining, pages_limit: u.limit, tier: u.tier }, 402, headers);
       }
       await addPages(db, scope, u.tier, pages);
       const after = await currentUsage(db, scope);
+      // Server-only settlement of this delivered job: access comes from the
+      // entitlement actually reserved (packs and subscriptions are paid), the
+      // stable id is the usage row after it, so a replay settles no second row.
+      await recordTrialTask(env.DB, env.SHIPSITE_PROJECT_ID, {
+        stableJobId: `usage:${scope}:${after.period}:${after.used}`,
+        access: u.tier === "free" ? "free" : "paid",
+        outcome: "ok",
+        costMicros: u.tier === "free" ? 0 : null,
+        allowance: u.tier === "free" ? PLANS.free.monthly_pages : null,
+        hit: 0,
+        scope,
+      });
       return json({ pages_remaining: after.remaining, pages_used: after.used, pages_limit: after.limit, tier: after.tier }, 200, headers);
     } catch {
       return json({ pages_remaining: Math.max(0, PLANS.free.monthly_pages - pages), pages_used: pages, pages_limit: PLANS.free.monthly_pages, tier: "free" }, 200, headers);
@@ -231,7 +262,7 @@ async function handleContact(request, env, headers) {
 const EVENT_NAMES = new Set(["page_view", "task_start", "task_complete", "export", "paywall_shown", "cta_click", "checkout_opened", "checkout_error", "checkout_auth_required"]);
 // Payments are real: only the Worker's own code writes these four (an evs_ id
 // below), so a page cannot claim a payment it did not make.
-const WORKER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
+const WORKER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed", "trial_task"]);
 
 function eventId(prefix) {
   return prefix + Array.from(crypto.getRandomValues(new Uint8Array(8)))
@@ -511,6 +542,7 @@ async function handlePay(path, request, env, headers, origin) {
       );
     } catch {
       await recordFunnelEvent(db, "checkout_error", { reason: "order_store_failed", plan }, "/pricing/", request);
+      await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     const params = new URLSearchParams({
@@ -545,10 +577,12 @@ async function handlePay(path, request, env, headers, origin) {
       payUrl = data?.url ?? null;
     } catch {
       await recordFunnelEvent(db, "checkout_error", { reason: "provider_error", plan }, "/pricing/", request);
+      await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     if (!payUrl) {
       await recordFunnelEvent(db, "checkout_error", { reason: "no_url", plan }, "/pricing/", request);
+      await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
       return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     return Response.redirect(payUrl, 302);
