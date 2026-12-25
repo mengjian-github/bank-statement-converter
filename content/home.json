@@ -25,7 +25,7 @@
     {
       "id": "what-it-does",
       "title": "Columns and the check",
-      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. The check is one sum: opening balance, minus debits, plus credits, compared with the closing balance. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath: How the text is read is on the [methodology](/methodology/) page.",
+      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath: How the text is read is on the [methodology](/methodology/) page.",
       "table": {
         "head": [
           "Date",
