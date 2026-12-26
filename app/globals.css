@@ -420,6 +420,8 @@ table.conv-table {
   border-radius: var(--radius);
   background: var(--surface-alt);
   border: 1px solid var(--line);
+  /* The card edge must read against the paper page on every width. */
+  box-shadow: 0 10px 30px rgba(31, 41, 55, 0.1);
 }
 
 .st-input {
@@ -455,7 +457,6 @@ table.conv-table {
   margin: 0;
   font-size: 0.98rem;
   color: var(--text-muted);
-  max-width: 46ch;
   overflow-wrap: anywhere;
 }
 
@@ -615,6 +616,13 @@ table.conv-table {
   margin: 0;
   font-size: 0.92rem;
   font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* The page-note carries the plan/allowance line the tool shows above the run:
+   the only explanation left on the first screen, so it reads with the status. */
+.st-note {
+  font-size: 0.92rem;
   color: var(--text-muted);
 }
 

@@ -679,8 +679,8 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             {t.chooseFile}
           </button>
         </div>
-        <p id="statement-page-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
-          Each page read counts toward your allowance, including pages with no transactions.
+        <p id="statement-page-note" className="st-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
+          Free converts PDFs to Excel and CSV with a balance check; a <a href="/pricing/">paid plan</a> adds a higher allowance and QBO/OFX exports.
         </p>
         <button type="button" className="st-sample" data-shipsite-sample data-demo-sample aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
@@ -739,7 +739,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       {!outcome ? (
         <figure className="st-example" data-product-demo="public-sample">
           <figcaption className="st-status">
-            Example output — sample-statement.pdf (June 2026): opening balance 1,250.00, 8 transactions, closing balance 3,058.80; balance check agrees (opening + credits − debits = closing).
+            Example output — June 2026.
           </figcaption>
           <div className="st-tablewrap st-example-output" data-demo-result>
             <table className="st-table">
@@ -778,7 +778,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             </table>
           </div>
           <p className="st-status">
-            This is a sample conversion, shown before you upload anything — the visitor result you get from your own file replaces it and is the one you can export.
+            This sample runs before you upload; your own file replaces it.
           </p>
         </figure>
       ) : null}
