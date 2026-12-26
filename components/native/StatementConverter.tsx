@@ -679,9 +679,14 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             {t.chooseFile}
           </button>
         </div>
-        <p id="statement-page-note" className="st-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
-          Free converts PDFs to Excel and CSV with a balance check; a <a href="/pricing/">paid plan</a> adds a higher allowance and QBO/OFX exports.
-        </p>
+        {/* The first screen's only explanatory line: what the free plan gives
+            and what a paid plan adds, said once for every visitor (it also
+            describes the controls to screen readers). */}
+        {!outcome ? (
+          <p id="statement-page-note" className="st-note" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.45 }}>
+            Free converts PDFs to Excel and CSV with a balance check; a <a href="/pricing/">paid plan</a> adds higher limits and QBO/OFX exports.
+          </p>
+        ) : null}
         <button type="button" className="st-sample" data-shipsite-sample data-demo-sample aria-describedby="statement-page-note" onClick={loadSample}>
           {t.trySample}
         </button>
@@ -737,10 +742,10 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       </div>
 
       {!outcome ? (
-        <figure className="st-example" data-product-demo="public-sample">
-          <figcaption className="st-status">
-            Example output — June 2026.
-          </figcaption>
+        <figure className="st-example" data-product-demo="public-sample" data-demo-result>
+          {/* Counters, lanes and figures live after the run or on the pricing
+              page, so only this caption is left above the tool's bottom. */}
+          <figcaption className="st-status">Example output — sample-statement.pdf.</figcaption>
           <div className="st-tablewrap st-example-output" data-demo-result>
             <table className="st-table">
               <thead>
@@ -777,14 +782,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               </tbody>
             </table>
           </div>
-          <p className="st-status">
-            This sample runs before you upload; your own file replaces it.
-          </p>
         </figure>
       ) : null}
 
       {outcome ? (
-        <div className="st-result" ref={resultRef} data-tool-output>
+        <div className="st-result" ref={resultRef} data-tool-output data-demo-result>
           {sampleRef.current ? (
             <p className="st-status st-sample-note">Sample result — this is the site's own example file; it does not count toward your allowance. Upload your own PDF for a result you can export.</p>
           ) : null}

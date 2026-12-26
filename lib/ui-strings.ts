@@ -20,7 +20,7 @@ const primary = {
   footerTagline: "Statement PDF to Excel, CSV — with a balance check before you download.",
 
   // Tool states
-  dropHint: "PDF with selectable text, up to 8 MB",
+  dropHint: "PDF with selectable text",
   chooseFile: "Choose PDF file",
   trySample: "Try a sample",
   convertReady: "Convert to Excel",

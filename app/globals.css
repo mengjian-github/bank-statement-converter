@@ -619,11 +619,17 @@ table.conv-table {
   color: var(--text-muted);
 }
 
-/* The page-note carries the plan/allowance line the tool shows above the run:
+/* The page-note carries the plan/allowance line the tool shows after a run:
    the only explanation left on the first screen, so it reads with the status. */
 .st-note {
   font-size: 0.92rem;
   color: var(--text-muted);
+}
+
+/* The sample-preview lane note is body text like the caption, not a label:
+   left-aligned with it (one alignment per component). */
+.st-sample-note {
+  text-align: left;
 }
 
 .fx-scroll {
