@@ -167,6 +167,31 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   // via data-shipsite-sample).
   const sampleRef = useRef(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  // The parser module chunk and the 1.2 MB pdf.js worker script are fetched
+  // cold at click time otherwise; on a slow connection that pushes the run
+  // past the visitor's patience. Warm both while the browser is idle so the
+  // first conversion starts parsing immediately.
+  const workerUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      void import("pdfjs-dist/build/pdf.mjs").catch(() => {});
+      fetch("/pdf.worker.min.mjs")
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => {
+          if (!cancelled && b) workerUrlRef.current = URL.createObjectURL(b);
+        })
+        .catch(() => {});
+    };
+    // Warm on mount, not on idle: a 1.2 MB worker fetch must be under way
+    // (ideally done) before the first click, or a slow connection turns the
+    // first conversion into a multi-second wait with the button disabled.
+    warm();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const planLoading = planFormats === null && planFormatsError === null;
   // A chunk or fetch failure loading the parser or the exporter must not read
@@ -212,7 +237,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         // falling back to a fake worker), so after the network recovers the
         // retry would never re-fetch the worker script. An isolated worker
         // per read makes every attempt real and retryable.
-        const worker = new Worker("/pdf.worker.min.mjs", { type: "module" });
+        const worker = new Worker(workerUrlRef.current ?? "/pdf.worker.min.mjs", { type: "module" });
         const pdfWorker = new pdfjs.PDFWorker({ port: worker });
         let rejectWorkerFailure: (e: Error) => void = () => {};
         const workerFailure = new Promise<never>((_, reject) => {
