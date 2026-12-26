@@ -26,10 +26,23 @@ type ToolVariantContent = {
   faq: { question: string; answer: string }[];
 };
 
+// The growth-record link into the bank-statement-to-excel guide, placed at each
+// named page's export-steps section: the anchor text is the guide's primary
+// keyword ("bank statement to excel"), the href its route. Keyed by route so the
+// link lands on the section that actually walks the export steps on that page.
+const EXCEL_GUIDE_HREF = "/bank-statement-to-excel/";
+const EXCEL_GUIDE_ANCHOR = "bank statement to excel";
+const EXCEL_GUIDE_LINE = `The [${EXCEL_GUIDE_ANCHOR}](${EXCEL_GUIDE_HREF}) guide walks the same four steps for the .xlsx export.`;
+const EXCEL_GUIDE_SECTIONS: Record<string, string> = {
+  "/bank-statement-to-csv/": "steps",
+  "/bank-statement-to-quickbooks/": "desktop-online",
+};
+
 export default function ToolVariantPage({ content, route }: NativeRouteProps) {
   const page = content as unknown as ToolVariantContent;
   const t = uiStringsFor(siteConfig.language ?? "en");
   const excelPage = route.path === "/bank-statement-to-excel/";
+  const excelGuideSection = excelPage ? undefined : EXCEL_GUIDE_SECTIONS[route.path];
   const exportName = route.path.includes("excel") ? "Excel" : "CSV";
 
   return (
@@ -105,6 +118,11 @@ export default function ToolVariantPage({ content, route }: NativeRouteProps) {
                 ordered
                 items={section.steps.map((step) => ({ title: step.title, text: <Inline text={step.body} /> }))}
               />
+            )}
+            {excelGuideSection === section.id && (
+              <p className="ss-note">
+                <Inline text={EXCEL_GUIDE_LINE} />
+              </p>
             )}
           </Section>
         ))}
