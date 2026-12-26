@@ -913,7 +913,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             </div>
           ) : null}
           {showPaidFormat ? (
-            <div className="st-limit st-paid" role="status">
+            <div className="st-limit st-paid" role="status" data-shipsite-paywall data-shipsite-moment="export" data-shipsite-offer={ENTRY_OFFER.id}>
               <p className="st-limit-title">
                 {formatMessage(t.paidFormatTitle, { format: showPaidFormat.toUpperCase() })}
               </p>
@@ -921,6 +921,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               <p>{t.paidFormatPack}</p>
               <a
                 className="fx-btn fx-btn-primary st-plan-cta"
+                  data-shipsite-cta
+                  data-shipsite-moment="export"
+                  data-shipsite-offer={ENTRY_OFFER.id}
                 data-shipsite-checkout
                 data-product="plus"
                 href="/api/pay/checkout?plan=plus"
@@ -1095,7 +1098,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         </div>
       ) : null}
 
-      {exhausted && (showLimit || phase === "done") ? (
+      {exhausted && !showPaidFormat && (showLimit || phase === "done") ? (
         <OfferCard
           moment="result"
           offer={ENTRY_OFFER}
