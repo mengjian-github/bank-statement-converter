@@ -137,7 +137,7 @@
     {
       "id": "to-quickbooks",
       "title": "The same CSV in QuickBooks",
-      "body": "QuickBooks Online takes this CSV one field at a time, which is why the date, description, debit, credit and balance columns are kept separate here. The [bank statement to quickbooks qbo](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what to confirm in the import preview before you load them."
+      "body": "QuickBooks Online takes this CSV one field at a time, which is why the date, description, debit, credit and balance columns are kept separate here. The [bank statement to QBO](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what to confirm in the import preview before you load them."
     },
     {
       "id": "import",

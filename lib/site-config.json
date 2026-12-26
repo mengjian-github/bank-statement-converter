@@ -283,10 +283,10 @@
       "path": "/bank-statement-to-quickbooks/",
       "contentKey": "bank-statement-to-quickbooks",
       "role": "tool_variant",
-      "title": "Bank Statement to QuickBooks — Convert PDFs for QBO Import",
-      "description": "Turn a bank statement PDF into a CSV you can import into QuickBooks Online. Parsed in your browser, with a balance check before download; QBO/OFX export is a paid capability, not on sale yet.",
+      "title": "Bank Statement to QBO — Convert PDFs for QuickBooks Import",
+      "description": "Bank statement to QBO: convert a statement PDF in your browser and import the rows into QuickBooks. CSV file upload works today; how native .qbo (OFX) files differ.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-28"
     },
     {
       "path": "/chase-bank-statement-to-excel/",
