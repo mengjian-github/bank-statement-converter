@@ -19,7 +19,7 @@
     {
       "id": "converter",
       "title": "The converter, preset for Excel",
-      "body": "The tool below is preset for XLSX. Drop a text-layer bank statement PDF, review and correct the rows, then download the workbook. Parsing stays in your browser; the statement is not uploaded to a server. Data handling is explained on the [privacy](/privacy/) page."
+      "body": "The tool below is preset for XLSX. Drop a text-layer bank statement PDF, review and correct the rows, then download the workbook. Parsing stays in your browser; the statement is not uploaded to a server. Data handling is explained on the [privacy](/privacy/) page. If you work in Google Sheets rather than desktop Excel, the [Bank statement to Google Sheets](/bank-statement-to-google-sheets/) page walks through importing the same CSV into Sheets, fixing dates and amounts, and checking the balance."
     },
     {
       "id": "columns",

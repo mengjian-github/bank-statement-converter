@@ -24,6 +24,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/bank-statement-to-csv/": ToolVariantPage,
   "/bank-statement-to-excel/": ToolVariantPage,
+  "/bank-statement-to-google-sheets/": ToolVariantPage,
   "/bank-statement-to-quickbooks/": ToolVariantPage,
   "/chase-bank-statement-to-excel/": ToolVariantPage,
   "/bank-of-america-bank-statement-to-excel/": ToolVariantPage,

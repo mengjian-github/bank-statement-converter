@@ -23,7 +23,7 @@ type ToolVariantContent = {
   heroText: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections: SectionBody[];
-  faq: { question: string; answer: string }[];
+  faq?: { question: string; answer: string }[];
 };
 
 // The growth-record link into the bank-statement-to-excel guide, placed at each
@@ -38,11 +38,24 @@ const EXCEL_GUIDE_SECTIONS: Record<string, string> = {
   "/bank-statement-to-quickbooks/": "desktop-online",
 };
 
+// Related-format guides, one line each, placed on the section where the reader
+// has just finished the format's own steps: the anchor text is the target
+// page's primary keyword, the href its route. Keyed by route so the line lands
+// where that page's copy last talks about the downloaded file.
+const SHEETS_GUIDE_HREF = "/bank-statement-to-google-sheets/";
+const SHEETS_GUIDE_ANCHOR = "bank statement to Google Sheets";
+const SHEETS_GUIDE_LINE = `Prefer a spreadsheet? The [${SHEETS_GUIDE_ANCHOR}](${SHEETS_GUIDE_HREF}) guide covers the Google Sheets import, column mapping and SUMIFS checks.`;
+const SHEETS_GUIDE_SECTIONS: Record<string, string> = {
+  "/bank-statement-to-csv/": "csv-vs-xlsx",
+  "/bank-statement-to-excel/": "csv-or-excel",
+};
+
 export default function ToolVariantPage({ content, route }: NativeRouteProps) {
   const page = content as unknown as ToolVariantContent;
   const t = uiStringsFor(siteConfig.language ?? "en");
   const excelPage = route.path === "/bank-statement-to-excel/";
   const excelGuideSection = excelPage ? undefined : EXCEL_GUIDE_SECTIONS[route.path];
+  const sheetsGuideSection = route.path === SHEETS_GUIDE_HREF ? undefined : SHEETS_GUIDE_SECTIONS[route.path];
   const exportName = route.path.includes("excel") ? "Excel" : "CSV";
 
   return (
@@ -124,19 +137,26 @@ export default function ToolVariantPage({ content, route }: NativeRouteProps) {
                 <Inline text={EXCEL_GUIDE_LINE} />
               </p>
             )}
+            {sheetsGuideSection === section.id && (
+              <p className="ss-note">
+                <Inline text={SHEETS_GUIDE_LINE} />
+              </p>
+            )}
           </Section>
         ))}
 
-        <Section id="faq" title="Questions and answers">
-          <div className="st-faq">
-            {page.faq.map((entry) => (
-              <details key={entry.question} className="st-faq-item">
-                <summary>{entry.question}</summary>
-                <p><Inline text={entry.answer} /></p>
-              </details>
-            ))}
-          </div>
-        </Section>
+        {page.faq?.length ? (
+          <Section id="faq" title="Questions and answers">
+            <div className="st-faq">
+              {page.faq.map((entry) => (
+                <details key={entry.question} className="st-faq-item">
+                  <summary>{entry.question}</summary>
+                  <p><Inline text={entry.answer} /></p>
+                </details>
+              ))}
+            </div>
+          </Section>
+        ) : null}
         {page.sections.filter((s) => s.id === "start").map((s) => (
           <Closing
             key={s.id}

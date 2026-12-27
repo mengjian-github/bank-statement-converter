@@ -359,6 +359,17 @@
       "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
       "index": true,
       "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/bank-statement-to-google-sheets/",
+      "contentKey": "bank-statement-to-google-sheets",
+      "role": "landing_variant",
+      "title": "Bank Statement to Google Sheets — PDF to CSV in the Browser",
+      "description": "Convert a text-layer bank statement PDF to CSV in the browser, import it into Google Sheets step by step, and check dates, amounts and the balance.",
+      "index": true,
+      "navLabel": "Google Sheets",
+      "lastModified": "2026-12-27",
+      "canonical": "/bank-statement-to-google-sheets/"
     }
   ],
   "nav": [
@@ -377,6 +388,10 @@
     {
       "label": "Bank statement to Excel",
       "href": "/bank-statement-to-excel/"
+    },
+    {
+      "label": "Google Sheets",
+      "href": "/bank-statement-to-google-sheets/"
     }
   ],
   "navGroups": [],
