@@ -142,7 +142,7 @@
     {
       "id": "import",
       "title": "Importing the CSV",
-      "body": "Once downloaded, the CSV opens directly in the tools below.",
+      "body": "Once downloaded, the CSV opens directly in the tools below. If the program you feed imports Quicken's QIF rather than CSV, the [bank statement to QIF](/bank-statement-to-qif/) page shows the CSV-to-QIF step built on this export.",
       "items": [
         {
           "title": "Excel",

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { HeroTool, Section, Points, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -33,7 +34,7 @@ type ToolVariantContent = {
 const EXCEL_GUIDE_HREF = "/bank-statement-to-excel/";
 const EXCEL_GUIDE_ANCHOR = "bank statement to excel";
 const EXCEL_GUIDE_LINE = `The [${EXCEL_GUIDE_ANCHOR}](${EXCEL_GUIDE_HREF}) guide walks the same four steps for the .xlsx export.`;
-const EXCEL_GUIDE_SECTIONS: Record<string, string> = {
+const EXCEL_GUIDE_SECTIONS: { [p: string]: string } = {
   "/bank-statement-to-csv/": "steps",
   "/bank-statement-to-quickbooks/": "desktop-online",
 };
@@ -54,11 +55,14 @@ export default function ToolVariantPage({ content, route }: NativeRouteProps) {
           title={page.h1}
           lead={
             <>
-              {page.heroText}{" "}
+              {page.heroText}
               {page.lastUpdated ? (
-                <span className="st-updated">
-                  Last updated <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
-                </span>
+                <>
+                  {" "}
+                  <span className="st-updated">
+                    Last updated <time dateTime={page.lastUpdated}>{page.lastUpdated}</time>
+                  </span>
+                </>
               ) : null}
               {excelPage && page.ctas?.length ? (
                 <span className="st-pagehead-cta">
@@ -127,16 +131,19 @@ export default function ToolVariantPage({ content, route }: NativeRouteProps) {
           </Section>
         ))}
 
-        <Section id="faq" title="Questions and answers">
-          <div className="st-faq">
-            {page.faq.map((entry) => (
-              <details key={entry.question} className="st-faq-item">
-                <summary>{entry.question}</summary>
-                <p><Inline text={entry.answer} /></p>
-              </details>
-            ))}
-          </div>
-        </Section>
+        {!!page.faq?.length && (
+          <Section id="faq" title="Questions and answers">
+            <div className="st-faq">
+              {page.faq.map((entry) => (
+                <details key={entry.question} className="st-faq-item">
+                  <summary>{entry.question}</summary>
+                  <p><Inline text={entry.answer} /></p>
+                </details>
+              ))}
+            </div>
+          </Section>
+        )}
+
         {page.sections.filter((s) => s.id === "start").map((s) => (
           <Closing
             key={s.id}

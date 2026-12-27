@@ -359,6 +359,17 @@
       "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
       "index": true,
       "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/bank-statement-to-qif/",
+      "contentKey": "bank-statement-to-qif",
+      "role": "tool_variant",
+      "title": "Bank Statement to QIF — Convert a PDF for Quicken Import",
+      "description": "Turn a bank statement PDF into a QIF file for Quicken: export CSV in your browser, map the fields, and check dates, amounts and the balance first.",
+      "index": true,
+      "navLabel": "Bank Statement to QIF",
+      "lastModified": "2026-12-27",
+      "canonical": "/bank-statement-to-qif/"
     }
   ],
   "nav": [
@@ -377,6 +388,10 @@
     {
       "label": "Bank statement to Excel",
       "href": "/bank-statement-to-excel/"
+    },
+    {
+      "label": "Bank Statement to QIF",
+      "href": "/bank-statement-to-qif/"
     }
   ],
   "navGroups": [],
@@ -914,6 +929,10 @@
         {
           "label": "Bank statement to QuickBooks",
           "href": "/bank-statement-to-quickbooks/"
+        },
+        {
+          "label": "Bank statement to QIF",
+          "href": "/bank-statement-to-qif/"
         },
         {
           "label": "Credit card statement to Excel",

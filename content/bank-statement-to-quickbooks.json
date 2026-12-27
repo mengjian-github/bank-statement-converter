@@ -41,7 +41,7 @@
         {
           "title": "Bank transaction (CSV) import",
           "body": "Transactions → Banking → the account → File upload (also at Tools → Import data → Bank statements). It takes a plain CSV with one transaction per row, no merged or formatted cells, up to 1,000 rows and roughly 2 MB per file — a limit a full year of a busy account can hit, in which case split the statement range and upload two files. You map three fields — date, description, amount — or date, description, debit and credit if the file has separate columns. Rows land in the account's For review tab, not directly in the register, which is a feature: you categorise them in batches there, and QBO's duplicate detection flags rows that look like ones already in the books. This is the path the converter's CSV is built for, and the only one that works on a Simple Start plan."
-            },
+        },
         {
           "title": "OFX/QBO file import",
           "body": "The native .qbo file is an OFX document with the bank's routing and account numbers inside, and QBO reads it without a mapping step. It is stricter, though: if the file's account details do not match the account you connected, QBO refuses it or creates a second feed, and duplicate detection keys on those identifiers rather than on the rows. A native QBO/OFX export from this converter is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page. Until then the CSV import above is the complete working path."
@@ -213,15 +213,47 @@
       "title": "Field by field: a real sample statement",
       "body": "Here is one month of a typical checking statement — a $1,000.00 opening balance, eight transactions, a $1,182.50 closing balance — followed through the whole chain, from the lines the bank prints to the fields QBO's mapping screen asks for.",
       "table": {
-        "head": ["As the statement prints it", "Converter column (CSV)", "QBO import mapping"],
+        "head": [
+          "As the statement prints it",
+          "Converter column (CSV)",
+          "QBO import mapping"
+        ],
         "rows": [
-          ["Statement period 11/01–11/30, Beginning balance $1,000.00", "Opening balance — used for the balance check, not written as a row", "Not imported; QBO computes balances after the rows land"],
-          ["11/03 DEPOSIT PAYROLL +$1,450.00", "2026-11-03, DEPOSIT PAYROLL, +1450.00", "Date 2026-11-03 · Description DEPOSIT PAYROLL · Amount +1450.00"],
-          ["11/05 CARD PURCHASE OFFICE SUPPLY -$42.15", "2026-11-05, CARD PURCHASE OFFICE SUPPLY, -42.15", "Date 2026-11-05 · Description CARD PURCHASE OFFICE SUPPLY · Amount -42.15"],
-          ["11/12 ACH DEBIT RENT -$1,200.00", "2026-11-12, ACH DEBIT RENT, -1200.00", "Debit 1200.00 (four-column variant)"],
-          ["11/18 WIRE IN INVOICE 2291 +$860.00", "2026-11-18, WIRE IN INVOICE 2291, +860.00", "Credit 860.00 (four-column variant)"],
-          ["11/22 SERVICE CHARGE -$15.00", "2026-11-22, SERVICE CHARGE, -15.00", "Date 2026-11-22 · Description SERVICE CHARGE · Amount -15.00"],
-          ["Ending balance $1,182.50", "Closing balance — the target of the balance check", "Compared against the account balance after the last row, then entered at reconciliation"]
+          [
+            "Statement period 11/01–11/30, Beginning balance $1,000.00",
+            "Opening balance — used for the balance check, not written as a row",
+            "Not imported; QBO computes balances after the rows land"
+          ],
+          [
+            "11/03 DEPOSIT PAYROLL +$1,450.00",
+            "2026-11-03, DEPOSIT PAYROLL, +1450.00",
+            "Date 2026-11-03 · Description DEPOSIT PAYROLL · Amount +1450.00"
+          ],
+          [
+            "11/05 CARD PURCHASE OFFICE SUPPLY -$42.15",
+            "2026-11-05, CARD PURCHASE OFFICE SUPPLY, -42.15",
+            "Date 2026-11-05 · Description CARD PURCHASE OFFICE SUPPLY · Amount -42.15"
+          ],
+          [
+            "11/12 ACH DEBIT RENT -$1,200.00",
+            "2026-11-12, ACH DEBIT RENT, -1200.00",
+            "Debit 1200.00 (four-column variant)"
+          ],
+          [
+            "11/18 WIRE IN INVOICE 2291 +$860.00",
+            "2026-11-18, WIRE IN INVOICE 2291, +860.00",
+            "Credit 860.00 (four-column variant)"
+          ],
+          [
+            "11/22 SERVICE CHARGE -$15.00",
+            "2026-11-22, SERVICE CHARGE, -15.00",
+            "Date 2026-11-22 · Description SERVICE CHARGE · Amount -15.00"
+          ],
+          [
+            "Ending balance $1,182.50",
+            "Closing balance — the target of the balance check",
+            "Compared against the account balance after the last row, then entered at reconciliation"
+          ]
         ]
       },
       "items": [
@@ -257,7 +289,7 @@
     {
       "id": "entry",
       "title": "Where to turn your statement into an importable file",
-      "body": "The converter at the top of this page is the whole entry point: a bank statement to qbo converter that reads the PDF on your device, shows the rows as a table, checks opening balance + movements against the closing balance, and writes the CSV QuickBooks Online's file import takes. Converting to CSV and importing it yourself is free today. A native QBO/OFX export is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page, and until then the CSV route above is the complete working path."
+      "body": "The converter at the top of this page is the whole entry point: a bank statement to qbo converter that reads the PDF on your device, shows the rows as a table, checks opening balance + movements against the closing balance, and writes the CSV QuickBooks Online's file import takes. Converting to CSV and importing it yourself is free today. A native QBO/OFX export is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page, and until then the CSV route above is the complete working path. If the destination account takes Quicken's QIF instead of a QBO or CSV import, the [bank statement to QIF](/bank-statement-to-qif/) page builds on this same CSV export."
     },
     {
       "id": "start",
