@@ -27,9 +27,9 @@ type ToolVariantContent = {
 };
 
 // The growth-record link into the bank-statement-to-excel guide, placed at each
-// named page's export-steps section: the anchor text is the guide's primary
-// keyword ("bank statement to excel"), the href its route. Keyed by route so the
-// link lands on the section that actually walks the export steps on that page.
+// named page's export-steps section: the anchor text is that guide's primary
+// keyword ("bank statement to excel") and the href its route. Keyed by route so
+// the link lands on the section that actually walks the export steps there.
 const EXCEL_GUIDE_HREF = "/bank-statement-to-excel/";
 const EXCEL_GUIDE_ANCHOR = "bank statement to excel";
 const EXCEL_GUIDE_LINE = `The [${EXCEL_GUIDE_ANCHOR}](${EXCEL_GUIDE_HREF}) guide walks the same four steps for the .xlsx export.`;
