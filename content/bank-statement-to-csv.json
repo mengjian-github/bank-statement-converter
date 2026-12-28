@@ -142,7 +142,7 @@
     {
       "id": "import",
       "title": "Importing the CSV",
-      "body": "Once downloaded, the CSV opens directly in the tools below.",
+      "body": "Once downloaded, the CSV opens directly in the tools below. Feeding this CSV into Quicken instead? The [bank statement to QIF](/bank-statement-to-qif/) page maps these columns to the QIF records Quicken imports.",
       "items": [
         {
           "title": "Excel",

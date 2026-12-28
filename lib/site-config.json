@@ -5,6 +5,103 @@
   "domain": "bank-statement-converter.shipsite-preview.dev",
   "language": "en",
   "locales": [],
+  "footerGroups": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Converter",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "PDF to CSV",
+          "href": "/bank-statement-to-csv/"
+        },
+        {
+          "label": "Bank statement to Excel",
+          "href": "/bank-statement-to-excel/"
+        },
+        {
+          "label": "Bank statement to QuickBooks",
+          "href": "/bank-statement-to-quickbooks/"
+        },
+        {
+          "label": "Bank statement to QIF",
+          "href": "/bank-statement-to-qif/"
+        },
+        {
+          "label": "Credit card statement to Excel",
+          "href": "/credit-card-statement-to-excel/"
+        },
+        {
+          "label": "Chase statement to Excel",
+          "href": "/chase-bank-statement-to-excel/"
+        },
+        {
+          "label": "Bank of America statement to Excel",
+          "href": "/bank-of-america-bank-statement-to-excel/"
+        },
+        {
+          "label": "Wells Fargo statement to Excel",
+          "href": "/wells-fargo-bank-statement-to-excel/"
+        },
+        {
+          "label": "Capital One statement to Excel",
+          "href": "/capital-one-bank-statement-to-excel/"
+        },
+        {
+          "label": "Citi statement to Excel",
+          "href": "/citi-bank-statement-to-excel/"
+        },
+        {
+          "label": "Supported banks",
+          "href": "/supported-banks/"
+        },
+        {
+          "label": "Balance-check methodology",
+          "href": "/methodology/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refunds/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Refund Policy",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
   "routes": [
     {
       "path": "/",
@@ -359,6 +456,17 @@
       "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
       "index": true,
       "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/bank-statement-to-qif/",
+      "contentKey": "bank-statement-to-qif",
+      "role": "tool_variant",
+      "title": "Convert Bank Statement to QIF — CSV to QIF for Quicken",
+      "description": "This converter exports your PDF statement as a checked CSV, not a native QIF. Field mapping, QIF steps and the balance check before you import to Quicken.",
+      "index": true,
+      "navLabel": "Bank statement to QIF",
+      "lastModified": "2026-12-28",
+      "canonical": "/bank-statement-to-qif/"
     }
   ],
   "nav": [
@@ -891,99 +999,6 @@
   ],
   "ogImage": "/images/ledger-desk.png",
   "brandLogo": "/brand/logo.svg",
-  "footerGroups": [
-    {
-      "title": "Product",
-      "links": [
-        {
-          "label": "Converter",
-          "href": "/"
-        },
-        {
-          "label": "Pricing",
-          "href": "/pricing/"
-        },
-        {
-          "label": "PDF to CSV",
-          "href": "/bank-statement-to-csv/"
-        },
-        {
-          "label": "Bank statement to Excel",
-          "href": "/bank-statement-to-excel/"
-        },
-        {
-          "label": "Bank statement to QuickBooks",
-          "href": "/bank-statement-to-quickbooks/"
-        },
-        {
-          "label": "Credit card statement to Excel",
-          "href": "/credit-card-statement-to-excel/"
-        },
-        {
-          "label": "Chase statement to Excel",
-          "href": "/chase-bank-statement-to-excel/"
-        },
-        {
-          "label": "Bank of America statement to Excel",
-          "href": "/bank-of-america-bank-statement-to-excel/"
-        },
-        {
-          "label": "Wells Fargo statement to Excel",
-          "href": "/wells-fargo-bank-statement-to-excel/"
-        },
-        {
-          "label": "Capital One statement to Excel",
-          "href": "/capital-one-bank-statement-to-excel/"
-        },
-        {
-          "label": "Citi statement to Excel",
-          "href": "/citi-bank-statement-to-excel/"
-        },
-        {
-          "label": "Supported banks",
-          "href": "/supported-banks/"
-        },
-        {
-          "label": "Balance-check methodology",
-          "href": "/methodology/"
-        }
-      ]
-    },
-    {
-      "title": "Trust",
-      "links": [
-        {
-          "label": "Privacy",
-          "href": "/privacy/"
-        },
-        {
-          "label": "Terms",
-          "href": "/terms/"
-        },
-        {
-          "label": "Refunds",
-          "href": "/refunds/"
-        },
-        {
-          "label": "Cookies",
-          "href": "/cookies/"
-        },
-        {
-          "label": "Contact",
-          "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Legal",
-      "links": [
-        {
-          "label": "Refund Policy",
-          "href": "/refund/"
-        }
-      ]
-    }
-  ],
   "footerNote": "Bank Statement Converter is an independent site run by its owner. It is not a bank and not affiliated with any bank it names. Figures are a reading of the text layer, not bookkeeping or tax advice.",
   "attribution": false,
   "contactEmail": "hello@bank-statement-converter.net",

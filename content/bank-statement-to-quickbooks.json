@@ -150,7 +150,7 @@
     {
       "id": "prep",
       "title": "What to have ready before the import: the statement and your accounts",
-      "body": "A quickbooks online bank statement import goes wrong at the preparation stage more often than at the mapping screen. Ten minutes here saves the undo work described further down this page.",
+      "body": "A quickbooks online bank statement import goes wrong at the preparation stage more often than at the mapping screen. Ten minutes here saves the undo work described further down this page. For Quicken rather than QuickBooks, the [bank statement to QIF](/bank-statement-to-qif/) page covers the QIF mapping and import steps.",
       "items": [
         {
           "title": "The statement itself",
