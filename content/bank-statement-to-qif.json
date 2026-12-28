@@ -2,6 +2,7 @@
   "title": "Convert Bank Statement to QIF — CSV to QIF for Quicken",
   "description": "This converter exports your PDF statement as a checked CSV, not a native QIF. Field mapping, QIF steps and the balance check before you import to Quicken.",
   "h1": "Convert a Bank Statement to QIF for Quicken",
+  "lastUpdated": "2026-12-18",
   "heroText": "Quicken's import screen asks for a QIF file, and this page gets you one. The converter below is preset for CSV export: it turns your statement PDF into a checked table in your browser, and the CSV-to-QIF steps on this page turn that table into the file Quicken accepts. The converter exports CSV, not a native QIF — the QIF is a second conversion made from that CSV.",
   "ctas": [],
   "sections": [
