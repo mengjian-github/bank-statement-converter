@@ -142,7 +142,7 @@
     {
       "id": "import",
       "title": "Importing the CSV",
-      "body": "Once downloaded, the CSV opens directly in the tools below. Feeding this CSV into Quicken instead? The [bank statement to QIF](/bank-statement-to-qif/) page maps these columns to the QIF records Quicken imports.",
+      "body": "Once downloaded, the CSV opens directly in the tools below. Feeding this CSV into Quicken instead? The [bank statement to QIF](/bank-statement-to-qif/) page maps these columns to the QIF records Quicken imports.\n\nFor Tally, the [bank statement to Tally XML converter](/bank-statement-to-tally-xml-converter/) guide shows how to map this checked CSV into a Tally import file. It does not claim a native Tally XML export.",
       "items": [
         {
           "title": "Excel",

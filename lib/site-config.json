@@ -34,6 +34,10 @@
           "href": "/bank-statement-to-qif/"
         },
         {
+          "label": "Bank statement to Tally XML",
+          "href": "/bank-statement-to-tally-xml-converter/"
+        },
+        {
           "label": "Credit card statement to Excel",
           "href": "/credit-card-statement-to-excel/"
         },
@@ -467,6 +471,17 @@
       "navLabel": "Bank statement to QIF",
       "lastModified": "2026-12-28",
       "canonical": "/bank-statement-to-qif/"
+    },
+    {
+      "path": "/bank-statement-to-tally-xml-converter/",
+      "contentKey": "bank-statement-to-tally-xml-converter",
+      "role": "tool_variant",
+      "title": "Bank Statement to Tally XML Converter — Via Checked CSV",
+      "description": "Convert a bank statement PDF to a balance-checked CSV, then map it into a Tally import file. An honest CSV-to-XML guide, not a native Tally XML export.",
+      "index": true,
+      "navLabel": "Bank statement to Tally XML",
+      "lastModified": "2026-12-30",
+      "canonical": "/bank-statement-to-tally-xml-converter/"
     }
   ],
   "nav": [
