@@ -1,0 +1,233 @@
+{
+  "title": "Bank Statement to Tally XML Converter — Via Checked CSV",
+  "description": "Convert a text-layer bank statement PDF to checked CSV or Excel, then map the rows into a Tally CSV or XML import. No direct Tally XML export.",
+  "h1": "Bank Statement to Tally XML Converter: PDF to CSV, Then Tally",
+  "lastUpdated": "2026-12-30",
+  "sections": [
+    {
+      "id": "tally-xml-via-csv",
+      "title": "Convert a bank statement to Tally XML via CSV",
+      "body": "A bank statement lists dated bank movements and running balances. A Tally import describes accounting vouchers, with a bank ledger on one side and an income, expense, customer or supplier ledger on the other. Use two stages: extract and check the statement rows, then transform them into the import format your Tally setup accepts.\n\nStart in the [bank statement converter](#tool). Export its checked CSV, then assign ledger names and voucher types in a spreadsheet. Use a Tally CSV import facility available in your setup or convert the prepared rows to Tally-compatible XML. The CSV is the hand-off file, not a Tally XML download.",
+      "items": [
+        {
+          "title": "Extract before you transform",
+          "body": "The converter reads the PDF's existing text in your browser and places the printed transaction date, description, debit, credit and balance into columns. It does not guess an accounting ledger from a description."
+        },
+        {
+          "title": "Check before you import",
+          "body": "The balance check tests opening balance + credits − debits = closing balance. Resolve missing rows, page-break duplicates and date errors before creating vouchers, so the same mistake is not imported into the books."
+        },
+        {
+          "title": "Choose the last-stage workflow",
+          "body": "Use your Tally release's documented CSV import and mapping process if it provides one. Otherwise, use a trusted CSV-to-XML step or your own script to write Tally voucher XML, then test it in a copy of the company data."
+        }
+      ]
+    },
+    {
+      "id": "outputs-and-next-conversion",
+      "title": "What this converter outputs and what you convert next",
+      "body": "The tool produces **CSV or Excel transaction data**, together with the balance-check result. CSV is the simpler intermediate for scripting; Excel is useful when you want to review, sort or add mapping columns in a spreadsheet. Neither download is represented as native Tally XML.\n\nThe next conversion adds accounting meaning. At minimum, each bank row needs a voucher date, a bank ledger, a counterpart ledger or party, an amount and a debit-or-credit direction. A narration can preserve the statement description. The running balance is evidence for checking the extraction; it is not another voucher amount.\n\nFor format-specific instructions, see the [bank statement to CSV guide](/bank-statement-to-csv/) or [bank statement to Excel guide](/bank-statement-to-excel/). If you also maintain books in QuickBooks, the separate [bank statement to QuickBooks guide](/bank-statement-to-quickbooks/) explains that workflow rather than Tally's voucher structure.",
+      "items": [
+        {
+          "title": "What carries across unchanged",
+          "body": "Keep the source transaction date, full statement description, debit amount, credit amount and printed balance in your working file. Add new columns for Tally fields instead of overwriting this evidence."
+        },
+        {
+          "title": "What you must add",
+          "body": "Supply the exact company name, bank ledger name, counterpart ledger names and voucher types used by your Tally company. Decide how to treat bank charges, transfers and opening balances with the person responsible for the books."
+        }
+      ]
+    },
+    {
+      "id": "prepare-and-convert-pdf",
+      "title": "Prepare and convert your statement PDF",
+      "body": "Use a PDF with a **selectable text layer**. In a PDF reader, select several words in a transaction description; if you can select and copy them, the file normally has text for the parser to read. A page made only from a photograph or scan does not provide that text layer.\n\nRemove password protection using a copy you are authorised to change before uploading. Do not confuse a password with ordinary selectable text: an encrypted or locked document cannot be treated as ready input merely because its pages are visible. Keep the original statement untouched as your audit reference.",
+      "items": [
+        {
+          "title": "1. Convert and inspect the rows",
+          "body": "Upload the prepared PDF to the converter, review the extracted table and compare several descriptions and amounts with the statement. Check continuation rows and page boundaries rather than looking only at the first page."
+        },
+        {
+          "title": "2. Read the balance result",
+          "body": "A passing check supports completeness, but still investigate unfamiliar descriptions and dates. If the check fails, compare each printed running balance with the extracted row and repair omissions or duplicates before export."
+        },
+        {
+          "title": "3. Export the working file",
+          "body": "Download CSV for a direct mapping or scripting workflow, or Excel for spreadsheet review. Save a separate mapped copy so the original export remains available for reconciliation."
+        }
+      ]
+    },
+    {
+      "id": "worked-csv-and-balance-check",
+      "title": "Worked CSV rows and the balance check",
+      "body": "Suppose the statement starts with an opening balance of **1,000.00**. Rent of 25.00 is a debit, then a customer payment of 120.00 is a credit. Each row obeys the same equation: **previous balance + credit − debit = balance**.\n\nThe net movement is 120.00 − 25.00 = **95.00**, so 1,000.00 + 95.00 = **1,095.00**. In Tally, create vouchers for the rent and customer payment, not for the opening-balance line. Treat the opening balance according to your company's existing ledger setup rather than importing it as a third transaction.",
+      "table": {
+        "rows": [
+          [
+            "2026-03-01",
+            "Opening balance",
+            "",
+            "",
+            "1,000.00",
+            "Starting point"
+          ],
+          [
+            "2026-03-05",
+            "Office rent",
+            "25.00",
+            "",
+            "975.00",
+            "1,000.00 + 0 − 25.00 = 975.00"
+          ],
+          [
+            "2026-03-08",
+            "Customer payment",
+            "",
+            "120.00",
+            "1,095.00",
+            "975.00 + 120.00 − 0 = 1,095.00"
+          ]
+        ],
+        "title": "The same arithmetic on the exported statement rows",
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance",
+          "Check"
+        ]
+      }
+    },
+    {
+      "id": "map-columns-tally-import",
+      "title": "Map columns and form a Tally import file",
+      "body": "Add mapping columns beside the CSV rather than deleting the extracted values. A typical bank transaction becomes one balanced voucher containing a bank-ledger entry and a counterpart-ledger entry. The bank side is a debit when money arrives and a credit when money leaves; the counterpart takes the opposite direction. Use the debit and credit conventions documented for your Tally import version.\n\nFor XML, a converter normally places vouchers in Tally's import envelope and request data, writes dates in Tally's expected `YYYYMMDD` form, and creates ledger-entry lists whose amounts net to zero under Tally's sign convention. XML element names, voucher behaviour and supported import options should be checked against your own Tally documentation. Escape XML characters such as `&`, `<` and `>` in narrations and names.\n\nFor a CSV import workflow, prepare the columns requested by the import screen or template in your Tally setup and map them there. Do not assume that the statement's five-column CSV can be imported unchanged. Import into a test company first, with the correct target company selected.",
+      "table": {
+        "rows": [
+          [
+            "Date",
+            "Voucher date",
+            "Convert to the accepted date format; use YYYYMMDD for standard voucher XML."
+          ],
+          [
+            "Description",
+            "Narration; mapping aid",
+            "Keep as narration, and use its payee details to choose the ledger or party name."
+          ],
+          [
+            "Debit",
+            "Credit amount on bank ledger",
+            "Create the bank credit and an equal counterpart debit; do not also import an empty cell as zero text."
+          ],
+          [
+            "Credit",
+            "Debit amount on bank ledger",
+            "Create the bank debit and an equal counterpart credit, such as a customer or income ledger."
+          ],
+          [
+            "Balance",
+            "Verification, not a voucher line",
+            "Compare the resulting bank-ledger balance with this printed running balance."
+          ]
+        ],
+        "title": "Statement CSV to Tally voucher and ledger mapping",
+        "head": [
+          "CSV column",
+          "Tally field",
+          "How to map it"
+        ]
+      },
+      "items": [
+        {
+          "title": "Voucher and ledger names are accounting decisions",
+          "body": "Office rent might use an expense ledger in a Payment voucher, while a customer receipt names the customer ledger in a Receipt voucher. Transfers between two bank accounts need the other bank ledger, not new income or expense."
+        },
+        {
+          "title": "Build one balanced voucher per transaction",
+          "body": "For the 25.00 rent row, the two entries are equal and opposite. For the 120.00 customer payment, reverse the directions. Keep a source-row identifier in your working data so duplicates can be detected before import."
+        }
+      ]
+    },
+    {
+      "id": "import-errors-and-verification",
+      "title": "Common import errors and how to verify the result",
+      "body": "Read Tally's import response and exception messages instead of treating a completed file selection as success. Correct the mapped source file, then re-run a small test; repeatedly importing the same file can create duplicate vouchers. Take a backup before the final import and keep a list of source rows already accepted.",
+      "table": {
+        "rows": [
+          [
+            "Date rejected or wrong period",
+            "Ambiguous date text or an unexpected XML date format",
+            "Use an unambiguous source date and Tally's required format; confirm the company's active period."
+          ],
+          [
+            "Ledger does not exist",
+            "A mapped name differs from the Tally ledger",
+            "Match the exact ledger or party name, or create the ledger deliberately before importing."
+          ],
+          [
+            "Voucher does not balance",
+            "One side is missing or debit and credit signs differ",
+            "Pair equal debit and credit amounts and check the XML sign convention."
+          ],
+          [
+            "Wrong company or duplicate vouchers",
+            "The wrong company was selected or a file was imported twice",
+            "Verify the target company and use source-row identifiers; remove duplicates before retrying."
+          ],
+          [
+            "XML parsing fails",
+            "Unescaped characters, invalid encoding or malformed tags",
+            "Escape reserved characters, use the accepted encoding and validate the document structure."
+          ]
+        ],
+        "title": "Import symptoms, likely causes and fixes",
+        "head": [
+          "Error or symptom",
+          "Likely cause",
+          "Fix"
+        ]
+      },
+      "items": [
+        {
+          "title": "Verify totals, then individual vouchers",
+          "body": "For the worked rows, expect two vouchers, total statement debits of 25.00, total statement credits of 120.00 and a net bank increase of 95.00. The bank balance moves from 1,000.00 to 1,095.00; these are not two extra opening-balance vouchers."
+        },
+        {
+          "title": "Compare the books with the statement",
+          "body": "Open the imported vouchers, bank ledger and day book in Tally. Check dates, narrations, counterpart ledgers and directions, then compare the closing bank balance and transaction count with the PDF. Investigate any difference before using the books for reporting."
+        }
+      ]
+    }
+  ],
+  "heroText": "Use the converter to turn a text-layer bank statement PDF into transaction rows, check the running balance, and export CSV or Excel. This site does not output Tally XML directly; the guide shows the CSV-to-Tally mapping that comes next.",
+  "ctas": [
+    {
+      "label": "Open the statement converter",
+      "href": "#tool",
+      "primary": true
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this bank statement to Tally XML converter export Tally XML directly?",
+      "answer": "No. This site's converter exports CSV or Excel and performs a balance check. You then map the transaction rows through a Tally CSV import workflow available in your setup or a separate CSV-to-XML conversion step. Any file described here as Tally XML is created in that later step, not downloaded directly from this tool."
+    },
+    {
+      "question": "Can I import the five-column statement CSV into Tally unchanged?",
+      "answer": "Usually you should treat it as source data, not a finished import file. Tally vouchers need accounting fields such as voucher type, bank ledger and counterpart ledger or party. Add and map those fields using the template and instructions for your Tally release or import tool."
+    },
+    {
+      "question": "Should the Balance column become a Tally voucher amount?",
+      "answer": "No. Debit and Credit describe the movement on each transaction. Balance is the running bank position used to verify extraction and the final ledger. Posting the running balance as another amount would duplicate movements and distort the books."
+    },
+    {
+      "question": "How do I handle the opening balance and blank amount cells?",
+      "answer": "Do not create an ordinary transaction from an opening-balance row; follow your company's ledger-opening procedure. Interpret an empty Debit or Credit cell as no movement on that side, while preserving a real zero only when the source and accounting workflow require it."
+    },
+    {
+      "question": "What is the safest way to test the import?",
+      "answer": "Back up the company, use a test copy and import a small set of rows first. Confirm the company, dates, ledgers, voucher count, debit and credit directions and closing bank balance. Only then process the remaining rows, with duplicate protection and a record of the source file."
+    }
+  ]
+}

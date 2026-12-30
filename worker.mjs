@@ -494,16 +494,20 @@ async function handlePay(path, request, env, headers, origin) {
   }
 
   if (path === "/api/pay/checkout") {
+    const headersOut = new Headers(headers);
+    const redirect = (location) => {
+      headersOut.set("location", location);
+      return new Response(null, { status: 302, headers: headersOut });
+    };
     const plan = url.searchParams.get("plan") ?? "";
     if (!PLANS[plan]) {
       await recordFunnelEvent(db, "checkout_error", { reason: "invalid_plan", plan }, "/pricing/", request);
-      return Response.redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
+      return redirect(`${origin}/pricing/?checkout=unknown_plan`, 302);
     }
     if (!bound || !priceFor(env, plan)) {
       await recordFunnelEvent(db, "checkout_error", { reason: "not_configured", plan }, "/pricing/", request);
-      return Response.redirect(`${origin}/pricing/?checkout=not_configured`, 302);
+      return redirect(`${origin}/pricing/?checkout=not_configured`, 302);
     }
-    const headersOut = new Headers(headers);
     const scope = await ensureScope(request, headersOut, db);
     // Guest checkout for every plan, the same for the $19 pack and the Plus
     // subscription: Stripe's hosted checkout collects the email itself, and
@@ -514,7 +518,6 @@ async function handlePay(path, request, env, headers, origin) {
     // Record the funnel step the owner asked for: every checkout open that
     // reaches the Worker (checkout_started), and the sign-in request the
     // portal path makes for a signed-out owner of a subscription.
-    await recordFunnelEvent(db, "checkout_started", { plan, provider: "stripe" }, "/pricing/", request);
     // Plus's first month $9 intro: a first-time-only promotion code, applied
     // only when this visitor has never paid (Stripe also enforces the
     // first-time restriction itself).
@@ -543,7 +546,7 @@ async function handlePay(path, request, env, headers, origin) {
     } catch {
       await recordFunnelEvent(db, "checkout_error", { reason: "order_store_failed", plan }, "/pricing/", request);
       await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
-      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+      return redirect(`${origin}/pricing/?checkout=error`, 302);
     }
     const params = new URLSearchParams({
       mode: isSubscription ? "subscription" : "payment",
@@ -571,21 +574,27 @@ async function handlePay(path, request, env, headers, origin) {
     if (plan === "plus" && !paidBefore && env.STRIPE_PROMO_PLUS) {
       params.set("discounts[0][promotion_code]", env.STRIPE_PROMO_PLUS);
     }
-    let payUrl = null;
+    let session;
     try {
-      const { data } = await stripeApi(key, "checkout/sessions", params);
-      payUrl = data?.url ?? null;
+      session = await stripeApi(key, "checkout/sessions", params);
     } catch {
       await recordFunnelEvent(db, "checkout_error", { reason: "provider_error", plan }, "/pricing/", request);
       await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
-      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+      return redirect(`${origin}/pricing/?checkout=error`, 302);
     }
-    if (!payUrl) {
-      await recordFunnelEvent(db, "checkout_error", { reason: "no_url", plan }, "/pricing/", request);
+    const { status: sessionStatus, data } = session;
+    let hostedUrl = null;
+    try { hostedUrl = data?.url ? new URL(data.url) : null; } catch { hostedUrl = null; }
+    if (sessionStatus !== 200 || typeof data?.id !== "string" || !data.id.startsWith("cs_") ||
+        data.mode !== (isSubscription ? "subscription" : "payment") || !hostedUrl ||
+        hostedUrl.protocol !== "https:" || hostedUrl.hostname !== "checkout.stripe.com") {
+      await recordFunnelEvent(db, "checkout_error", { reason: "invalid_session", plan }, "/pricing/", request);
       await recordTrialTask(db, env.SHIPSITE_PROJECT_ID, { stableJobId: `checkout:${orderId}`, outcome: "error", costMicros: 0, hit: 0 });
-      return Response.redirect(`${origin}/pricing/?checkout=error`, 302);
+      return redirect(`${origin}/pricing/?checkout=error`, 302);
     }
-    return Response.redirect(payUrl, 302);
+    await dbRun(db, "UPDATE orders SET provider_ref = ?, updated_at = ? WHERE id = ? AND status = 'pending'", [data.id, nowIso(), orderId]).catch(() => null);
+    await recordFunnelEvent(db, "checkout_started", { plan, provider: "stripe", order_id: orderId, version: env.CF_VERSION_METADATA?.id ?? null }, "/pricing/", request).catch(() => null);
+    return redirect(hostedUrl.href, 302);
   }
 
   if (path === "/api/pay/return") {
