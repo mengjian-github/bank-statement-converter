@@ -32,38 +32,104 @@
     {
       "id": "converter",
       "title": "Uploading it here, and what comes back",
-      "body": "The converter on this page is preset to the .xlsx export, so a bank of america bank statement to excel run is three steps: drop the PDF, correct the rows, download the workbook. It parses the transaction rows into typed columns, lets you fix any cell in the preview before export, runs the opening and closing balance check, and downloads the Excel file. If you have searched for a way to convert Bank of America statement to Excel without uploading the file anywhere, this is that run. What happens to your data is on the [privacy](/privacy/) page."
+      "body": "To convert a Bank of America statement to Excel, choose the PDF and compare the rows in the preview with the original. Use the spreadsheet download for calculations or the CSV to inspect the field order. For details on local processing, see [privacy](/privacy/)."
     },
     {
       "id": "quirks",
       "title": "Cell-by-cell fixes for Bank of America's quirks",
-      "body": "Bank of America's layout breaks a naive export in a few predictable cells, and each has one fix. The converter applies them during parsing; if you clean a table by hand in Excel, they are the places to look when a column misbehaves.",
+      "body": "Look for a line that wraps, a payment with a minus sign and a balance at a page break. A Bank of America statement to Excel conversion is easier to verify when you already know which three rows you expect to find.",
       "table": {
-        "head": ["Column or cell", "What BofA's layout does", "The fix"],
+        "head": [
+          "Column or cell",
+          "What BofA's layout does",
+          "The fix"
+        ],
         "rows": [
-          ["Date", "Dates print as MM/DD/YYYY on the left of each row; a wrapped continuation line carries no date of its own.", "Fold the continuation into the row above and keep the first line's date; format the column as Date once in Excel so sorting works."],
-          ["Description (memo)", "Card purchases print merchant + city/state, checks print the check number, and long memos wrap onto an indented second line.", "Keep the whole string in one description cell — SEARCH still finds the payee — and merge wrapped lines upward rather than splitting them into rows."],
-          ["Leading zeros", "Check numbers, card-number prefixes and reference codes start with zeros; Excel strips them the moment a cell becomes a number.", "Leave those values in the description column as text. If you need one in its own column, format that column as Text before pasting."],
-          ["Debit / credit", "Activity prints in blocks — deposits and other credits, then withdrawals and other debits — not one dated list.", "Keep each figure in its own numeric column; a single combined \"amount\" cell leaves both as text and the month does not add up."],
-          ["Summary rows", "Beginning balance, the deposits total and the withdrawals total read as transactions and double every sum.", "Delete them from the rows; they belong to the balance check below, not the table."]
+          [
+            "Date",
+            "Dates print as MM/DD/YYYY on the left of each row; a wrapped continuation line carries no date of its own.",
+            "Keep the first line’s date with the wrapped description. XLSX saves dates as text. For sorting, convert a copy to calendar dates using the order shown in the PDF."
+          ],
+          [
+            "Description (memo)",
+            "Card purchases print merchant + city/state, checks print the check number, and long memos wrap onto an indented second line.",
+            "Keep the whole string in one description cell — SEARCH still finds the payee — and merge wrapped lines upward rather than splitting them into rows."
+          ],
+          [
+            "Leading zeros",
+            "Check numbers, card-number prefixes and reference codes start with zeros; Excel strips them the moment a cell becomes a number.",
+            "Leave those values in the description column as text. If you need one in its own column, format that column as Text before pasting."
+          ],
+          [
+            "Debit / credit",
+            "Some statements group deposits and withdrawals separately. Others show a signed amount in one column.",
+            "Check which entries increase the balance. In the export, the amount belongs in Credit for a deposit or Debit for a withdrawal."
+          ],
+          [
+            "Summary rows",
+            "A summary total can look like a transaction when you copy a page by hand.",
+            "Use each printed total as a check. Including it alongside its individual movements would count the same money twice."
+          ]
         ]
       }
     },
     {
       "id": "reconciliation",
       "title": "A worked balance reconciliation",
-      "body": "Bank of America prints a **beginning balance and ending balance summary** at the top of every statement and repeats the ending balance below the transaction table. Reconciliation is that summary plus one formula over the extracted rows:"
+      "body": "Compare the beginning and ending balances in the summary with the individual transactions. The example below uses a practice PDF with four movements. It is separate from the built-in seven-row demonstration. Here is how to check each movement before you rely on the final figure.",
+      "items": [
+        {
+          "title": "Start with the deposit",
+          "body": "Find Payroll deposit on 03/04/2026. The first credit of 3,300.00 raises the balance from 2,415.66 to 5,715.66. The debit field is empty on that row. If a text import drops the empty field, the number shifts one place to the left and appears to be a withdrawal. Compare the heading directly above the value before editing any figures."
+        },
+        {
+          "title": "Follow the rent and the refund",
+          "body": "The 03/08/2026 rent payment takes 1,280.00 from the account, leaving 4,435.66. The store refund on 03/18/2026 adds 20.00 to reach 4,455.66. Check the reference 00017 in the description. The zeroes are part of that reference and the five digits should remain together. A correct balance cannot tell you if a piece of text was dropped."
+        },
+        {
+          "title": "Close with the service fee",
+          "body": "The final line is a debit of 4.90 on 03/21/2026. Subtract it once from 4,455.66. The result should agree with the printed 4,450.76. In a CSV you may see 4.9 instead of 4.90. To compare the two by eye, display the numeric column to two decimal places and leave its value unchanged."
+        }
+      ]
     },
     {
       "id": "reconciliation-example",
       "title": "Example: one Advantage Banking month",
-      "code": "Beginning balance            $2,415.66\nDeposits and other credits   $3,320.00\nWithdrawals and other debits $1,284.90\nEnding balance (printed)     $4,450.76\n\nCheck in Excel:  =B1+SUM(E:E)-SUM(D:D)\n                 2415.66 + 3320.00 - 1284.90 = 4450.76 ✓",
-      "body": "The converter runs exactly this comparison before download; a dropped or misread row breaks the chain, and the per-row running balance shows where — the offending row is flagged on screen, you correct the cell, and only then does the workbook download. Month by month the checks chain, because one statement's ending balance is the next statement's beginning balance. The method is on the [methodology](/methodology/) page."
+      "code": "Beginning balance            $2,415.66\nDeposits and other credits   $3,320.00\nWithdrawals and other debits $1,284.90\nEnding balance               $4,450.76\n\n=ROUND($H$1+SUM(D2:D5)-SUM(C2:C5),2)\n2415.66 + 3320.00 - 1284.90 = 4450.76",
+      "body": "For this Bank of America statement to Excel exercise, keep the four rows in date order. The March 4 paycheck increases the balance, the rent payment reduces it, the refund adds a credit and the service fee closes the period. Start with 2,415.66 in H1 and compare your calculated balance with the figure in column E. The [methodology](/methodology/) page explains the check.",
+      "items": [
+        {
+          "title": "Use the actual row range",
+          "body": "These cell references assume the header occupies row 1 and the four transactions occupy rows 2 through 5. Column C holds debits, D holds credits and E holds balances. Keep the opening amount outside those columns. If your file has more transactions, extend both sums to the same last row. Before exporting another Bank of America statement to Excel, note the statement dates and check which account each page belongs to."
+        },
+        {
+          "title": "Test a one-cent difference",
+          "body": "In a practice copy, change only the last debit from 4.90 to 4.91. The calculated end becomes 4,450.75. The printed target remains 4,450.76. In the preview the failed check blocks the CSV download. Restore 4.90 and compare the final row again. If you are checking your own PDF, use the amount shown on the original transaction line as your reference."
+        },
+        {
+          "title": "Find two errors that cancel",
+          "body": "For a second exercise, increase both the paycheck and the rent by 1.00 in a duplicate worksheet. The net movement stays the same because one amount enters and the other leaves. The first balance would be 5,716.66 instead of 5,715.66. That difference disappears immediately after the rent payment. Comparing only the final balance would miss both edits. Restore the two amounts and check the earlier line again."
+        },
+        {
+          "title": "Check the calendar before sorting",
+          "body": "The dates in this file use month, day and year. March 18 and March 21 make the order clear. A spreadsheet using different regional settings can interpret the first two dates differently while leaving the last two as text. Preserve the original date column and compare the four entries with the PDF after any conversion to calendar values."
+        }
+      ]
     },
     {
       "id": "business-advantage",
       "title": "Business Advantage: one file per account",
-      "body": "A Business Advantage relationship often means several checking or savings accounts, each issuing its own statement PDF, plus analysis-type summary pages on the business side. Convert each account statement as its **own file**: the balance check runs per statement, so each file reconciles on its own and a mismatch points at the account it came from. Keep one sheet per account and period when the workbooks are combined for the bookkeeper — never append rows from two accounts into one table, because the running balance column then alternates between accounts and every SUM over it is wrong. The service-charge and analysis summary pages are not transaction tables; the converter passes them over and works from the transaction detail."
+      "body": "A Business Advantage relationship often means several checking or savings accounts, each issuing its own statement PDF, plus analysis-type summary pages on the business side. Convert each account statement as its **own file**: the balance check runs per statement, so each file reconciles on its own and a mismatch points at the account it came from. Keep one sheet per account and period when the workbooks are combined for the bookkeeper — never append rows from two accounts into one table, because the running balance column then alternates between accounts and every SUM over it is wrong. The service-charge and analysis summary pages are not transaction tables; the converter passes them over and works from the transaction detail.",
+      "items": [
+        {
+          "title": "Keep account boundaries visible",
+          "body": "Use one working sheet per account while checking a Bank of America statement to Excel export. In a separate index, record the account nickname, statement period and number of dated movements. A transfer between two linked accounts can appear in both statements. Trace the debit against one PDF and the credit against the other before combining transactions in a report."
+        },
+        {
+          "title": "Separate posting dates from description dates",
+          "body": "A payment description can include an earlier purchase date or a confirmation number. Keep those details with the description in column B. Use the date from the statement’s transaction column in A. If a transaction appears in a different month after a sort, check the original dates before deciding it is a duplicate."
+        }
+      ]
     },
     {
       "id": "other-banks",

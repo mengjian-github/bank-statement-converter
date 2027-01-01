@@ -3,135 +3,153 @@
   "description": "This converter exports your PDF statement as a checked CSV, not a native QIF. Field mapping, QIF steps and the balance check before you import to Quicken.",
   "h1": "Convert a Bank Statement to QIF for Quicken",
   "lastUpdated": "2026-12-18",
-  "heroText": "Quicken's import screen asks for a QIF file, and this page gets you one. To convert bank statement to QIF without retyping, use the converter below, preset for CSV export: it turns your statement PDF into a checked table in your browser, and the CSV-to-QIF steps on this page turn that table into the file Quicken accepts. The converter exports CSV, not a native QIF — the QIF is a second conversion made from that CSV.",
+  "heroText": "To convert a bank statement to QIF for Quicken, download a five-column CSV here first. Then use the mapping below in a separate text editor or converter to create the QIF file.",
   "ctas": [],
   "sections": [
     {
       "id": "tool",
-      "title": "The converter, preset for CSV",
-      "body": "The converter embedded on this page is the same tool the rest of the site runs, with its export options already set so the output feeds the QIF steps further down. Drop your statement PDF here and it is parsed where it sits: the file never leaves your browser, and no copy reaches a server. The preview shows every extracted row before anything downloads, each cell stays editable, and the balance check runs on the visible rows before you export.\n\nIf you only wanted the CSV itself, the same conversion with its delimiter and encoding choices is explained on the [bank statement to CSV](/bank-statement-to-csv/) page. This page keeps going one step further, to the QIF Quicken imports."
+      "title": "Where to get the source CSV",
+      "body": "Open the file picker with Choose PDF file or Convert to Excel. Selecting a file starts the reader. Review the rows, resolve any balance errors and choose Download CSV. For a closer look at delimiters and text encoding, see the [bank statement to CSV](/bank-statement-to-csv/) guide."
     },
     {
       "id": "worked-example",
-      "title": "A statement, its checked CSV, and the QIF it becomes",
-      "body": "The example below is editable. Change any cell and the running balances and the check result follow it. This is exactly the CSV the converter exports — transaction date, description, debit, credit and balance on each row — and it is the file the QIF conversion consumes. Every answer to what your own file will look like sits below the tool.\n\nThe check passes here, so the next step to convert bank statement to QIF starts with rows whose arithmetic agrees with the statement: the opening balance plus credits minus debits lands on the printed closing balance, and the extracted rows carry that arithmetic with them into Quicken.",
+      "title": "From two statement entries to two records",
+      "body": "Use the figures here as a paper exercise. The editable cells appear in the tool above after you select a PDF. Follow these two entries from a bank statement to QIF records with a pencil before trying a file of your own. It starts with a balance of 1,000.00, a refund on March 5 and a card purchase on March 8. We will use month first throughout this illustration. Keep the original PDF nearby when working out the date order for another statement.",
       "items": [
         {
-          "title": "Check result: passed",
-          "body": "$1,000.00 + $500.00 − $25.00 = $1,475.00, matching the closing balance printed on the statement. The running balance after the refund is $1,500.00 and after the purchase $1,475.00, so each row also agrees with the running column. A failed result would flag the row to inspect before you export anything."
+          "title": "Follow the refund",
+          "body": "The first movement is a credit of 500.00. Read across the five fields in order. The date is March 5, the description is Refund, Debit is empty, Credit is 500.00 and Balance is 1,500.00. Only the movement amount belongs on the amount line for this record. Using the balance there would include the opening 1,000.00 twice."
         },
         {
-          "title": "What the QIF keeps — and drops",
-          "body": "One QIF record is generated per CSV row. The balance column is not carried into the QIF record itself: Quicken rebuilds running balances from the amounts you import. That is why fixing any wrong row here, before conversion, matters — an error in a debit or credit becomes an error in every balance Quicken shows afterwards."
+          "title": "Trace the card purchase",
+          "body": "On March 8 the card purchase uses 25.00 in Debit and leaves Credit empty. The printed balance becomes 1,475.00. If the first record adds 500.00 and the second subtracts 25.00, their net change is 475.00. That gives you a short check for the signed amounts when you read the two records back."
         },
         {
-          "title": "The opening-balance row",
-          "body": "The example CSV's first row is the opening balance. You can skip it when generating records and enter the opening balance once in Quicken's account setup, or keep it as the first record so the statement period lines up with a prior import. Either way works; choose one and stay with it across your statements."
+          "title": "Count movements separately from headings",
+          "body": "In the five-column download, look for the heading Date followed by Description, Debit, Credit and Balance. Skip the header when counting transactions. In our test export the first data row was a movement. The opening and closing figures were available for comparison in the tool and had no rows of their own. Keep them beside the CSV when checking your totals."
         }
       ]
     },
     {
       "id": "csv-to-qif",
-      "title": "From CSV to QIF: the conversion and field mapping",
-      "body": "To convert bank statement to QIF reliably, remember that a QIF file is plain text with one record per transaction. Converting your CSV is therefore a mechanical mapping you can run in a spreadsheet formula, a short script, or a text editor's find-and-replace. The structure Quicken expects is fixed: a header line, then one field per line, then a terminator. Open your downloaded CSV beside these rules and work row by row.",
+      "title": "Map the CSV columns to QIF lines",
+      "body": "Open a copy of the CSV with a reader that understands quoted fields. Work in statement order. The mapping below shows how to prepare the lines in a separate plain text file. Check which import formats and date order your destination offers before spending time on an entire month. The converter on this page stops at the spreadsheet download.",
       "items": [
         {
-          "title": "One QIF record per CSV row",
-          "body": "Each CSV row becomes a self-contained record. Nothing is merged, summed or rearranged, so the record count Quicken imports equals the transaction-row count in your CSV. If the two counts differ, a row was lost or duplicated during the CSV-to-QIF step, not during extraction."
+          "title": "Keep each row together",
+          "body": "A description such as Refund, June contains a comma. A CSV reader treats the quoted description as one value. Simply splitting the line at every comma can turn June into an extra field and move a number into the wrong column. Look for five fields in each parsed row before transforming any amounts."
         },
         {
-          "title": "The record header: !Type:Bank",
-          "body": "Every bank-account QIF begins its transaction section with the header line **!Type:Bank**. Records follow it, and each record ends with the caret terminator **^** on its own line. The header appears once, at the start of the transaction list."
+          "title": "Start a bank transaction list",
+          "body": "For the bank example in this guide, place **!Type:Bank** on a line of its own at the beginning of the transaction list. Each movement has a group of lines below it. Finish each group with a caret **^** on a separate line. For the two movements above you should be able to count two closing carets."
         },
         {
-          "title": "Date field (D)",
-          "body": "The CSV's date column maps to the line starting with **D**. QIF dates are flexible, but one consistent format across the whole file is what keeps Quicken from swapping day and month. The example's dates convert cleanly, for instance, to **D03/05'26** for the fifth of March."
+          "title": "Write the date on the D line",
+          "body": "Use the original date as your reference. In the month-first example, March 5, 2026 becomes **D03/05'26**. A slash date like 03/05 can also mean May 3 in another document. Check the statement period and look for an unambiguous day before choosing the order. Keep the same convention across the file."
         },
         {
-          "title": "Amount field (T): one signed number from debit and credit",
-          "body": "QIF has a single amount field, the line starting with **T**. Take the CSV's credit value as a positive number and the debit value negated. A debit of 25.00 becomes **T-25.00**; a credit of 500.00 becomes **T500.00**. Exactly one of the two columns has a value on each row, so exactly one T line is produced per record — if a row somehow carries both, resolve it before converting, because Quicken will take whichever amount the field holds."
+          "title": "Put one signed amount on the T line",
+          "body": "In this example a credit increases the balance and a debit reduces it. Write **T500.00** for the refund and **T-25.00** for the purchase. Leave off the currency symbol. If both movement fields are filled, stop and check the original row. The running balance gives you a way to check the change before assigning a sign."
         },
         {
-          "title": "Payee field (P)",
-          "body": "The CSV's description maps to the line starting with **P**, which Quicken treats as the payee or memo name. The full statement text is kept, reference numbers included, so imported rows still match back to the printed PDF."
+          "title": "Choose a description for the P line",
+          "body": "For the second movement use **PCard purchase**. Keep enough of the original label to recognise the row later. If several purchases have the same amount, a short reference or merchant name will help you distinguish them. Compare the result with the original Description field after removing any CSV quoting."
         },
         {
-          "title": "Memo field (M)",
-          "body": "If your descriptions are long, you can split them: the first part to **P** and a remainder to **M**. Quicken shows the memo in the register's detail view. Splitting is optional — a single P line per record is valid QIF."
+          "title": "Keep extra information on an M line",
+          "body": "If you want a separate memo in a practice file, place a line beginning with **M** after the payee and before the caret. For example, **MOrder 472** preserves a reference while keeping the payee short. Check that the reference belongs to this movement before splitting a wrapped description."
         },
         {
-          "title": "A finished record, end to end",
-          "body": "The example's purchase row becomes:\n\n**D03/08'26**\n**T-25.00**\n**PCard purchase**\n**^**\n\nHeader, then date, amount and payee, then the caret. Wrap all your records after one !Type:Bank line and the file is ready for Quicken's import screen."
+          "title": "Read the second record back",
+          "body": "For the March 8 movement, put **D03/08'26**, **T-25.00**, **PCard purchase** and **^** on four successive lines. The commas in this sentence separate the instructions. Start each field on its own line in the file. Compare the result with the PDF. You should find the date, the negative amount and the same description, with no separate entry for 1,475.00."
         }
       ]
     },
     {
       "id": "before-import",
-      "title": "Three checks before you import to Quicken",
-      "body": "Quicken's import does not reconcile for you: it takes the amounts as given. Run these three checks on the CSV before generating the QIF, and a clean import follows. The converter performs the third one for you automatically.",
+      "title": "Three checks before using a converted file",
+      "body": "Before converting an entire bank statement to QIF, trace a few entries from the PDF through the CSV into the text records. Pick a payment and a refund, plus a movement close to a page break. These give you a chance to find date, direction and row-count errors that can hide in a file with a plausible final balance.",
       "items": [
         {
-          "title": "One consistent date format",
-          "body": "Scan the date column for a row that breaks the pattern — a month name where day numbers should be, or a four-digit year where the rest show two. Mixed formats are the usual reason Quicken files some transactions at the wrong date or rejects them. Correct the odd cells in the preview before export, because the QIF inherits whatever the CSV holds."
+          "title": "Check the dates against the statement period",
+          "body": "A month can look consistent even if the day and month were swapped on the first few rows. Find one date late in the period and one near the beginning. If one comes from a different date column, return to the statement and decide which column the record should follow. Make the choice consistent for the entire period."
         },
         {
-          "title": "Correct debit and credit signs",
-          "body": "Confirm that money the bank paid you sits in the credit column and money you paid out sits in the debit column, so the T lines come out positive and negative the right way round. Some banks print withdrawals as positive figures in a single Amount column; this converter keeps the two columns separate, so the sign decision is made once, in the mapping, not per row."
+          "title": "Check the direction of both amounts",
+          "body": "In the two-row exercise, reversing the purchase into a positive amount would give a closing figure of 1,525.00. That is 50.00 higher than the printed figure. A difference equal to twice a transaction is a useful reason to inspect the sign. Check the source before changing the value because more than one mistake can produce the same gap."
         },
         {
-          "title": "Opening balance plus movements equal the closing balance",
-          "body": "The converter sums the extracted credits and debits, applies them to the opening balance, and compares the result with the closing balance printed on the statement. When the three agree, the check passes and the rows are safe to convert. When they disagree, a row was dropped or misread in extraction. The arithmetic behind the check is set out on the [methodology](/methodology/) page."
+          "title": "Check intermediate balances",
+          "body": "The [methodology](/methodology/) page explains how movements relate to the printed balances. Check the value after each movement before leaving out the Balance column. Two errors can cancel over a whole month. An amount that is too small in Credit and an equally small shortfall in Debit can leave the final figure unchanged."
         }
       ]
     },
     {
       "id": "troubleshooting",
-      "title": "When the check fails or the text looks wrong",
-      "body": "Two problems account for nearly every rough conversion, and both are diagnosed on this page before anything leaves your browser. Neither means the tool has to see your file — the PDF is parsed on your device throughout.",
+      "title": "What changes when you edit an amount",
+      "body": "To practise using the editor, try a copy of a PDF with selectable text. Our separate test file spans two pages and contains three movements. It starts at 1,200.00 and ends at 1,100.00. The reader returned three rows and a warning about one line it could not place in columns. Check such a line against the original even when the balances agree.",
       "items": [
         {
-          "title": "The balance check fails",
-          "body": "**What it means:** the opening balance plus the extracted movements does not reach the printed closing balance, so at least one row is wrong — usually a dropped row where the PDF wrapped a transaction across two lines, a duplicated row from repeated page headings, or a misread digit in an amount.\n\n**The fix:** look at the first row where the running balance column stops agreeing with the previous balance plus or minus the amount. That row, or the gap just before it, is the error. Edit the cell directly in the preview — insert the missing row, delete the duplicate, or retype the amount — and the check reruns on the corrected table."
+          "title": "Find the first disagreement",
+          "body": "In the test file Supply Store takes 75.40 and leaves 1,124.60. A refund of 15.40 brings the balance to 1,140.00. Transport takes 40.00 and leaves 1,100.00. Changing the refund to 19.40 raises the expected middle balance to 1,144.00. The printed balance stays at 1,140.00. This difference is the clue that tells you where to look."
         },
         {
-          "title": "Garbled or missing text",
-          "body": "**What it means:** descriptions arrive as fragments, accented characters turn into stray symbols, or rows come back empty. The usual cause is in the PDF itself: the statement was printed to PDF from a scan, so it has no selectable text layer, or it uses an unusual character encoding.\n\n**The fix:** open the PDF in your reader and try to select the description text with the cursor. If nothing selects, the file is image-only and needs OCR before this converter can read it — this tool reads text-layer PDFs and does not perform OCR. If text selects but looks wrong, re-download the statement directly from your bank's website rather than working from a forwarded or re-saved copy, which often mangles the encoding."
+          "title": "Restore the verified value",
+          "body": "With the larger credit the tool reports a gap of −4.00 and blocks the CSV download. Restoring the original 15.40 clears the discrepancy. Make a correction only when the PDF supports it. If a line is missing entirely, check that the selected document contains every page and that you can select the text in the transaction table. The preview lets you edit existing rows only."
+        },
+        {
+          "title": "Look at a quoted description",
+          "body": "We changed the second description to Refund, June and saved the CSV again. The comma stayed inside the label, and the amount still occupied the fourth field. If your text editor shows quotes around the label, check the same line in a CSV reader before deleting punctuation. The quotes keep the two parts of the label together."
         }
       ]
     },
     {
       "id": "correct-and-regenerate",
-      "title": "Corrected cells flow through to a corrected QIF",
-      "body": "Nothing on this page is read-only. When the balance check flags a row or a date looks wrong, edit the cell in the converter's preview: the running balances and the check result update immediately. Export the CSV again and the downloaded file contains exactly the corrected rows shown, with your edits in place. When you convert bank statement to QIF from that corrected file using the mapping above, the records Quicken imports carry the corrections, because the QIF is built from the CSV you actually downloaded, not from the PDF's first reading.\n\nThat loop is the whole reason the balance check sits on the first screen: you find the error while the table is still editable, not after Quicken's register shows a balance that refuses to reconcile.",
+      "title": "Carry a correction into the next file",
+      "body": "Each saved file is a snapshot. Changing a cell in the preview affects the next download. If you already converted the bank statement to QIF, that text file still contains the earlier value. Give the corrected CSV a distinct name and use it as the source when you make the next copy of the QIF file.",
       "items": [
         {
-          "title": "One action to finish the job",
-          "body": "Drop your statement PDF into the converter at the top of this page, review the checked rows, export the CSV, and build your QIF from it. If your destination is not Quicken but QuickBooks Online, the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) page covers that import's field mapping instead."
+          "title": "Compare the changed row",
+          "body": "Find the old and new rows by their date and reference. If only the label changed, the signed amount and date should still agree. Check the lines on either side as well. A misplaced caret or an extra line break can attach a memo to the wrong movement."
+        },
+        {
+          "title": "Keep the formats separate",
+          "body": "A QIF file contains groups of text lines. Renaming a CSV leaves the original comma-separated fields in place. Open the file in a text editor and inspect the first group before continuing. If your destination is QuickBooks, see the separate [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide and compare its field requirements with your own import screen."
         }
       ]
     },
     {
       "id": "review-qif-before-import",
       "title": "Review the QIF file before you import it",
-      "body": "A final review connects the statement, the exported file and the account register. Keep the original PDF beside the QIF file and check the same opening and closing balances used during conversion. Then compare several transactions from different parts of the statement, including a purchase, a deposit and a fee. This sample is more useful than checking only the first row because dates, descriptions and amounts can behave differently across statement layouts.\n\nOpen the exported file in a plain-text editor before importing it into accounting software. You should see a bank-account header, followed by records with a date, amount, description and an end marker for each transaction. The file is editable, but preserve those markers and make a copy before changing anything. Edit an obvious parsing mistake in the copy rather than deleting a record simply because its payee name is unfamiliar.\n\nConfirm that money leaving the bank is negative and money arriving is positive. For example, a 25.00 office rent payment must reduce the bank balance, while a 120.00 customer payment must increase it. Also check that dates use the convention selected for the destination register. A date that looks valid can still land in the wrong month when day and month positions are reversed.\n\nImport into a test account or a backup company file first. Count the transactions accepted by the destination software and compare that count with the statement rows. Review the resulting closing balance, then search for duplicate entries if the file is imported more than once. If the destination rejects the whole file, return to the converter, inspect the affected rows and export again after correcting the statement data. When only one register needs attention, repeat the steps to convert bank statement to QIF for that register instead of mixing accounts in a single import."
+      "body": "When you convert a second bank statement to QIF for the same account, check for overlap with the previous period. Compare the count of transaction rows in the CSV with the number of complete records. Look at the first and last dates and check the net sum against the change in the original statement. If your destination offers a preview, compare the entries there with the same few rows you traced earlier. Stop if the dates fall outside the period or a purchase has become a deposit. Keep the original statement and the checked CSV together so you can recover the printed balance beside each movement.",
+      "items": [
+        {
+          "title": "If the records stop early",
+          "body": "Look at the final complete description and find it in the original table. Check the next CSV row for a line break inside a quoted field. A reader that treats every physical line as a new transaction will lose the connection between a long label and its amount. Count the records again after reading the file with quote handling enabled."
+        },
+        {
+          "title": "If the totals agree but two entries look alike",
+          "body": "Compare their reference numbers and the balances on the lines immediately before and after them. Two purchases of the same size on the same day can be separate movements. Conversely, a date range that overlaps a previous file can repeat a genuine transaction. Keep the original references available until you have compared both periods."
+        }
+      ]
     }
   ],
   "faq": [
     {
       "question": "Why does the converter export CSV instead of QIF directly?",
-      "answer": "The converter's job is reading text-layer statement PDFs reliably, and its verified output is the checked CSV with date, description, debit, credit and balance. QIF is a fixed plain-text structure, so the CSV-to-QIF step on this page is a straightforward mapping you run once — and it keeps the verification where it belongs, on the rows before import."
+      "answer": "The reader produces an editable preview and a five-column CSV. The mapping above shows how to use those fields in a separate text file. Download CSV saves only the table."
     },
     {
       "question": "Does Quicken still accept QIF files?",
-      "answer": "Yes, for bank transaction import through QIF's !Type:Bank records as described in the mapping section. Quicken restricts some of its own internal transfer formats, but importing a bank account's transactions from a QIF file works in current versions."
+      "answer": "Check the available import formats for the account and version you use. If QIF is unavailable there, choose a supported format before preparing the file. This page does not connect to Quicken or test your import."
     },
     {
       "question": "Where does my statement go when I drop it in?",
-      "answer": "Nowhere. The parse, the preview, the balance check and the CSV export all run inside your browser, and the file is never uploaded to a server."
+      "answer": "The PDF reader runs in the browser. It may need a connection to load. The downloaded files are separate copies, so keep track of where you save them."
     },
     {
       "question": "Can I convert several statements for the same Quicken account?",
-      "answer": "Yes — convert one statement PDF at a time, generate its QIF, and import each in period order. Keep the same choice about the opening-balance row across all of them so the register stays continuous."
+      "answer": "Work through one period at a time. Compare the final figure on one statement with the start of the next and check for duplicated dates or references at the boundary."
     }
   ]
 }

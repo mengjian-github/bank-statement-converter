@@ -2,7 +2,7 @@
   "title": "Balance Check Methodology — How Conversions Are Verified",
   "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
   "h1": "How the Balance Check Works",
-  "heroText": "Every conversion is verified before you download: the movements the parser extracted are added up and compared with the opening and closing balances printed on the statement itself. This page writes out the method, so you know exactly what the check proves — and what it cannot.",
+  "heroText": "A closing total can agree even when individual rows are wrong. This guide follows a fictional two-page PDF through the converter, shows three deliberate errors and explains how to read the messages that appear before a CSV download.",
   "ctas": [
     {
       "label": "Convert a statement",
@@ -12,57 +12,69 @@
   "sections": [
     {
       "id": "the-check",
-      "title": "The check itself",
-      "body": "A bank statement states three things you can hold it to: the balance before the period, the balance after it, and a movement for each transaction. If the extraction is complete and correct, opening balance plus the signed sum of every movement must equal the closing balance. The converter runs that arithmetic on every conversion, in your browser, and shows the result before the download button matters."
+      "title": "Rebuild the balance across a page break",
+      "body": "Keep the two pages of the original statement open beside the extracted rows. Start by finding the opening balance for the period. In our example the first page opens at 1,200.00. The last page closes at 1,100.00. The amounts in between have to explain a decrease of 100.00. That gives you a quick check before you look at how any one transaction was read.\n\nThe first page contains one purchase at Supply Store. Its printed amount is −75.40. The converter places 75.40 in Debit and leaves Credit empty. Subtracting it from 1,200.00 leaves 1,124.60. Check the figure in the Balance column on that same line. In a table with separate debit and credit columns the column carries the direction. Adding a second minus sign to the debit would change the meaning of the calculation.\n\nPage two begins with a balance forward of 1,124.60. This is the same money carried over from the end of page one. It gives you a place to check continuity. Counting it again as a deposit would create a large difference even though all the actual transactions were correct. The repeated column headings on the second page can also help you find where the transaction list resumes.\n\nThe next line is a refund of 15.40. Add it to 1,124.60 and you get 1,140.00. The final line is Transport, a debit of 40.00. That brings the running total down to 1,100.00. The converter returned three transactions across the two pages. We checked the two debits, the one credit and all three running balances in both the CSV and the Excel file.\n\nNow add up the columns independently. Debits total 115.40 and credits total 15.40. Starting with 1,200.00, adding 15.40 and subtracting 115.40 produces the printed closing amount. Writing the column totals down separately helps you tell a missing credit from an extra debit when you investigate a gap."
     },
     {
       "id": "pass",
-      "title": "When the check passes",
-      "body": "Opening plus movements equals closing, to the cent. That does not prove each description was read perfectly — it proves the money is accounted for: no row is missing its amount, none was invented, and the sign of each debit and credit agrees with the statement's own running balance."
+      "title": "Read the agreement message and the warnings together",
+      "body": "The message “Balance check agrees” refers to the opening amount, the net movement and the closing amount. In our example the editor also reported one line it could not read into columns. Both messages appeared at the same time. The parsed transactions explained the closing total, but a line still needed attention. The warning alone did not tell us which printed line was excluded.\n\nWe went back to the PDF and marked each actual transaction once. We checked Supply Store on the first page, then Refund and Transport on the second. We also accounted for the opening line, the repeated balance and the closing line. Only after that comparison could we say that the three transactions in this particular document were present. An unreadable line on a different statement might contain a real payment.\n\nFor a longer file, split the work into page totals. On page one of our example the net change was a decrease of 75.40. On page two a refund of 15.40 and a payment of 40.00 produced a further decrease of 24.60. Together those page movements explain the full decrease of 100.00. A difference confined to one page gives you a smaller group of entries to examine. Keep any repeated balance forward outside those page totals.\n\nA second check happens when you request the download. Where the statement provides running balances, compare the expected balance after a transaction with the amount printed for that row. The two checks answer different questions. A period total tells you where the account ended. A running balance helps you locate the point where the sequence first departed from the printed figures.\n\nKeep an eye on the date and description as well. The amount 15.40 could belong to several purchases or refunds. An accurate sum cannot identify the merchant. Before you share a file, find a distinctive description near the beginning, another near a page break and one at the end. Compare each with the date and amount on its original line."
     },
     {
       "id": "fail",
-      "title": "When the check fails",
-      "body": "A mismatch is flagged on screen with the amounts: what the statement says the period moved, what the extracted rows sum to, and the difference. The usual causes are a row split across a page break, a balance-only line misread as a transaction, or a currency symbol eaten by the layout. Each is fixed on the preview before you download, and the check re-runs as you edit."
+      "title": "Three errors you can reproduce with fictional amounts",
+      "body": "Try these checks only on a practice copy. Keep the original amounts written down so that you can put them back. In our test the editable cells were above the download controls. After changing a value we checked the summary, selected Download CSV and read the row messages. We saw the same results at desktop and phone widths.\n\nFirst, change the refund credit from 15.40 to 14.40. The movements now explain a closing balance of 1,099.00. The screen reports a gap of 1.00. When we requested the CSV, the editor flagged row two. The printed balance was 1,140.00 and the expected amount was 1,139.00. To see why, add the edited credit to the previous printed balance of 1,124.60.\n\nNext, leave that incorrect credit in place and reduce the Transport debit from 40.00 to 39.00. The two mistakes cancel in the overall sum. The agreement message returns because 1,200.00 plus 14.40 minus 75.40 minus 39.00 equals 1,100.00. At this point the refund and the fare are still both wrong.\n\nSelect Download CSV with those two edits in place. Our test produced no file. Row two still showed the one dollar difference. Row three showed a printed balance of 1,100.00 and an expected balance of 1,101.00. The reason is easiest to see if you start row three from the printed 1,140.00 and subtract the edited 39.00. This is why correcting the final total alone cannot resolve the warnings.\n\nFor the third check, restore both transaction amounts. Change only the middle Balance cell from 1,140.00 to 999.00. Now the period sum still agrees, yet the download check flags two adjacent rows. The second row expects 1,140.00. The third expects 959.00 because the previous balance cell contains 999.00 and the next debit is 40.00. Two warnings can come from a single incorrect cell.\n\nRestore the middle balance to 1,140.00. When we selected Download CSV again, the saved file matched the original export byte for byte. A correction is complete when the row agrees with the source and the saved copy contains that correction. Changing a second amount just to remove the overall gap can conceal the first error."
     },
     {
       "id": "local",
-      "title": "Where the arithmetic runs",
-      "body": "Entirely in your browser, on the parsed text. The statement PDF is never uploaded — there is no server-side step to send it to — which is also why the free tier can run without an account. The privacy implications are on the [privacy](/privacy/) page."
+      "title": "Compare the saved copy with the editor",
+      "body": "The editor reads the selectable text in the PDF and presents the extracted fields in your browser. You can follow the calculation using a fictional document without entering account credentials. For the site's description of local processing and data handling, see [privacy](/privacy/).\n\nFor the worked example we used the default comma setting. The first row of the file named five fields in order. They were Date, Description, Debit, Credit and Balance. On the refund row the Debit field was blank. A spreadsheet should show 15.40 under Credit and 1,140.00 under Balance. Empty cells matter here. If the amount appears under Debit, check how the file was opened before changing any source amounts.\n\nAn easy way to check your import is to read the empty fields aloud. On our first line, Supply Store had a debit of 75.40, a blank credit and a balance of 1,124.60. On the second, Refund had a blank debit and a credit of 15.40. If you skip the blank field when copying a row by hand, the remaining numbers slide left. You may end up comparing the running balance with the credit instead of the balance column. Compare the headings again after copying.\n\nThe workbook placed the same three transactions on a sheet called Statement. A value stored as 75.4 and a printed amount of 75.40 represent the same number. Format the column to two decimal places for comparison. Check the underlying value before treating an absent trailing zero as lost money.\n\nA file you downloaded earlier retains the values it had at the time. Save a fresh copy after any edit. Open the new file from the download folder and compare the affected row and the one immediately after it. Keep the original document separate from the working export so that you can repeat the check later."
     },
     {
       "id": "limits",
-      "title": "What the check cannot catch",
-      "body": "Known limits of the balance check, stated plainly.",
+      "title": "Where the arithmetic stops helping",
+      "body": "Start with the kind of evidence the statement actually contains. Some documents show a running balance after each movement. Others give only a period summary. A row check depends on having a printed figure to compare with. If an opening or closing balance is unavailable, the result can say that the check could not run. Treat that as missing evidence.\n\nFor a useful practice exercise, give a second reader the three exported rows and ask them to reconstruct the original page break. They can calculate the balance after the first purchase. They cannot tell from those five columns alone where the second page started. Keep the PDF when page boundaries or statement notes matter.",
       "items": [
         {
-          "title": "Description typos",
-          "body": "A misread payee name that keeps its amount and date still passes the balance check. Scan the description column once before you commit the file."
+          "title": "Identical totals with different descriptions",
+          "body": "Changing Refund to June refund kept the same numbers in our test. The updated description appeared in the downloaded file. The balance test had no way to tell which wording was printed on the page."
         },
         {
-          "title": "Offsetting errors",
-          "body": "A debit read as a credit and another credit read as a debit can cancel out arithmetically. Rare, but the running-balance column comparison is the second line of defence."
+          "title": "Two transactions of the same size",
+          "body": "A repeated amount might represent two separate purchases. Compare the dates, descriptions and sequence before removing a row. A matching amount by itself is weak evidence of a duplicate."
         },
         {
-          "title": "Scanned statements",
-          "body": "No text layer, no extraction, no check — scanned files are outside this tool entirely."
+          "title": "An ambiguous date",
+          "body": "A date such as 06/01/2026 can be read in more than one order. Check the period heading and a date with a day above twelve before allowing a spreadsheet to interpret the entire column."
+        },
+        {
+          "title": "A statement without readable text",
+          "body": "We tried a PDF without a selectable transaction layer. It returned zero rows and no usable opening or closing figures. That result says nothing about how many transactions the account had. Look for the original downloadable statement."
+        },
+        {
+          "title": "A partial period",
+          "body": "Check the first and last page numbers against the total printed on the document. A selection that begins with a carried balance can describe only part of the month even if the arithmetic within that selection works."
         }
       ]
     },
     {
       "id": "start",
-      "title": "Run it on your statement",
-      "body": "Scroll to the [converter](/), drop a statement, and watch the check report alongside the rows. It runs on every conversion, free, before you download."
+      "title": "Find the first difference and check again",
+      "body": "Open the [converter](/#tool) and choose the original PDF. Read the opening and closing amounts before you edit any cells. Compare the first row, then follow each running balance until you find a difference. Check the preceding balance and the current debit or credit together. If those agree with the source, look at the current printed balance and the placement of the decimal point.\n\nIf the first warning sits near a page break, read the last transaction on the previous page and the first transaction after the repeated header. Verify any carried amount separately. If a single correction removes two warnings, check both rows against the PDF anyway. The change may have fixed the starting point for the second calculation.\n\nFinally, compare the file you intend to keep with the statement. Count the transactions on each page, check the credits and debits separately and read the last balance. If the layout itself is hard to read, the [statement coverage guide](/supported-banks/) explains how to test a file before spending time on individual corrections."
     }
   ],
   "faq": [
     {
-      "question": "Do paid plans get a different check?",
-      "answer": "No — the same balance check runs on every conversion, free or paid. Paid plans change page allowances and export options, listed on the [pricing](/pricing/) page."
+      "question": "Can a statement balance and still fail to download?",
+      "answer": "Yes. Two incorrect amounts can cancel in the total. In our test the CSV stayed unavailable until the balances for the individual rows also agreed."
     },
     {
-      "question": "Why does the check matter more than row count?",
-      "answer": "A row count only tells you how many rows came out, not whether they are the right rows. The balance tie to the statement's own numbers is the only check that does not depend on trusting the parser."
+      "question": "Why does a correction on one line affect the next line?",
+      "answer": "The previous printed balance is the starting point for the next comparison. If that value is wrong, the next expected balance can also be wrong even when its transaction amount is correct."
+    },
+    {
+      "question": "Where can I check export options?",
+      "answer": "The tool shows the available download controls. See [pricing](/pricing/) for current plan details. The worked examples on this page use CSV and Excel."
     }
   ]
 }

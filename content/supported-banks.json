@@ -2,7 +2,7 @@
   "title": "Supported Banks and Statements — PDF Converter Coverage",
   "description": "The banks and card issuers whose statement PDFs this converter reads, and what a statement needs to have — a text layer — for the browser-side parsing to work.",
   "h1": "Supported Banks and Statements",
-  "heroText": "The converter parses statement PDFs with a text layer — the kind your bank generates when you download a statement online. That covers the major US and UK banks and card issuers listed below; what matters is the file, not the logo on it.",
+  "heroText": "Use the bank list to find a guide, then test the PDF you actually have. The most useful clues are whether you can select the transaction text, how the document labels the amounts and what happens at the first page break.",
   "ctas": [
     {
       "label": "Convert a statement",
@@ -12,18 +12,18 @@
   "sections": [
     {
       "id": "which-banks-and-cards",
-      "title": "Which banks and cards are supported",
-      "body": "In practice that means the big US banks (Chase, Bank of America, Wells Fargo, Capital One, Citi), card issuers such as American Express and Discover, and the UK banks that generate statement PDFs (HSBC, Barclays, Lloyds, NatWest, Monzo, Starling). Checking, savings and credit card statements all parse the same way."
+      "title": "Start with the document, then find the institution",
+      "body": "A bank can issue several types of file for the same account. A monthly statement may include a period heading, opening balance, transaction history and closing balance. A receipt for a single transfer can carry the same logo but contain just one payment. A transaction search saved from a browser may show only the rows that happened to be on screen. Look for the document that covers the period you want to check.\n\nThe table below points to guides for checking, savings and card statements. The examples include US institutions such as Chase, Bank of America, Wells Fargo, Capital One and Citi, along with UK banks and card issuers. A name in the table helps you find a starting point. It cannot tell you which layout a particular branch, account type or statement year used.\n\nOpen your PDF in a reader and look at a transaction in the middle of a page. Try selecting the date, description and amount. A selectable page heading alone tells you very little. Some statements contain a text header and a picture of the transactions below it. The part you need to test is the transaction list itself."
     },
     {
       "id": "how-it-reads",
-      "title": "How a bank becomes \"supported\"",
-      "body": "There is no per-bank integration to maintain: the converter reads the text layer of any well-formed statement PDF, so a bank is supported when it issues downloadable PDF statements — which all the major banks do. Parsing runs in your browser, so your statements never leave your device; the details are on the [privacy](/privacy/) page. The Wells Fargo download is walked through in the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide, and whatever the bank, the rows land in the format the [bank statement to quickbooks](/bank-statement-to-quickbooks/) import expects."
+      "title": "Compare a readable file with an image-only file",
+      "body": "We used a two-page fictional statement headed Example Bank to test the [converter](/#tool). That name is absent from the institution table. The document contained selectable text and three transactions. The first page ended immediately after a purchase. The second began with the balance carried forward, repeated the headings and continued with a refund and a transport charge.\n\nThe editor produced three rows with a separate debit column and credit column. It also reported one unreadable line. We checked the three rows against the source before accepting them. Both the workbook and the CSV contained Supply Store, Refund and Transport in that order. The balance carried to the next page did not create another deposit.\n\nWe also tried two PDFs with no extractable transaction text. Both returned zero rows. The editor said that it could not find the balances needed for the check. Choosing the readable example in the same browser brought the three transactions back. If you encounter a similar result, try an original electronic statement before changing settings or retyping the account history.\n\nOne useful diagnostic is to compare a known readable example with the file that failed. In the same session, read the row count and the first description after each selection. The text example showed Supply Store. Selecting an image-only document afterwards returned the editor to zero rows. If the previous description is still visible on your screen, make sure the new selection finished before judging it. Record which file produced each result so the control example cannot be mistaken for a successful conversion of your own document.\n\nThis comparison establishes how those files behaved. For your own bank, use a representative period with several different kinds of movement. Include a refund, a charge and at least one page break if those features appear in the files you plan to convert."
     },
     {
       "id": "bank-converter-pages",
-      "title": "Each bank's converter page",
-      "body": "Pick your bank here and open its preset converter: the statement is parsed locally in your browser and balance-checked before you download. Each page below is written for that institution's statements — where to download the PDF, what its layout does differently, and how the export fits its accounts.",
+      "title": "Find a guide for the layout on your statement",
+      "body": "Use the closest match in the table to check the document type and the location of the statement download. If you have a business account and a personal card with the same institution, test them separately. A successful checking statement gives you a useful reference for the browser and the download process. The card may still use a different date order, a separate payment section or a different sign convention.\n\nKeep the institution name and the account type together when you save your test results. A note such as “June checking PDF, three transaction pages, running balances present” will be easier to use when a later file changes shape. Leave account numbers and customer names out of that note.",
       "table": {
         "caption": "Statement PDFs the converter reads",
         "columns": [
@@ -86,65 +86,65 @@
     },
     {
       "id": "per-bank-differences",
-      "title": "What differs from bank to bank",
-      "body": "The table shape is the same everywhere — a date, a description, money in, money out, a running balance — but each bank puts it in a slightly different place:",
+      "title": "Read the headings on both sides of a page break",
+      "body": "Begin with a row whose meaning you already know. A purchase with a clear merchant description works well. Read the date and amount on the original line, then find that same merchant in the extracted table. Check the heading above the amount before you compare it with the exported value.\n\nIn our sample the first page showed a purchase of −75.40 against an opening balance of 1,200.00. The debit field in the editor contained 75.4. The balance field contained 1124.6. Displayed to two decimals, that is the 1,124.60 printed at the end of page one. Page two repeated that figure before listing the next transaction. We checked that the first new movement on page two was a credit of 15.40.\n\nUse a second check near the bottom of the final page. A payment summary, fee total or closing balance can sit just below the last transaction in a similar typeface. Make sure the last description in the file belongs to an actual movement. The last transaction in our example was Transport for 40.00 and the closing amount was 1,100.00.",
       "items": [
         {
-          "title": "Where the download lives",
-          "body": "Every bank hides its statements somewhere different: Statements & Documents at Bank of America, Activity → Statements at Chase, Documents & Statements at Wells Fargo. The per-bank pages above walk to each one."
+          "title": "One signed amount column",
+          "body": "Read a negative purchase and a positive refund. Find each one under the appropriate debit or credit heading in the editor. Compare the effect on the balance when the PDF prints one."
         },
         {
-          "title": "Column layouts and the balance column",
-          "body": "Some banks print one amount column signed, others separate debit and credit columns; most print a running balance after each transaction, which the converter carries into the check."
+          "title": "Separate money out and money in columns",
+          "body": "Look for blank cells on the opposite side. An empty field keeps later values in their correct columns. Check how the spreadsheet opened the file if both amounts appear on the same side."
         },
         {
-          "title": "Statement periods and page counts",
-          "body": "A monthly statement runs from two to ten pages depending on the bank; the whole PDF converts in one pass, rows in page order."
+          "title": "A description wrapped over two lines",
+          "body": "Compare the words on the continuation line with the extracted description. A reference number can look like another amount. Check the next transaction date to see where that description actually ends."
         },
         {
-          "title": "Card statements",
-          "body": "Card issuers run a balance instead of a per-line one; payments and refunds come out as credits. The [credit card statement to excel](/credit-card-statement-to-excel/) page explains what that means for the check."
+          "title": "Two date columns",
+          "body": "Find a transaction for which the purchase and posting dates differ. Compare the exported date with both printed values. Identify which date you need before combining this file with another period."
         }
       ]
     },
     {
       "id": "credit-cards",
-      "title": "Credit card statements",
-      "body": "Card statements parse like bank statements: transactions in, payments and credits out, one row each. If your card issuer is not listed above, the general converter still reads its PDF as long as the text layer is there."
+      "title": "Check a card payment separately from a purchase",
+      "body": "A card statement can list purchases, payments and credits in different sections. Start by finding a purchase with an identifiable description. Then find a payment to the card and a refund from a merchant. Record the section heading above each example. The label and the direction of the amount together tell you more than the presence of a minus sign alone.\n\nCompare those three examples with the exported rows. If the PDF has a summary of payments near the top and an itemised list later, check that the summary total has not been counted again as a transaction. Also watch for a page dedicated to rates, rewards or payment instructions. A page count includes those pages even when they contribute no transaction rows.\n\nThe [credit card statement guide](/credit-card-statement-to-excel/) covers that format in more detail. For a card with several users, check how each user section begins and ends. Keep a copy of the original labels if you need to distinguish purchases made by different people later."
     },
     {
       "id": "bank-own-export",
-      "title": "Is your bank's own export enough?",
-      "body": "Most banks offer a spreadsheet or accounting export of their own, and for some jobs it is fine. The PDF converter earns its keep when the export falls short: banks limit which periods export as CSV (full months are often PDF-only), the export may drop the running balance you reconcile against, accounting formats like QBO or QIF are not offered for every account, and you need one pass per account rather than one file per period. Downloading the PDF and converting it gives you the complete month, typed columns, and the balance check before download — in your browser, without uploading the statement anywhere."
+      "title": "Compare the statement with a file from the bank",
+      "body": "If your bank already provides a transaction file, open it alongside the statement. Match the start and end dates first. A custom download for a calendar month can cover different dates from a statement that closes halfway through the month. Compare two transactions near each boundary before drawing a conclusion from the row count.\n\nLook at the fields you actually need. A bank download might include a transaction identifier or a category. A printed PDF might provide a running balance or a statement reference that appears nowhere in the download. Keep the file that preserves the information you need. If you use both, mark the overlapping period so that a movement does not enter your combined list twice.\n\nFor a comparison in a spreadsheet, keep the two sets of rows on separate sheets at first. Sort copies by date and use a distinctive amount to locate corresponding entries. Two charges on the same day can have the same value, so compare the description and neighbouring rows before treating them as a match."
     },
     {
       "id": "requirements",
-      "title": "What a statement needs",
-      "body": "A text layer: open the PDF and try to select a line of text. If it selects, the converter can read it. Statements downloaded from a bank's website or app always have one. Scanned paper and photographs do not, and are not read here — the free tier stays a text-layer tool."
+      "title": "Run a short compatibility check",
+      "body": "Select Choose PDF file on the converter and pick a complete example. Look for actual transaction descriptions in the editable fields. A sample preview can illustrate the column order, but its dates and amounts cannot establish whether your document was read. Find a line you recognise from the original PDF before continuing.\n\nCheck the first and last balances if they are present. If a warning names a row, compare the preceding balance, the current amount and the balance printed after it. For an example where the ending total agrees but individual rows still fail, see [how the balance check works](/methodology/).\n\nDownload a CSV or Excel copy only after reviewing the result. Our default CSV opened with Date, Description, Debit, Credit and Balance. The workbook had the same five columns on a sheet called Statement. A refund had an empty debit field and a value in Credit. If your spreadsheet places the entire row in one cell, check the separator selected in the editor and the delimiter used when the file was opened."
     },
     {
       "id": "unlisted-banks",
-      "title": "What if your bank isn't listed",
-      "body": "A missing name is not a missing feature: the converter reads any statement PDF with a text layer, whatever the logo on it. Drop the file in and see — if the rows come out and the balance check passes, your bank works."
+      "title": "What to do when the bank is absent or the layout changes",
+      "body": "For an unlisted institution, look for a document with clear date and amount headings and test the first complete period. If the converter finds no rows, select a transaction in the original PDF and try copying just that line into a local text editor. A page that looks crisp can still be a single image. Renaming a screenshot with a PDF extension will not create the missing transaction text.\n\nA different problem is a statement with text that copies in the wrong order. On the page, a date might sit to the left of a description with the amount on the right. When copied, the amount might appear on the following line or the dates for several rows might appear together. Look at the extracted table for a corresponding shift. Check one entry immediately before the awkward line and one immediately after it. Seeing a readable word in the PDF confirms only that the word is available, not that every column stayed next to the right date.\n\nIf an older statement works and a newer one fails, compare the same area of the two documents. Check where the date appears, whether the amounts moved to another column and whether the running balance disappeared. A new layout can explain a different result even when the institution and account type are unchanged.\n\nIf the rows appear but a description needs correcting, edit it against the source and download a new copy. In the fictional example we changed Refund to June refund. The saved CSV contained the revised words and the original credit amount. A balance check cannot tell you whether the new description is accurate, so compare it with the page before you keep it."
     },
     {
       "id": "data-handling",
-      "title": "How your statement data is handled",
-      "body": "Parsing runs entirely in your browser: the PDF is read locally, the rows are built on your device, and neither the file nor the extracted data is uploaded to a server — there is no account to sign into for the free tier. Before download, the converter adds up the movements it extracted and compares them with the statement's opening and closing balances, so a dropped or misread row shows as a mismatch on screen rather than in your ledger. The method is written out on the [methodology](/methodology/) page, and the handling detail on the [privacy](/privacy/) page."
+      "title": "Keep a useful record of the test",
+      "body": "Write down the type of statement, the month, the number of transaction pages and the rows you checked. If you repeat the conversion after a layout change, those details will help you tell whether the difference came from the source document or from the way the spreadsheet opened it.\n\nThe converter processes the PDF in the browser. Read the [privacy information](/privacy/) before handling a document that contains personal details. The downloaded spreadsheet is a new copy on your device. Use a fictional example if you are demonstrating the workflow to someone else. For a support request, describe the column headings and the error message without including customer names, account numbers or a full statement."
     }
   ],
   "faq": [
     {
-      "question": "My bank isn't listed — will it work?",
-      "answer": "Almost certainly yes, if your bank offers downloadable PDF statements with selectable text. Drop one in and see."
+      "question": "My bank appears in the table. Why do I see zero rows?",
+      "answer": "Check whether the transaction list contains selectable text. A scanned page can display the right headings and still have no readable rows. Try a statement downloaded directly from the account portal."
     },
     {
-      "question": "Do you upload my statement to identify the bank?",
-      "answer": "No. Parsing happens in your browser; the statement never leaves your device. That is why there is no per-bank list to be on."
+      "question": "Can I test an institution that is missing from the list?",
+      "answer": "Yes. Our fictional Example Bank document produced three rows. Test a representative PDF and compare the result with the original before processing more periods."
     },
     {
-      "question": "Which export formats can I download?",
-      "answer": "Excel (XLSX) and CSV are ready now; the converter is preset for Excel on each bank's page. QBO/OFX export is a planned paid capability, not on sale yet."
+      "question": "Which output did you check?",
+      "answer": "We opened the default CSV and the Excel workbook from the same two-page example and compared all five fields. Other formats require their own checks."
     }
   ]
 }

@@ -25,7 +25,7 @@
     {
       "id": "what-it-does",
       "title": "Columns and the check",
-      "body": "Each row keeps the transaction date, the description, the debit, the credit, and the balance printed on that line. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath: How the text is read is on the [methodology](/methodology/) page.",
+      "body": "The bank statement converter puts each transaction on one row. Check the transaction date, the description, the debit, the credit, and the balance printed on that line. A match is marked, and so is a gap. The same columns go to Excel and to CSV, so a bank statement to CSV export reads the same as the XLSX one. An excerpt of the columns, with the check row beneath: How the text is read is on the [methodology](/methodology/) page.",
       "table": {
         "head": [
           "Date",
@@ -69,14 +69,29 @@
     {
       "id": "limits",
       "title": "What it will not read",
-      "body": "A scan, a photo, and a statement with no selectable text are out. So is a password on the file. There is no bank login — the file you already have is the only input. The mark says whether the printed figures agree; it does not certify the statement or the bank. This site is independent and not affiliated with any bank it names. The free conversion covers the first pages in full; all pages per file and multi-file runs are the paid plans' work, on [pricing](/pricing/).",
+      "body": "The bank statement converter needs selectable text. A scan or photograph may contain only an image. Use a readable PDF without a password prompt. There is no bank login — the file you already have is the only input. The mark says whether the printed figures agree; it does not certify the statement or the bank. This site is independent and not affiliated with any bank it names. Choose one PDF at a time. Check the document length against your remaining page allowance before you start. For the limits on each plan, see [pricing](/pricing/).",
       "table": {
-        "head": ["Input", "Read?"],
+        "head": [
+          "Input",
+          "Read?"
+        ],
         "rows": [
-          ["Bank statement PDF with selectable text", "Yes — the only input it takes"],
-          ["A scan or a photo of a statement", "No — no text layer to read"],
-          ["Password-protected PDF", "No — unlock it yourself first"],
-          ["A bank login", "Never asked for — the file is the only input"]
+          [
+            "Bank statement PDF with selectable text",
+            "Yes — the only input it takes"
+          ],
+          [
+            "A scan or a photo of a statement",
+            "No — no text layer to read"
+          ],
+          [
+            "Password-protected PDF",
+            "No — unlock it yourself first"
+          ],
+          [
+            "A bank login",
+            "Never asked for — the file is the only input"
+          ]
         ]
       },
       "items": [
@@ -89,13 +104,29 @@
     {
       "id": "privacy",
       "title": "Your statement never leaves this device",
-      "body": "Your statement PDF is parsed entirely inside your own browser tab — there is no upload step at all. Nothing leaves your computer before you press download — you can load a statement with your Wi-Fi off and it still converts. What the site logs, and what it does not, is on the [privacy](/privacy/) page.",
+      "body": "The bank statement converter reads the PDF in your browser. Treat the exported files as copies of your statement. Review the descriptions and account references before sharing a worksheet or attaching it to a message. See [privacy](/privacy/) for details.",
       "table": {
-        "head": ["", "This converter", "An upload converter"],
+        "head": [
+          "",
+          "This converter",
+          "An upload converter"
+        ],
         "rows": [
-          ["Where the PDF is read", "In your browser tab", "On their server"],
-          ["Does the file leave your device?", "No — works with Wi-Fi off", "Yes — full upload before any rows"],
-          ["What you rely on", "Your own machine only", "Their retention policy"]
+          [
+            "Where the PDF is read",
+            "In your browser tab",
+            "On their server"
+          ],
+          [
+            "Does the file leave your device?",
+            "No — works with Wi-Fi off",
+            "Yes — full upload before any rows"
+          ],
+          [
+            "What you rely on",
+            "Your own machine only",
+            "Their retention policy"
+          ]
         ]
       }
     },
@@ -104,36 +135,78 @@
       "title": "Banks and statements it reads",
       "body": "Chase, Bank of America, Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/).",
       "table": {
-        "head": ["Source", "Examples", "Requirement"],
+        "head": [
+          "Source",
+          "Examples",
+          "Requirement"
+        ],
         "rows": [
-          ["US banks", "Chase, Bank of America, Wells Fargo, Capital One, Citi", "Text-selectable PDF"],
-          ["Credit cards", "From the same issuers", "Same PDF requirement"],
-          ["Online banks and credit unions", "Any statement printing a date, description, amount and balance table", "Same PDF requirement"]
+          [
+            "US banks",
+            "Chase, Bank of America, Wells Fargo, Capital One, Citi",
+            "Text-selectable PDF"
+          ],
+          [
+            "Credit cards",
+            "From the same issuers",
+            "Same PDF requirement"
+          ],
+          [
+            "Online banks and credit unions",
+            "Any statement printing a date, description, amount and balance table",
+            "Same PDF requirement"
+          ]
         ]
-      }
+      },
+      "items": [
+        {
+          "title": "Choose a useful test page",
+          "body": "Look for a page with one deposit, one purchase and a description that continues onto a second line. Compare those three details in the preview before reviewing a long statement. A repeated heading or a subtotal near a page break can resemble a transaction when the layout changes."
+        },
+        {
+          "title": "When a statement has several accounts",
+          "body": "Start with the account shown beside the opening balance. Check the heading again after each page break. If the PDF switches to a second account, compare each set of movements against its own statement summary. Separate account files make that comparison easier when your bank offers them."
+        }
+      ]
     },
     {
       "id": "quickbooks-import",
       "title": "Getting the rows into QuickBooks or Xero",
-      "body": "The download is a spreadsheet you import yourself — QuickBooks Online and Xero both take the same CSV. QuickBooks Online: Banking, **Update > Link bank > Upload from file**, map the columns, review the lines. Xero: Accounting > Bank accounts, **Import a statement**, set the date format, reconcile as usual. The full walkthrough is the [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide; the arithmetic is the [balance check methodology](/methodology/).",
+      "body": "The bank statement converter downloads a five-column CSV. Save it as a reference, then check the template in the account where you plan to use it. The [bank statement to QuickBooks](/bank-statement-to-quickbooks/) guide explains how to prepare a separate import copy. You can check the arithmetic in the original using the [balance check methodology](/methodology/).",
       "table": {
-        "head": ["Step", "QuickBooks Online", "Xero"],
+        "head": [
+          "Step",
+          "QuickBooks Online",
+          "Xero"
+        ],
         "rows": [
-          ["1", "Banking, **Update > Link bank > Upload from file**", "Accounting > Bank accounts"],
-          ["2", "Map the columns", "**Import a statement**, set the date format"],
-          ["3", "Review the lines", "Reconcile as usual"]
+          [
+            "1",
+            "Banking, **Update > Link bank > Upload from file**",
+            "Accounting > Bank accounts"
+          ],
+          [
+            "2",
+            "Map the columns",
+            "**Import a statement**, set the date format"
+          ],
+          [
+            "3",
+            "Review the lines",
+            "Reconcile as usual"
+          ]
         ]
       }
     },
     {
       "id": "to-quickbooks",
       "title": "The same rows in QuickBooks",
-      "body": "The debit and credit columns stay separate in every export, which is what a QuickBooks import maps one field at a time. The [bank statement to QBO](/bank-statement-to-quickbooks/) guide takes the downloaded rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them."
+      "body": "Keep the original Balance column when you compare individual movements with the PDF. A template with no balance field only needs the transaction details. The [bank statement to QBO](/bank-statement-to-quickbooks/) guide shows how to check the signs on a payment and a deposit before importing a working copy."
     },
     {
       "id": "methods",
       "title": "Three ways to turn a statement into a spreadsheet",
-      "body": "There are three routes, and they trade your time against your data:",
+      "body": "Compare the bank statement converter with the alternatives below. Consider whether you need a few figures, a complete worksheet or a file another program can read.",
       "items": [
         {
           "title": "Retype it by hand",
@@ -149,50 +222,180 @@
         }
       ],
       "table": {
-        "head": ["Route", "Your time", "Data leaves your device", "Balance checked"],
+        "head": [
+          "Route",
+          "Your time",
+          "Data leaves your device",
+          "Balance checked"
+        ],
         "rows": [
-          ["Retype it by hand", "The most", "—", "No"],
-          ["Upload-style converter", "Minutes", "Yes", "No"],
-          ["This converter", "Seconds", "No", "Yes"]
+          [
+            "Retype it by hand",
+            "The most",
+            "—",
+            "No"
+          ],
+          [
+            "Upload-style converter",
+            "Minutes",
+            "Yes",
+            "No"
+          ],
+          [
+            "This converter",
+            "Seconds",
+            "No",
+            "Yes"
+          ]
         ]
       }
     },
     {
       "id": "direct-answer",
       "title": "The short answer",
-      "body": "A statement to spreadsheet converter in one paragraph: **what you put in** is a bank statement PDF with a text layer. **What you get out** is an Excel (.xlsx) or CSV file with every transaction as a row and the balance check already applied; the columns are under [Columns and the check](#what-it-does). **Whether the file is uploaded**: no — see [Your statement never leaves this device](#privacy). No sign-up to start, and you can try the built-in sample statement first."
+      "body": "The bank statement converter accepts a PDF with selectable text. Choose the workbook to work with numeric cells or download CSV to inspect the field boundaries. See [Columns and the check](#what-it-does) for the row layout and [privacy](#privacy) for how the file is handled."
     },
     {
       "id": "worked-example",
       "title": "A worked example: one month of a real statement",
-      "body": "This is the full month the built-in sample statement covers — First National Bank, statement period 1–30 Jun 2026. Seven transactions, every printed balance kept on its row, plus the opening and closing lines the statement prints. How to convert bank statement to excel from a file like this: drop it above, the rows below are what comes back, and the balance mark confirms the sheet before you download.",
+      "body": "Choose Try a sample to see how the bank statement converter reads the June demonstration. The seven dated entries are the movements you will find in the download. The opening and closing figures in the illustration are reference amounts. Keep them out of transaction counts.",
       "table": {
-        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance"
+        ],
         "rows": [
-          ["", "Opening balance", "", "", "1,250.00"],
-          ["01 Jun 2026", "Salary deposit", "", "2,400.00", "3,650.00"],
-          ["03 Jun 2026", "Grocery Store", "86.40", "", "3,563.60"],
-          ["05 Jun 2026", "Rent payment", "1,150.00", "", "2,413.60"],
-          ["09 Jun 2026", "INV-2026-001 client payment", "", "1,260.00", "3,673.60"],
-          ["14 Jun 2026", "Electric utility", "96.20", "", "3,577.40"],
-          ["20 Jun 2026", "Card purchase - cafe", "18.60", "", "3,558.80"],
-          ["26 Jun 2026", "Transfer to savings", "500.00", "", "3,058.80"],
-          ["", "Closing balance", "", "", "3,058.80"]
+          [
+            "",
+            "Opening balance",
+            "",
+            "",
+            "1,250.00"
+          ],
+          [
+            "01 Jun 2026",
+            "Salary deposit",
+            "",
+            "2,400.00",
+            "3,650.00"
+          ],
+          [
+            "03 Jun 2026",
+            "Grocery Store",
+            "86.40",
+            "",
+            "3,563.60"
+          ],
+          [
+            "05 Jun 2026",
+            "Rent payment",
+            "1,150.00",
+            "",
+            "2,413.60"
+          ],
+          [
+            "09 Jun 2026",
+            "INV-2026-001 client payment",
+            "",
+            "1,260.00",
+            "3,673.60"
+          ],
+          [
+            "14 Jun 2026",
+            "Electric utility",
+            "96.20",
+            "",
+            "3,577.40"
+          ],
+          [
+            "20 Jun 2026",
+            "Card purchase - cafe",
+            "18.60",
+            "",
+            "3,558.80"
+          ],
+          [
+            "26 Jun 2026",
+            "Transfer to savings",
+            "500.00",
+            "",
+            "3,058.80"
+          ],
+          [
+            "",
+            "Closing balance",
+            "",
+            "",
+            "3,058.80"
+          ]
         ]
-      }
+      },
+      "items": [
+        {
+          "title": "Read the first three lines",
+          "body": "Start with 1,250.00. A salary deposit of 2,400.00 produces 3,650.00. A grocery purchase of 86.40 brings it to 3,563.60. Subtract the 1,150.00 rent payment and check for 2,413.60 beside Rent payment. The opening amount is already reflected in those balances. Adding a separate deposit for it would count that money twice."
+        },
+        {
+          "title": "Look for the invoice reference",
+          "body": "Search for INV-2026-001. This payment adds 1,260.00 to the account. Its balance of 3,673.60 is also the starting point for the utility bill on the next line. If the invoice number is missing, compare the description with the PDF. Balances track amounts, so the entire column can agree even if some text is incomplete."
+        },
+        {
+          "title": "Finish at the transfer",
+          "body": "Continue from 3,673.60. The utility charge reduces it by 96.20 and the cafe purchase by 18.60. You should see 3,558.80 immediately before the transfer. On June 26 the transfer takes 500.00 from this account. The resulting 3,058.80 is the last balance, even if the spreadsheet displays it with one decimal place."
+        }
+      ]
     },
     {
       "id": "check-formula",
       "title": "The check formula",
       "body": "Every conversion is marked with one sum: **opening balance − withdrawals + deposits = closing balance**. For the worked example above: 1,250.00 − (86.40 + 1,150.00 + 96.20 + 18.60 + 500.00) + (2,400.00 + 1,260.00) = 1,250.00 − 1,851.20 + 3,660.00 = **3,058.80**, which matches the closing balance the statement prints. A fee row is just a debit like any other, and a deposit and a withdrawal on the same day are two rows — the formula reads them one by one. The same arithmetic with a fee row and a same-day deposit-plus-withdrawal pair, from a 500.00 opening balance:",
       "table": {
-        "head": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "head": [
+          "Date",
+          "Description",
+          "Debit",
+          "Credit",
+          "Balance"
+        ],
         "rows": [
-          ["", "Opening balance", "", "", "500.00"],
-          ["12 Jul 2026", "Wire transfer fee", "4.50", "", "495.50"],
-          ["12 Jul 2026", "Invoice payment received", "", "300.00", "795.50"],
-          ["12 Jul 2026", "Card purchase", "120.00", "", "675.50"],
-          ["", "Closing balance", "", "", "675.50"]
+          [
+            "",
+            "Opening balance",
+            "",
+            "",
+            "500.00"
+          ],
+          [
+            "12 Jul 2026",
+            "Wire transfer fee",
+            "4.50",
+            "",
+            "495.50"
+          ],
+          [
+            "12 Jul 2026",
+            "Invoice payment received",
+            "",
+            "300.00",
+            "795.50"
+          ],
+          [
+            "12 Jul 2026",
+            "Card purchase",
+            "120.00",
+            "",
+            "675.50"
+          ],
+          [
+            "",
+            "Closing balance",
+            "",
+            "",
+            "675.50"
+          ]
         ]
       },
       "steps": [
@@ -213,8 +416,26 @@
     {
       "id": "example-csv",
       "title": "The same example as CSV",
-      "body": "The CSV export writes exactly the worked example above — one header line, one row per line of the statement, comma-separated, ready to open in Excel or import into QuickBooks or Xero:",
-      "code": "Date,Description,Debit,Credit,Balance\n,Opening balance,,,1250.00\n01 Jun 2026,Salary deposit,,2400.00,3650.00\n03 Jun 2026,Grocery Store,86.40,,3563.60\n05 Jun 2026,Rent payment,1150.00,,2413.60\n09 Jun 2026,INV-2026-001 client payment,,1260.00,3673.60\n14 Jun 2026,Electric utility,96.20,,3577.40\n20 Jun 2026,Card purchase - cafe,18.60,,3558.80\n26 Jun 2026,Transfer to savings,500.00,,3058.80\n,Closing balance,,,3058.80"
+      "body": "The comma-separated download from the bank statement converter starts with the five headings shown below. An empty field preserves the place of an unused debit or credit. The final transfer is the last record in this file.",
+      "code": "Date,Description,Debit,Credit,Balance\n01 Jun 2026,Salary deposit,,2400,3650\n03 Jun 2026,Grocery Store,86.4,,3563.6\n05 Jun 2026,Rent payment,1150,,2413.6\n09 Jun 2026,INV-2026-001 client payment,,1260,3673.6\n14 Jun 2026,Electric utility,96.2,,3577.4\n20 Jun 2026,Card purchase - cafe,18.6,,3558.8\n26 Jun 2026,Transfer to savings,500,,3058.8",
+      "items": [
+        {
+          "title": "Read a blank field",
+          "body": "In the salary line, two commas follow the words Salary deposit. The space between them belongs to Debit. The next field contains 2400 under Credit. On the grocery line, Debit contains 86.4 and Credit is empty. If your spreadsheet puts both figures on the same side, check whether it discarded empty fields during import."
+        },
+        {
+          "title": "Check the delimiter",
+          "body": "Open the exported file in a text editor before changing the spreadsheet settings. Look at the first line. A comma, semicolon or tab separates each pair of headings. Select that same separator in the import preview. Check that the original description stays in one cell, particularly when the text itself contains a comma or quotation mark."
+        },
+        {
+          "title": "Keep a clean copy",
+          "body": "Save the original download before adding a category or sorting by merchant. Number the transactions on a duplicate worksheet while they are still in statement order. That gives you a way to restore the sequence if two payments share a date. Sort the whole table together so each balance stays attached to its transaction."
+        },
+        {
+          "title": "Compare two versions",
+          "body": "If you correct the preview in the bank statement converter, download the revised file under a different name. Find the edited transaction by its date and description in both copies. Compare the amount, the running balance and the following transaction. A change made in the browser cannot update a file that was already saved to your computer."
+        }
+      ]
     },
     {
       "id": "try-it",
@@ -233,15 +454,15 @@
     },
     {
       "question": "Does a gap block the download?",
-      "answer": "No. You can still save the sheet. Read the unread lines yourself before you post any figure to your books."
+      "answer": "Yes. A balance mismatch or a flagged transaction blocks the download. Check the amounts against your PDF and correct any errors in the preview. When the balances agree and the flagged rows are clear, you can download the file."
     },
     {
       "question": "Can I convert several statements at once?",
-      "answer": "The first conversion takes one file. Several files in one drop, and skipping the wait, are on [plans](/pricing/)."
+      "answer": "Choose one statement at a time. Download and label the first result before selecting the next PDF. Check [plans](/pricing/) for the page allowance."
     },
     {
       "question": "Can I export a bank statement to Excel, CSV, or QBO/OFX?",
-      "answer": "Excel (XLSX) and CSV download from the same result today. QBO/OFX for QuickBooks import is part of the paid plans and is not on sale yet, so it is not offered as a download now."
+      "answer": "You can download Excel (XLSX) and CSV from the same result on the free plan. QBO and OFX require a paid plan that includes those formats. The converter checks your access when you select either export."
     },
     {
       "question": "Does it work with Chase, Bank of America, Wells Fargo, HSBC, or Barclays statements?",

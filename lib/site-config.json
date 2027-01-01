@@ -143,7 +143,7 @@
       "copyContractRef": "copy:07eeaa65db9a0d3419d96597c5c1c5adf9f541b03ece1e631e6d5b0cd30856c6",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/pricing/",
@@ -172,7 +172,7 @@
       "copyContractRef": "copy:45e9378f320492e8c5d647e7d730e54a3b0e39873585245df91e1f1192adbca0",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/privacy/",
@@ -348,7 +348,7 @@
       "description": "Convert a PDF bank statement to CSV in your browser. Date, description, debit, credit and balance columns, a balance check before download, no upload.",
       "index": true,
       "navLabel": "PDF to CSV",
-      "lastModified": "2026-12-11",
+      "lastModified": "2026-12-31",
       "canonical": "/bank-statement-to-csv/"
     },
     {
@@ -359,7 +359,7 @@
       "description": "Use this bank statement to Excel converter to turn a PDF into a typed XLSX workbook in your browser, with editable rows and an opening-to-closing balance check.",
       "index": true,
       "navLabel": "Bank statement to Excel",
-      "lastModified": "2026-12-18",
+      "lastModified": "2026-12-31",
       "canonical": "/bank-statement-to-excel/",
       "faqs": [
         {
@@ -387,7 +387,7 @@
       "title": "Bank Statement to QBO — Convert PDFs for QuickBooks Import",
       "description": "Bank statement to QBO: convert a statement PDF in your browser and import the rows into QuickBooks. CSV file upload works today; how native .qbo (OFX) files differ.",
       "index": true,
-      "lastModified": "2026-12-28"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/chase-bank-statement-to-excel/",
@@ -396,7 +396,7 @@
       "title": "Chase Bank Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a Chase bank statement PDF to Excel in your browser. Nothing is uploaded; date, description, debit, credit and balance columns with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/bank-of-america-bank-statement-to-excel/",
@@ -405,7 +405,7 @@
       "title": "Bank of America Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a Bank of America statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/wells-fargo-bank-statement-to-excel/",
@@ -414,7 +414,7 @@
       "title": "Wells Fargo Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a Wells Fargo statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/capital-one-bank-statement-to-excel/",
@@ -423,7 +423,7 @@
       "title": "Capital One Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a Capital One statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/citi-bank-statement-to-excel/",
@@ -432,7 +432,7 @@
       "title": "Citi Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a Citi bank statement PDF to Excel in your browser. Nothing is uploaded; typed columns for date, description, debit, credit and balance, with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/credit-card-statement-to-excel/",
@@ -441,7 +441,7 @@
       "title": "Credit Card Statement to Excel — Convert PDF to XLSX",
       "description": "Convert a credit card statement PDF to Excel in your browser. Nothing is uploaded; purchases, payments and credits in typed columns with a balance check before download.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/supported-banks/",
@@ -450,7 +450,7 @@
       "title": "Supported Banks and Statements — PDF Converter Coverage",
       "description": "The banks and card issuers whose statement PDFs this converter reads, and what a statement needs to have — a text layer — for the browser-side parsing to work.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/methodology/",
@@ -459,7 +459,7 @@
       "title": "Balance Check Methodology — How Conversions Are Verified",
       "description": "The balance check behind every conversion: opening balance plus extracted movements must equal the closing balance, and what happens when it does not.",
       "index": true,
-      "lastModified": "2026-12-12"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/bank-statement-to-qif/",
@@ -469,7 +469,7 @@
       "description": "This converter exports your PDF statement as a checked CSV, not a native QIF. Field mapping, QIF steps and the balance check before you import to Quicken.",
       "index": true,
       "navLabel": "Bank statement to QIF",
-      "lastModified": "2026-12-28",
+      "lastModified": "2026-12-30",
       "canonical": "/bank-statement-to-qif/"
     },
     {

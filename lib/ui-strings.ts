@@ -105,7 +105,7 @@ const primary = {
   // the pricing contract beside the free limits, the free workaround as one
   // secondary line. No other price leads in this path.
   paywallBulletFree: "Free: 3 pages a day, 4 pages per file, 1 file per drop, xlsx/csv export",
-  paywallBulletPlusPages: "Plus: up to 30 pages in one file and up to 20 files in one drop",
+  paywallBulletPlusPages: "Plus lists a 30-page file limit. This uploader reads only the first PDF you drop and needs selectable text.",
   paywallBulletPlusExport: "Plus: QBO and OFX export for your books",
   paywallWorkaround: "Only need a few pages? Convert the rest tomorrow, or split the PDF first.",
   freeLimitNote: "You have used today's {free} free pages.",

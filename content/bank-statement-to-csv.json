@@ -18,13 +18,13 @@
   "sections": [
     {
       "id": "converter",
-      "title": "The converter, preset for CSV",
-      "body": "The converter above is set to CSV export. Drop a text-layer PDF bank statement, preview the rows, correct any cell, and download. The file preserves the rows and corrections shown in the preview, with no retyping."
+      "title": "Where to find Download CSV",
+      "body": "Use **Choose PDF file** or **Convert to Excel** to open the file picker. Select the original PDF once. The reader starts automatically and shows the extracted rows above the export controls. Choose **Download CSV** below the preview to save a delimited file. You can skip the workbook download entirely."
     },
     {
       "id": "steps",
       "title": "PDF to CSV in four steps",
-      "body": "Start with the original statement PDF downloaded from your bank. The converter reads its selectable text and turns the printed transaction table into CSV; it does not connect to your bank account.",
+      "body": "First, open the original PDF and try selecting an amount in the transaction table. Second, choose the whole file and wait for the rows to appear. Third, compare the preview with the PDF, including any lines that the reader says it left out. Fourth, select the separator and encoding beside the results and download the CSV. Choose Try a sample to practice. Once the balance check agrees, you can download the sample CSV directly. Choose your own PDF when you want the report to contain your transactions.",
       "steps": [
         {
           "title": "Drop the statement PDF",
@@ -47,31 +47,45 @@
     {
       "id": "pdf-table",
       "title": "What the converter takes from the PDF",
-      "body": "A statement mixes transactions with balances, totals and repeated page furniture. The CSV keeps the transaction detail and leaves the rest out, so importing the file does not create duplicate deposits or withdrawals.",
+      "body": "An opening figure gives you a starting point for checking the first movement. It would count twice if you imported it as another deposit. Look at the first line under the header and find the corresponding transaction in the PDF.",
       "items": [
         {
-          "title": "Kept as rows",
-          "body": "Transaction date, full description, debit, credit and the running balance printed after the transaction. Debit and credit stay in separate columns."
+          "title": "Transaction detail",
+          "body": "Each movement gets a date, a description, a debit or credit and a balance. Look for references that wrap onto a second line in the PDF. Check the end of the description as well as the name at the beginning."
         },
         {
-          "title": "Read for verification",
-          "body": "The opening and closing balances and statement totals are used to check the extracted transactions; the summary block is not exported as another transaction."
+          "title": "Statement totals",
+          "body": "Use the printed opening and closing figures to check the period. In the sample export the first entry is a salary deposit. The final balance sits beside the transfer to savings, with no additional summary row."
         },
         {
-          "title": "Left out",
-          "body": "Repeated page headings, column titles, page numbers and other non-transaction text are not added to the CSV."
+          "title": "Repeated headings",
+          "body": "Look for stray page numbers and column labels as you cross a page boundary. If the preview warns that it skipped a line, find that line in the statement before deciding whether the file is complete."
         }
       ]
     },
     {
       "id": "balance-check",
       "title": "The balance check comes first",
-      "body": "Before any download, the converter compares the opening balance, the movements it extracted, and the closing balance printed on the statement. If the three agree, the check passes; if a row was dropped or misread, the mismatch is flagged on the result so you can fix it before the file leaves the page. The verification arithmetic is explained on the [methodology page](/methodology/)."
+      "body": "The [methodology page](/methodology/) explains the difference between checking the final figure and checking each line. You can see why both matter in this fictional two-page PDF. It opens at 1,200.00 and closes at 1,100.00. The reader found three rows and flagged one line it could not put into columns. We checked the three movements against the original before trying these edits.",
+      "items": [
+        {
+          "title": "Follow the three balances",
+          "body": "Supply Store takes 75.40 from the opening amount, leaving 1,124.60. A refund of 15.40 brings the balance to 1,140.00. Transport then takes 40.00, leaving 1,100.00. Write the balances beside the rows in that order. The balance after the refund is the starting point for the Transport calculation."
+        },
+        {
+          "title": "Find two mistakes that cancel out",
+          "body": "Change the refund to 14.40 and the Transport debit to 39.00. The two errors cancel over the period. The overall check agrees, yet the tool blocks the download. The refund would leave 1,139.00. Subtracting 39.00 from the printed 1,140.00 would leave 1,101.00. Both lines disagree with their printed balances."
+        },
+        {
+          "title": "Correct the source of the gap",
+          "body": "Compare the amounts with the PDF and restore the refund to 15.40 and Transport to 40.00. Leave the printed balances alone. In this example the warnings clear and the CSV becomes available again. If your own file is missing an entire row, the preview only lets you edit existing cells. Check the original file and its layout before proceeding."
+        }
+      ]
     },
     {
       "id": "csv-example",
       "title": "A PDF-to-CSV example with a balance check",
-      "body": "Suppose the PDF opens at **$1,000.00** and contains a $500.00 refund followed by a $25.00 purchase. The preview and downloaded CSV carry the same five fields, with an empty Credit cell for the purchase rather than a second signed amount.\n\nThe statement reconciles as **$1,000.00 + $500.00 − $25.00 = $1,475.00**. After the refund the running balance is $1,500.00; after the purchase it is $1,475.00. If the PDF prints a different closing figure, correct the preview before downloading.",
+      "body": "This separate two-row illustration starts at $1,000.00. A $500.00 refund and a $25.00 purchase bring the closing figure to $1,475.00. Read across the purchase row. The amount belongs in Debit and the Credit field stays empty. The table uses currency formatting to make the arithmetic easy to follow. Expect plain digits and a decimal point where needed in the exported fields.",
       "table": {
         "head": [
           "Date",
@@ -108,7 +122,17 @@
     {
       "id": "csv-columns",
       "title": "The five columns in the downloaded CSV",
-      "body": "The header row is **date, description, debit, credit, balance**. Each transaction occupies one row. Money fields contain numeric values rather than currency symbols, and an inapplicable debit or credit field is empty. That layout can be filtered, summed or mapped to an accounting import without first splitting a combined amount column.\n\nDates use **DD Mon YYYY**, such as 05 Mar 2026, so the month name cannot be confused with a day number. Descriptions retain the statement's text, including reference numbers that help match a row back to the PDF."
+      "body": "The header is **Date,Description,Debit,Credit,Balance**. In a plain text editor the first movement from the three-row example reads **06/01/2026,Supply Store,75.4,,1124.6**. The two adjacent commas preserve a blank Credit field. Removing one would move the running balance into Credit. A reader that collapses consecutive separators can cause the same problem.",
+      "items": [
+        {
+          "title": "Keep dates as written",
+          "body": "The built-in sample starts with 01 Jun 2026. Our separate PDF produced 06/01/2026. Both forms can occur in a download. Keep the original text while you establish which part represents the month. Look for a day above twelve or an unambiguous statement period on the PDF. If neither settles the order, keep the source value for review."
+        },
+        {
+          "title": "Check the credit side too",
+          "body": "On the refund line the third field is blank, the fourth contains 15.4 and the fifth contains 1140. A program that displays 15.40 has applied a display format. A program that shows 15.4 under Debit has shifted the value into a different column. Check the header before changing any numbers."
+        }
+      ]
     },
     {
       "id": "delimiter",
@@ -131,41 +155,51 @@
     },
     {
       "id": "encoding",
-      "title": "UTF-8 encoding, with an Excel-safe option",
-      "body": "The CSV is UTF-8, which preserves accented names and non-Latin text in statement descriptions. **UTF-8 with BOM** is the default because Excel uses the marker to recognize the encoding when the file is opened directly. Choose plain UTF-8 when an importer specifies that it does not want a byte-order mark. The delimiter and encoding selectors sit beside the download button, so changing either one does not require parsing the PDF again."
+      "title": "Accents, quotation marks and UTF-8",
+      "body": "The CSV uses UTF-8. The BOM option adds a small marker at the start of the file. A reader that expects plain UTF-8 may treat that marker as part of the first heading. If an import says that Date is missing but the other four headings are correct, try the plain UTF-8 option with the same separator.",
+      "items": [
+        {
+          "title": "Try a description with punctuation",
+          "body": "In a practice copy, set the second description to Café, \"north\"; €15. Download a comma-separated file with the UTF-8 marker. Switch to plain UTF-8 for the semicolon and tab exports. Open each file with its matching separator. Check that the accent, quotes, both punctuation marks and the euro amount stay together in one description field."
+        },
+        {
+          "title": "Read the raw quotation marks",
+          "body": "A text editor shows an extra pair of quotation marks around the field and two quotes together on each side of north. A CSV reader turns the doubled marks back into literal quotation marks. If north appears in a separate column, check the quote setting and separator. If only the accent looks wrong, check the encoding first."
+        }
+      ]
     },
     {
       "id": "to-quickbooks",
-      "title": "The same CSV in QuickBooks",
-      "body": "QuickBooks Online takes this CSV one field at a time, which is why the date, description, debit, credit and balance columns are kept separate here. The [bank statement to QBO](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what to confirm in the import preview before you load them."
+      "title": "Compare the five headings with a QuickBooks template",
+      "body": "This download includes a running balance as a fifth field. Compare the headings with the destination template before mapping anything. If the template asks for one signed amount or fewer fields, keep the original export and prepare a separate copy. Use the [bank statement to QBO](/bank-statement-to-quickbooks/) guide to compare layouts. Download CSV always gives you a delimited file."
     },
     {
       "id": "import",
-      "title": "Importing the CSV",
-      "body": "Once downloaded, the CSV opens directly in the tools below. Feeding this CSV into Quicken instead? The [bank statement to QIF](/bank-statement-to-qif/) page maps these columns to the QIF records Quicken imports.\n\nFor Tally, the [bank statement to Tally XML converter](/bank-statement-to-tally-xml-converter/) guide shows how to map this checked CSV into a Tally import file. It does not claim a native Tally XML export.",
+      "title": "Before importing the CSV",
+      "body": "Start with a separate preview so you can compare the first and last movements without replacing existing rows. For other formats, see the [bank statement to QIF](/bank-statement-to-qif/) and [bank statement to Tally XML converter](/bank-statement-to-tally-xml-converter/) guides. Changing a file extension alone leaves the CSV fields unchanged.",
       "items": [
         {
           "title": "Excel",
-          "body": "Open Excel, choose Data → From Text/CSV, pick the file, and confirm the comma delimiter. In the import preview, check that each money field is mapped to its intended destination before loading the sheet."
+          "body": "Choose the separator you used at download. The example refund must have five fields, with a blank cell directly before 15.4. If the whole record occupies one cell, review the separator."
         },
         {
           "title": "Google Sheets",
-          "body": "File → Import → Upload, then choose 'Replace spreadsheet' or 'Insert new sheet'. Sheets detects the commas on its own."
+          "body": "Try a fresh sheet with the fictional rows. Compare the original date strings with what you see in the cells. Check the first day of the period for an unexpected month change."
         },
         {
           "title": "QuickBooks Online",
-          "body": "In the Banking section, connect the account manually if needed, then use the file import to bring in the CSV and map the date, description and amount fields when prompted."
+          "body": "Check which columns the destination requests. In particular, distinguish a movement amount from the balance after that movement. Keep the latter available as a reference when comparing totals."
         },
         {
           "title": "Xero",
-          "body": "In the bank account, choose 'Import a bank statement', upload the CSV, and confirm the date and amount column mapping in the import preview."
+          "body": "Check whether the preview expects one amount or separate debit and credit fields. Locate a purchase and a refund to confirm the two directions before using a larger file."
         }
       ]
     },
     {
       "id": "csv-vs-xlsx",
-      "title": "CSV or XLSX — which to take",
-      "body": "Take the CSV when you want a plain, universal table: imports into accounting software, scripts, or a clean sheet with no formatting. Take the XLSX when you want the Excel workbook with column types already set, so dates and numbers sort correctly without an import step. The same converter produces both; only the export choice differs."
+      "title": "How CSV and XLSX store the same rows",
+      "body": "CSV lets you see each separator and inspect the text in a plain editor. XLSX stores the amounts in numeric cells and keeps the dates as text. Both downloads use the rows in the preview. If the files disagree after opening, compare the raw CSV with the workbook before retyping a date or amount."
     },
     {
       "id": "page-breaks",
@@ -180,25 +214,25 @@
     {
       "id": "text-layer",
       "title": "Text-layer PDFs only",
-      "body": "The converter reads PDFs that carry selectable text — the kind most banks generate for download. Scanned paper statements and photos of statements have no text layer, so they are not read here. If your PDF is an image, this tool cannot parse it: OCR is not applied, so no transaction rows or balance check are produced. When a Wells Fargo download is the one in hand, the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide walks through that bank's statement layout and checks, and the rows this tool produces are the file [bank statement to quickbooks](/bank-statement-to-quickbooks/) imports."
+      "body": "A photo saved inside a PDF can look crisp at full size and still yield zero rows. Try selecting a transaction description and its amount separately. A selectable page heading alone tells you little about the table underneath. For a specific layout, see the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide. For a destination file, compare the [bank statement to quickbooks](/bank-statement-to-quickbooks/) examples."
     },
     {
       "id": "privacy",
-      "title": "Your statement never leaves your browser",
-      "body": "Parsing runs entirely on your machine. The PDF is not uploaded to a server at any point, which is why the free tier can run without an account. What this means for your data in detail is on the [privacy](/privacy/) page."
+      "title": "Loading the reader and saving copies",
+      "body": "The reader runs in your browser and may need a connection to load its PDF component when you first use it. If the reader fails to start, reconnect and try the sample before changing your document. The [privacy](/privacy/) page explains how the site handles data. Keep track of any copies you save while testing different separators."
     },
     {
       "id": "who-uses",
-      "title": "Who converts statements to CSV",
-      "body": "Bookkeepers running month-end for several clients, small businesses reconciling their own accounts, and freelancers feeding transactions into their books — all of them need the statement as a table, and none of them want to retype it.",
+      "title": "Two checks for the built-in sample",
+      "body": "Choose Try a sample and then Download CSV to test an import template. The download has a header and seven transactions. The sample opens at 1,250.00. Its two credits total 3,660.00 and its five debits total 1,851.20, leaving 3,058.80. Check the reference and the final transfer below to catch a short file or a shifted column.",
       "items": [
         {
-          "title": "A loan or mortgage application",
-          "body": "Lenders ask for statements as readable tables, not as a fifteen-page PDF. Converting the last three months to CSV gives the underwriter one clean file instead of a scan, and the balance check means the totals you hand over match the statement to the cent."
+          "title": "Find the client reference",
+          "body": "Look for INV-2026-001 in the fourth transaction. The payment adds 1,260.00 to 2,413.60 and leaves 3,673.60. A search for the reference should locate the description beside the same credit, even after you change the delimiter."
         },
         {
-          "title": "Rebuilding a missing month",
-          "body": "When an accounting file has a gap — a month nobody imported — the statement PDF for that month converts on its own and fills the hole without touching the rows already entered around it."
+          "title": "Check the end of the file",
+          "body": "The final transfer on 26 Jun 2026 takes 500.00 from 3,558.80. The last field should read 3058.8. If you see only three transactions, check whether you copied the illustration instead of reviewing all seven sample movements."
         }
       ]
     },

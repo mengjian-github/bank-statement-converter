@@ -46,7 +46,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "The cards below are the prices today — every paid card carries its own checkout. For comparison, DocuClipper sells 60 pages for $29. Every paid plan includes batch uploads, scanned (image-only) statements, and all four exports — XLSX, CSV, QBO, OFX; the table below shows exactly what changes between plans.",
+      "body": "The cards below are the prices today — every paid card carries its own checkout. Before you choose a plan, open your PDF and try selecting a date and an amount. For an image-only scan, run text recognition first and check the figures in the searchable PDF.",
       "items": [
         {
           "title": "Free",
@@ -70,7 +70,7 @@
     {
       "id": "comparison",
       "title": "What changes between plans",
-      "body": "Page allowance, scanned statements, and the export formats are the differences.",
+      "body": "The “Files in one drop” and “Scanned statements” rows list plan allowances. This uploader takes only the first PDF in a drop and needs selectable text on every page you want to convert. Save each result before choosing the next file.",
       "table": {
         "caption": "Limits by plan",
         "columns": [
@@ -177,7 +177,7 @@
     },
     {
       "question": "What does the pack include that Free does not?",
-      "answer": "Everything the free tier leaves out: file batches, image-only scans, and the QBO/OFX export — all included in the paid plans."
+      "answer": "The pack adds a 200-page allowance and lets you export QBO and OFX as well as XLSX and CSV. Use one PDF with selectable text at a time in this converter."
     }
   ],
   "schema": {

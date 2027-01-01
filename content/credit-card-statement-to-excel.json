@@ -2,7 +2,7 @@
   "title": "Credit Card Statement to Excel — Convert PDF to XLSX",
   "description": "Convert a credit card statement PDF to Excel in your browser. Nothing is uploaded; purchases, payments and credits in typed columns with a balance check before download.",
   "h1": "Convert a Credit Card Statement to Excel",
-  "heroText": "Drop a text-layer credit card statement PDF and download an Excel workbook — purchases, payments, refunds and fees as typed rows with dates, descriptions and amounts, parsed in your browser so the statement never leaves your device, and checked against the balance the card prints before you download.",
+  "heroText": "Check a card statement with selectable text before exporting a spreadsheet. The reader looks for Previous balance, New balance and a transaction table. You confirm how the amounts affect the debt before downloading.",
   "ctas": [
     {
       "label": "See plans",
@@ -12,192 +12,212 @@
   "sections": [
     {
       "id": "converter",
-      "title": "The converter, preset for Excel",
-      "body": "The tool below is set to XLSX export. To convert a credit card statement to Excel, drop your card statement PDF here, preview the rows, correct any cell, and download. Parsing runs on your device — the file is never uploaded, which is what lets the free tier run without an account. Data handling is on the [privacy](/privacy/) page."
+      "title": "Check the layout before exporting",
+      "body": "To convert a credit card statement to Excel, start with one complete statement for one account. Select the PDF, then compare a purchase and a payment with the preview. Confirm the direction only if it matches your document. A successful check unlocks the download. See [privacy](/privacy/) for how the reader handles your PDF."
     },
     {
       "id": "card-rows",
       "title": "What card statements turn into",
-      "body": "Purchases, payments, refunds, interest and fees each become one row: date, description, and the amount as a debit (money out) or credit (money back). Card statements print a new balance rather than a running balance on many issuers; where a running balance is printed, the converter carries it into the balance column and uses it for the check. Checking accounts use the same workflow with a per-row balance throughout — the [convert bank statement to excel](/bank-statement-to-excel/) guide walks through that shape."
+      "body": "The worksheet has five columns in this order. Date and Description identify a movement. Debit and Credit hold separate amounts. Balance holds the printed running figure where available. On this page the card check uses an amount owed. A charge increases that amount and a payment or refund reduces it. The built-in sample uses a deposit account, so its calculation runs in the other direction. For a checking account use the [convert bank statement to Excel](/bank-statement-to-excel/) guide."
     },
     {
       "id": "pending-refunds-interest",
       "title": "How pending authorisations, refunds and interest land in the sheet",
-      "body": "A credit card statement mixes three kinds of rows that a bank statement mostly does not, and a [credit card statement converter](/credit-card-statement-to-excel/) that ignores the difference produces a sheet that does not add up. Here is what each becomes.",
+      "body": "Before using the [credit card statement converter](/credit-card-statement-to-excel/), locate one purchase and one payment you recognize. Read their positions under the headings, including any minus signs. The effect of each amount on the debt matters more than its position on the page.",
       "items": [
         {
-          "title": "Purchases and pending authorisations",
-          "body": "Most card statements list only transactions that have posted; a few print a pending section as well. Posted purchases become ordinary debit rows. If a pending block is printed, those lines are read too and marked in the description, so a tip adjustment or a hotel hold does not silently double the month's spend when the posted version appears on the next statement."
+          "title": "Purchases and authorizations",
+          "body": "Use posted transactions for the period you are checking. If the statement includes pending authorizations in a separate table, inspect the preview for extra lines. A pending amount and its later posted purchase may describe the same event. Check the statement period and printed totals before counting either one."
         },
         {
-          "title": "Refunds and credits",
-          "body": "A refund comes back as a credit row — the same sign convention the statement prints. Store credits, reward redemptions applied as statement credit and reversals all sit in that column, so filtering the credit column gives you every dollar the card gave back in the period."
+          "title": "Refunds and payments",
+          "body": "Look for an entry that reduces the balance owed. In a split layout it should be in Credit. In a supported signed Amount layout it should carry a minus sign in the source. In the preview, check that the amount appears as a positive magnitude under Credit and that Debit is blank."
         },
         {
-          "title": "Interest charges and fees",
-          "body": "Interest, late fees, foreign transaction fees and annual fees print as charges, usually near the balance block rather than among the purchases. They become ordinary debit rows, so your monthly total covers them. If you would rather track them separately, sort the description column once the sheet is open — the descriptions carry the issuer's own wording (\"PURCHASE INTEREST CHARGE\", \"ANNUAL MEMBERSHIP FEE\"), which makes them easy to filter."
+          "title": "Interest and fees",
+          "body": "If a dated fee increases the amount owed, compare its value with the debit shown in the preview. A summary of fees for the period may repeat the same charge. Inspect the original transaction line before adding any summary figures to your working copy."
         }
       ]
     },
     {
       "id": "get-the-pdf",
-      "title": "Getting the PDF statement from Amex, Chase, Citi and other issuers",
-      "body": "Any statement your issuer lets you download as a PDF works, because the requirement is a text layer, not a brand. The path is similar everywhere: log in, open the account, choose Statements or Documents, pick a period, and download the PDF rather than printing it.",
+      "title": "Check the headings in your PDF",
+      "body": "When choosing a credit card statement to Excel workflow, open the PDF and read the actual labels. Two accounts from one issuer can have different layouts. Use a document you can read in full, including all transaction pages and both balance figures.",
       "items": [
         {
-          "title": "Amex",
-          "body": "americanexpress.com → the card account → Statements and activity → choose a statement → Download PDF. Amex prints one line per charge with the merchant, date and amount, and a Payment and credits section you will recognise in the sheet as credit rows."
+          "title": "Balance labels",
+          "body": "Look for Previous balance and New balance with their amounts. The card check needs both printed figures. A current amount in an online account may include later transactions. Compare the worksheet with the closing figure from the same PDF."
         },
         {
-          "title": "Chase",
-          "body": "chase.com → the card → Statements → the month's PDF. Chase prints purchases, payments and a fees and interest block in one table; all three become rows, and the printed new balance drives the check."
+          "title": "Separate movement columns",
+          "body": "Look for Date, Description, Debit and Credit in that order, optionally followed by Balance. Confirm that the column containing purchases increases the amount owed. If the headings on your statement have another meaning, leave the confirmation unchecked."
         },
         {
-          "title": "Citi, Capital One, Discover, Bank of America",
-          "body": "Same shape: account → Statements or Documents → PDF for the period. Bank of America, Capital One and Citi statements all carry a transactions section and a summary block with beginning and ending balance — the two numbers the balance check compares against."
+          "title": "One signed amount",
+          "body": "A second supported heading sequence is Date, Description and Amount, optionally followed by Balance. The signed convention here uses positive amounts for charges and negative amounts for payments and refunds. Confirm it against actual entries. The tool does not switch signs to find a match."
         },
         {
-          "title": "One card account per file",
-          "body": "Convert one statement per file so each result carries its own opening and closing balance for the check. A combined PDF of several cards still converts — rows come out in page order — but the check can only run where the statement itself prints its balances."
+          "title": "One account per statement",
+          "body": "Keep the statement for each account separate. A combined document with several opening or closing balances does not give a single target for this check. An incomplete read cannot establish a period total either. A message explaining that the check is unavailable keeps downloads locked."
         }
       ]
     },
     {
       "id": "after-download",
       "title": "After download: monthly summaries and spend categories",
-      "body": "The workbook the converter produces is one flat table — date, description, debit, credit and, where the statement prints it, balance. To convert a credit card statement pdf to excel and keep working in it, that flat shape is exactly what you want: everything below takes a minute on the sheet you already have.",
+      "body": "After converting a credit card statement to Excel, keep the first copy in statement order. Make a working copy before adding categories or grouping transactions by month. A date copied from the PDF can be text, so compare its calendar interpretation with the original before sorting.",
       "items": [
         {
           "title": "A month at a glance",
-          "body": "Select the whole table and insert a PivotTable. Put Date in rows grouped by month, debit in values summed, and you have spending per month for as many statements as you converted. Drop the same table into a chart for the trend without retyping a figure."
+          "body": "Compare the statement start and end dates with the month you want to analyze. A billing period can cross the calendar boundary. Use the posted date to group the entries, and keep payments separate from purchases when looking at spending."
         },
         {
           "title": "Sorting spend into categories",
-          "body": "Descriptions carry the issuer's own wording, so a handful of keywords covers most of a month: grocery chains, fuel, subscription services, travel. One helper column with a few SEARCH() rules sorts the rows into your own categories; once written, it works on every month's sheet, because the column layout never changes."
+          "body": "Start with a few recurring descriptions and add a category to each matching row in your working copy. Review unmatched items individually. A merchant name may cover more than one type of purchase, so keep a separate note for exceptions."
         },
         {
           "title": "Splitting personal from business",
-          "body": "On a card that mixes both, add a category column with values Personal and Business and tag each row once. Filtering Business gives you the deductible total for the quarter, and the credit column keeps refunds out of the spend figure instead of netting them invisibly."
+          "body": "In your copy, label purchases Personal, Business or Unclassified. Match any refund to the original purchase before calculating a category subtotal. Keep card payments separate so they do not cancel the purchases in your spending report."
         },
         {
           "title": "A year of statements in one sheet",
-          "body": "Convert January to December one file at a time, then paste each month's rows under the last. Because every month comes out with the same columns, the twelve sheets stack into one table without reshaping — and a pivot over that table is your annual spend report."
+          "body": "Keep the dates of each billing period next to its rows. Before joining files, check that the periods cover the dates you need without overlaps. Keep one header row and compare the totals for each period with the corresponding statement."
         }
       ]
     },
     {
       "id": "parsing-issues",
       "title": "Common parsing problems: multi-line descriptions, date formats",
-      "body": "Card statements are laid out for reading, not for parsing, and a [credit card statement to spreadsheet](/credit-card-statement-to-excel/) job runs into a short list of known shapes. All of them are handled, and where one still needs you, it is a cell fix in the preview rather than a re-conversion.",
+      "body": "When you move a [credit card statement to spreadsheet](/credit-card-statement-to-excel/) format, compare the first and last entries on each page with the original. The total can still agree when a merchant name wraps or a date changes format.",
       "items": [
         {
-          "title": "Descriptions that wrap onto two lines",
-          "body": "Long merchant names and card-issuer location lines (\"SQ *COFFEE HOUSE\", then \"SAN FRANCISCO CA\") often print on two physical lines. The converter joins them into the same row, so the description is one cell and the amount stays with its own line — the usual way a manual copy-and-paste splits one purchase into two."
+          "title": "Descriptions that wrap",
+          "body": "A second printed line may belong to the merchant name above it. Compare the reference in the preview with the PDF. A missing location or receipt number can leave the totals unchanged. Use the editable description to correct text you can verify."
         },
         {
-          "title": "Date formats that differ by issuer",
-          "body": "American statements use MM/DD, some issuers print the posting date and the transaction date side by side. The converter reads the statement's own date column into real dates in the sheet, so sorting and month grouping work in Excel without a text-to-columns pass. Where a statement prints both dates, the transaction date is the one carried into the date column."
+          "title": "Dates that can be read two ways",
+          "body": "A short date may be ambiguous when both numbers are twelve or less. Find another transaction in that period with a clear day and compare the two formats. Keep the original date text when checking how a spreadsheet interpreted the file."
         },
         {
-          "title": "Amounts with symbols and thousands separators",
-          "body": "\"$1,234.56\", \"1.234,56\" on a European-issued card, and negative amounts written as -45.00 or 45.00- all parse into numbers, not text — so SUM works the moment the sheet opens."
+          "title": "Amount formats",
+          "body": "Inspect a purchase and a refund before converting a credit card statement to Excel. A space between a currency symbol and its number or a different decimal separator can change how an amount is read. Compare the digits and the assigned column. Leave the confirmation unchecked if the layout is ambiguous."
         },
         {
-          "title": "Sub-total lines and repeated headers",
-          "body": "Statements repeat their column headers on every page and print sub-totals at section ends. Neither becomes a row: headers are dropped, and sub-total lines are excluded so the check adds the real transactions only."
+          "title": "Subtotals and repeated headings",
+          "body": "Compare the first and last dated movement on each page with the preview. A repeated subtotal can look like another amount. If the reader cannot place a line or the report is incomplete, get a clearer source document before relying on the result."
         }
       ]
     },
     {
       "id": "balance-check",
-      "title": "The card statement balance check: opening + movements = closing",
-      "body": "The check is the step a copy-and-paste workflow never has. Before you download, the converter adds up every debit and credit it extracted and compares the movements against the balances the statement prints in its summary block: the period's opening balance plus the movements should equal the closing balance. On a card statement the summary reads payments and credits, purchases and other charges — the converter maps its movements to the same blocks and reports the comparison on screen.",
+      "title": "How the amount owed is checked",
+      "body": "For this card layout, the previous amount owed plus charges less credits must equal the new balance. The checkbox confirms the meaning of the columns. It cannot override a difference. Download stays locked when the direction is unconfirmed, either balance is missing or the figures disagree.",
       "items": [
         {
           "title": "What a match means",
-          "body": "Every charge and every credit on the statement was read exactly once, in the right column. Download with confidence: the workbook's totals already agree with the issuer's own arithmetic."
+          "body": "The movements agree with the opening and closing amounts to the cent. When a running balance is printed, that value also needs to agree. Opposite errors can cancel in a final total, so review individual entries as well. A successful calculation cannot verify spelling, category or posting date."
         },
         {
-          "title": "What a mismatch means",
-          "body": "A row was dropped, doubled or read into the wrong column — most often a wrapped description split across pages. The mismatch shows on screen, not in your ledger, and the preview is right there to fix the cell before you download."
+          "title": "What to review",
+          "body": "Compare the first highlighted movement with the source. Each row needs a single amount under Debit or Credit. If the only warning is a gap in the period total, compare the purchases and payments separately. A gap alone cannot identify the missing line. Correct only what you can verify against the PDF."
         },
         {
-          "title": "Why it works in the browser",
-          "body": "The check runs on the parsed rows against the statement's own numbers — no upload involved. The statement never leaves your device, and the check still catches what an eye misses on a 40-row page. The method is written out on the [methodology](/methodology/) page."
+          "title": "Why the sample looks different",
+          "body": "Try a sample loads a bank account with seven movements. Its salary deposit increases cash. A payment to a card reduces debt. The [methodology](/methodology/) page explains how to review the figures in a statement. For this card page, use the direction printed beside the confirmation."
         }
       ]
     },
     {
       "id": "issuer-columns",
-      "title": "What Visa, Mastercard, Amex and Discover statements look like",
-      "body": "Every issuer lays its statement out differently, and knowing the shape helps you check the sheet against the paper. The converter reads each of these shapes without a per-issuer setting — the table shows what each prints and how it lands in the workbook.",
+      "title": "Compare two supported layouts",
+      "body": "The issuer logo does not establish how the amounts are printed. Check the fields on your statement before you select a credit card statement to Excel layout. In the examples below the balance represents what the cardholder owes.",
       "table": {
-        "head": ["Issuer network", "What the statement prints", "How it lands in Excel"],
+        "head": [
+          "Printed line",
+          "Reading in the preview",
+          "Effect on the amount owed"
+        ],
         "rows": [
-          ["Visa (Chase, BofA, Wells Fargo and others)", "One transactions table with Date, Description, Amount; a separate Payments and credits section; a fees and interest block; a summary with Previous Balance, Payments, Purchases, New Balance.", "One row per transaction, debits and credits in their own columns; the summary numbers feed the balance check."],
-          ["Mastercard (Citi, Capital One and others)", "Post date and transaction date side by side, description, amount; purchases and payments in one column with signs, or in separate columns.", "The transaction date fills the Date column; signed amounts are split into debit and credit so SUM works both ways."],
-          ["American Express", "One line per charge with merchant and amount; Payment and credits section; Adjustments and fees block; New Balance total.", "Charges become debit rows, payments and credits credit rows; wrapped merchant lines join into one cell."],
-          ["Discover", "Purchases with date, description and amount; a payments, credits and adjustments section; Fees charged summary.", "Same split as the rest; fee lines keep the issuer's wording so they filter out of spend totals."]
+          [
+            "Debit 75.00",
+            "75.00 in Debit",
+            "Add 75.00"
+          ],
+          [
+            "Credit 15.00",
+            "15.00 in Credit",
+            "Subtract 15.00"
+          ],
+          [
+            "Signed Amount 75.00",
+            "75.00 in Debit after confirming the sign convention",
+            "Add 75.00"
+          ],
+          [
+            "Signed Amount -100.00",
+            "100.00 in Credit after confirming the sign convention",
+            "Subtract 100.00"
+          ]
         ]
       }
     },
     {
       "id": "three-numbers",
       "title": "Check three numbers before you download",
-      "body": "Hold any conversion to three printed figures: the statement balance (also called new balance), the payments and credits for the period, and the purchases and other charges. Read the three off the summary block, then read what the converter's balance check reports: it sums the extracted rows into exactly those blocks and shows both sides of the comparison on screen. When the two match, the sheet carries every row the issuer charged; when they differ by a line, the preview shows the row to fix before you download. This check is built into the converter — a copy-and-paste workflow has nothing to compare against, which is how a dropped $85 hotel line survives into a ledger for months.",
+      "body": "Use this separate practice example when checking a credit card statement to Excel export. It starts at $1,240.00. Purchases and fees total $817.35 and payments total $600.00. The printed new balance is $1,457.35. This illustration uses the debt convention and differs from the bank sample in the tool.",
       "items": [
         {
-          "title": "Worked example",
-          "body": "Previous balance $1,240.00, payments and credits $600.00, purchases and fees $817.35 → statement balance $1,457.35. If the extracted sheet sums to −$600.00 credits and $792.35 debits, the check reports a $25.00 shortfall and the missing row is a coffee-shop charge split across a page break — fix it in the preview and the equation closes."
+          "title": "Calculate the new balance",
+          "body": "Adding $817.35 to $1,240.00 gives $2,057.35. The $600.00 payment then lowers the balance to $1,457.35. A purchase entered as $792.35 would instead leave $1,432.35. The difference is $25.00. Compare the amount with the actual line before making a correction."
         },
         {
-          "title": "What if your issuer prints no summary?",
-          "body": "A few card statements list transactions without a balance block. The rows still convert, but there is nothing printed to compare against, so the converter says so instead of showing a check that proves nothing — you can still sum the debit and credit columns in Excel yourself."
+          "title": "Check a second set of movements",
+          "body": "In a separate example, start at $600.00, add a $75.00 charge and subtract a $15.00 refund and a $100.00 payment. The new balance is $560.00. Reversing the direction would produce $640.00. Keep the source intact if a file uses the opposite convention. A reversed interpretation changes the total by $80.00."
         }
       ]
     },
     {
       "id": "vs-bank-statement",
-      "title": "How a card statement differs from a bank statement to Excel",
-      "body": "The tools for a [bank statement to Excel](/bank-statement-to-excel/) and a credit card statement handle different layouts, and using the wrong one shows. Three differences matter.",
+      "title": "How to compare the two reports",
+      "body": "The [bank statement to Excel](/bank-statement-to-excel/) guide uses a deposit account. Compare the meaning of a credit in that example with a payment in the card example.",
       "items": [
         {
           "title": "Balance direction",
-          "body": "A bank account's balance is money you have; a card's balance is money you owe — so a card conversion is checked against the period's movements, not line by line."
+          "body": "On the checking account sample a credit increases the cash balance. In the card example a credit reduces the amount owed. The two reports can have the same five headings and still require different arithmetic."
         },
         {
           "title": "Pending authorisations",
-          "body": "Card accounts carry pending charges that have not posted: a fuel pump's $1 hold, a hotel's full-rate authorisation before tips settle. A bank statement's pending lines post within days on the same account; a card's pending line and its posted version can land on two different statements, which is why deduplicating them matters on the card side (see the pending section above)."
+          "body": "Check the status of a transaction before combining entries from two periods. Look for the merchant name, amount and reference. A pending authorization can differ from the settled charge, and counting both can overstate purchases."
         },
         {
           "title": "Payments are not income",
-          "body": "On a bank statement credits are money in; on a card statement the credit column is mostly your own payments coming back against the balance plus refunds. Sum the credit column on a card sheet and you get neither spend nor income — filter by description first if you want refunds alone."
+          "body": "In the second card example, the $15.00 refund and the $100.00 payment add up to $115.00 in Credit. To identify refunds alone, compare each description with the original statement. Adding the entire column would include the payment."
         }
       ]
     },
     {
       "id": "when-it-fails",
       "title": "When a card statement will not convert, and the fix",
-      "body": "Two failures account for nearly every statement this converter refuses, and both are fixed at the source, not in the tool.",
+      "body": "Check whether you can select the transaction text. Then inspect the heading sequence, the printed balance labels and the number of pages read. A readable PDF can still have a layout the card check cannot verify.",
       "items": [
         {
           "title": "A scanned or photographed statement (no text layer)",
-          "body": "If dragging the PDF in reports no text layer, the file is a picture of paper. OCR would guess at every amount, and a balance check built on guesses proves nothing, so the converter reads only the characters the issuer printed into the PDF. The fix: go back to the issuer's website, open Statements, and download the PDF they generate rather than scanning the mailed paper — every major issuer offers it."
+          "body": "Try selecting a date and the amount beside it in a PDF viewer. A picture can show both without supplying readable text. If selection fails, ask the issuer for a statement with selectable transaction text and verify that you can read each page."
         },
         {
           "title": "A password-protected statement PDF",
-          "body": "Some issuers encrypt statements with a password (often your date of birth or customer ID). Because the file is parsed entirely in your browser and never uploaded, the converter cannot ask a server for the password. The fix: open the PDF once in a local reader, use Print → Save as PDF, and drop the re-saved copy in — it keeps every character of the text layer and drops the encryption."
+          "body": "Use a file you are authorized to open that does not require a password prompt. If only a locked copy is available, ask the issuer which supported export options it offers. Keep the protected copy intact."
         },
         {
-          "title": "Everything else",
-          "body": "Multi-line descriptions, two date columns, currency symbols and repeated headers are parsed shapes, not failures — they are covered in the parsing problems section above and land as ordinary rows."
+          "title": "A layout that needs review",
+          "body": "If a document puts all movements under another heading, omits a balance or uses an opposite sign convention, leave the check unconfirmed. The card reader cannot establish that the totals agree for that layout."
         }
       ]
     },
     {
       "id": "issuers",
-      "title": "Issuers this covers",
-      "body": "Amex, Chase cards, Citi, Capital One, Bank of America, Discover and other issuers that generate downloadable PDF statements — the text layer is what matters, not the issuer. Issuer-specific pages live under [supported banks](/supported-banks/)."
+      "title": "Check your own statement layout",
+      "body": "Consult [supported banks](/supported-banks/) for the wider set of guides. Before converting a credit card statement to Excel, inspect the table in your own file. The controls on this page depend on the column labels and balance convention, even when another statement from the same issuer worked."
     },
     {
       "id": "who-uses",
@@ -213,31 +233,31 @@
   "faq": [
     {
       "question": "Can I import the result into QuickBooks?",
-      "answer": "Yes — download CSV instead of XLSX and use QBO's file upload; the steps are on the [QuickBooks import guide](/bank-statement-to-quickbooks/)."
+      "answer": "After review, keep the five-column CSV as a reference. Prepare a separate file in the layout required by the destination. The [QuickBooks import guide](/bank-statement-to-quickbooks/) explains the distinction."
     },
     {
       "question": "Does it read scanned card statements?",
-      "answer": "No — only text-layer PDFs. Statements downloaded from the issuer's site work; photographed or scanned paper does not."
+      "answer": "The reader needs selectable transaction text, recognized headings and both printed balances. A scanned image alone cannot supply those fields."
     },
     {
       "question": "Why won't a photographed statement read?",
-      "answer": "A photo or a scan of paper has no text layer: to a parser it is one image, and reading the characters back out of it (OCR) both guesses and can guess wrong. This converter reads the text the issuer already printed into the PDF, so every amount it extracts is the amount on the statement — and the balance check can hold it to that. Download the PDF from the issuer's site instead of photographing the paper; if your issuer offers only paper, ask them for the online version, which every major issuer provides."
+      "answer": "A photo stores the transaction as an image. This reader needs text that it can place under the column headings. Ask for a text PDF and compare the amounts in the preview with the original."
     },
     {
       "question": "Is a credit card statement handled differently from a bank statement?",
-      "answer": "Only in the balance block. Cards print a new balance per period rather than a running balance per line, so the check compares movements against the period's payments, purchases and closing balance; where an issuer does print a running balance, it is carried into the balance column like a bank statement's. Everything else — rows, columns, the download — works the same."
+      "answer": "Yes. This card check uses the amount owed. Charges increase it, and payments and refunds reduce it. Confirm the column direction against your statement before downloading."
     },
     {
       "question": "My card PDF opens with a password. What do I put in?",
-      "answer": "Most issuers protect the download with your date of birth, the last digits of your card or a statement PIN. Open the PDF once, remove the protection (in Acrobat: File → Properties → Security → No Security; in Preview or a browser print-to-PDF it is gone), save an unprotected copy and upload that copy. The converter itself does not ask for a password."
+      "answer": "Use a statement you are authorized to access and that can be opened without a password prompt. The reader does not ask for your banking password."
     },
     {
       "question": "Why do pending transactions make my month total look wrong?",
-      "answer": "A charge that is authorised but not yet posted appears on one statement's transactions and posts on the next period's, so adding both months double-counts it. Filter the Date column by the statement period and drop rows marked pending before you sum; posted rows only appear once."
+      "answer": "An authorization and a settled charge can describe one purchase. Check the status and reference for each entry before combining periods. Keep the original rows for comparison."
     },
     {
       "question": "How do I sum the result by month or category?",
-      "answer": "In the downloaded spreadsheet select the data and use Insert → PivotTable: put Date (grouped by month) or Category in rows and Amount in values. For a quick filter, turn the header row into a table (Ctrl+T) and use the category dropdown; the debit and credit columns stay separate, so sums never mix directions."
+      "answer": "Use a working copy and keep Debit and Credit separate. Add categories as a new column and check dates against the PDF before grouping them by calendar month."
     }
   ]
 }

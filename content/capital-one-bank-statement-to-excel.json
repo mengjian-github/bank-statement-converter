@@ -12,33 +12,117 @@
     },
     {
       "id": "converter",
-      "title": "Direct conversion, preset for Excel",
-      "body": "The converter on this page is preset to the .xlsx export, so a capital one bank statement to excel run is three steps: drop the PDF, check the rows, download the workbook. It reads the text layer in your browser — the file is never uploaded — parses the transaction rows into typed columns, lets you edit any cell before export, runs the opening and closing balance check, and exports the Excel file. What happens to your data is on the [privacy](/privacy/) page."
+      "title": "From a PDF to a worksheet",
+      "body": "To convert a Capital One statement to Excel, select the PDF and wait for the transaction preview. Check the original page beside it. You can download the workbook for formulas or a CSV to read the individual fields in a text editor. See [privacy](/privacy/) for information about local processing.",
+      "items": [
+        {
+          "title": "Choose the statement period",
+          "body": "Start with the dates on the first page. A file downloaded this month may cover transactions from the previous month. Give the worksheet a name based on the period printed in the PDF so you can find it later. When you have two files for the same account, look at the date range in each before combining their rows."
+        },
+        {
+          "title": "Check that the text is readable",
+          "body": "Try selecting a payee and an amount with the cursor. If you can select the whole page only as an image, look for an original PDF with selectable text. If you can select the individual amounts, compare one transaction near the top of the preview and one near the bottom. Those two checks help you spot a missing page or a repeated statement heading."
+        },
+        {
+          "title": "Keep the source file separate",
+          "body": "When moving a Capital One statement to Excel, keep a copy of the downloaded workbook in its original order. In a second copy, add an extra column for your own notes. If you have to check a transfer later, the original row and the PDF should still be easy to match even after you have sorted your working copy."
+        }
+      ]
     },
     {
       "id": "field-order",
       "title": "The field order in a 360 account's transaction area",
-      "body": "A 360 Checking or savings statement prints its transaction area in a fixed order: **date, description, amount, running balance**, with deposits and withdrawals sharing one amount column and the sign carried by the figure. The summary block above it — beginning balance, deposits, withdrawals, ending balance — is not transaction data, and neither are the per-page totals. To convert a capital one statement to excel cleanly, every figure still has to land in its own column as a number, so this converter emits **date, description, debit, credit, balance**: it reads the amount's sign and splits the column into debit and credit, while keeping the printed running balance in its own column. Deposits and withdrawals then sum separately in Excel, and nothing arrives as text that Excel refuses to add."
+      "body": "A checking or savings statement can show a single signed amount or use separate columns for money in and money out. Inspect the headings on your own statement. With the five exported columns in front of you, locate one deposit and one withdrawal. Each amount should occupy the appropriate movement column. Check the figure printed after each movement against the running balance in the last column when a balance is present.",
+      "items": [
+        {
+          "title": "Date and description",
+          "body": "Column A keeps the date text. Column B holds the description. A transaction reference can contain a second date, particularly when a purchase was made on a different day from the posting. Use the date at the start of the transaction to find the row. Keep the reference intact so the merchant detail can still be checked against the original PDF."
+        },
+        {
+          "title": "Debit and credit",
+          "body": "The two movement columns are C and D. To check the direction of a payment, compare the balance immediately before the row with the one after it. On a checking account, a drop in the balance should correspond to a debit. When several purchases share one daily balance, compare their combined movement with the daily change before deciding that an individual amount is wrong."
+        },
+        {
+          "title": "Running balance",
+          "body": "Column E is a sequence of balances. Adding those figures together would repeatedly count money that remained in the account between payments. To check a Capital One statement to Excel conversion, sum only the transactions in C and D. Compare the last figure in E with the closing balance on the statement."
+        }
+      ]
     },
     {
       "id": "continuation-lines",
       "title": "Checking continuation lines and the amount column",
-      "body": "Two habits of the layout account for nearly every bad row in a capital one pdf to excel transfer. **Wrapped descriptions**: long merchant names and card prefixes print on a second indented line, so a plain extraction reads the continuation as its own row and the amount drifts to the wrong line — a row whose amount column is empty is the tell. **Per-page totals**: multi-page statements repeat a header and a \"total deposits / total withdrawals\" line at every page turn, and those totals must not land in the table as transactions or every downstream sum doubles. This converter merges continuation lines upward and drops the repeated headers and page totals itself; the way to check it by hand is to scan each page's worth of rows for a row with no amount, and to compare the column sums against the statement's printed totals."
+      "body": "A long transfer description may continue beneath its first line. Check the transaction on either side of the wrap. If a reference appears as a separate row, read the date and amount from the PDF before deciding where the text belongs. Pay particular attention to the first transaction after a page break. An account heading, a carried balance or a subtotal can appear above the next dated movement.",
+      "items": [
+        {
+          "title": "Distinguish an amount from a reference",
+          "body": "Read the text from left to right on the PDF. A number printed next to a payee may identify a transfer, while the actual debit appears on the far right. Match the amount against the change in the balance. Keep the reference as text, especially when it starts with zeroes."
+        },
+        {
+          "title": "Check two transfers with the same name",
+          "body": "A recurring transfer can produce two lines with identical descriptions. Compare the dates, confirmation details and balances before treating either line as a duplicate. Filtering by the description is useful for locating both. Clear the filter to see what happened in between and to restore the context for each balance."
+        },
+        {
+          "title": "Locate the first mismatch",
+          "body": "If the balances agree through the end of one page and differ on the next, look at the bottom of the earlier page again. A description that wraps near the footer may belong to the last movement. Compare the last two dates on that page with the first two on the next. Check for a missing line before changing any amounts."
+        }
+      ]
     },
     {
       "id": "personal-business-files",
       "title": "Organizing personal and business account files",
-      "body": "A Capital One relationship usually produces more than one PDF — a personal 360 account, maybe a second card, and a small-business checking account on the business side. Convert each statement as its **own file** rather than stacking them: the balance check runs per statement, so each file reconciles alone and a mismatch points at the account it came from. Keep one sheet per account and month when the workbooks are combined, and name the files with the account and period before they go into the bookkeeping folder. Do not append rows from two accounts into one table — the running balance column then alternates between accounts and every SUM over it is wrong."
+      "body": "A Capital One relationship usually produces more than one PDF — a personal 360 account, maybe a second card, and a small-business checking account on the business side. Convert each statement as its **own file** rather than stacking them: the balance check runs per statement, so each file reconciles alone and a mismatch points at the account it came from. Keep one sheet per account and month when the workbooks are combined, and name the files with the account and period before they go into the bookkeeping folder. Do not append rows from two accounts into one table — the running balance column then alternates between accounts and every SUM over it is wrong.",
+      "items": [
+        {
+          "title": "Handle money moving between accounts",
+          "body": "When you convert a second Capital One statement to Excel, decide whether it belongs to the same account or a different one. A transfer out of checking and into savings appears from two perspectives. Keep the withdrawal with the checking account and the deposit with savings. Check each account independently against its own opening and closing figures."
+        },
+        {
+          "title": "Keep a period index",
+          "body": "In a separate worksheet, record the PDF file name, period, account nickname and number of transaction rows. A workbook with the same month in its name may be a revised export of a file you already have. Compare the first and last dates and the row counts before appending it to a yearly sheet."
+        },
+        {
+          "title": "Find a revised statement",
+          "body": "If two PDFs cover the same dates, compare the account name, transaction count and printed closing figure. Next look for a reference that appears in one list only. A downloaded copy and a later correction can share most of their rows. Keep them in separate files while you identify which copy you intend to use."
+        }
+      ]
     },
     {
       "id": "fix-after-balance-check",
       "title": "Correcting cell by cell after the balance check",
-      "body": "Before download, the converter adds up the movements it extracted and compares them with the statement's figures: opening balance plus deposits minus withdrawals should equal the closing balance, to the cent. If a row was dropped or misread, the mismatch is flagged on screen — that is the moment to work through the sheet cell by cell, starting at the page where the running balance first breaks. Fixing the one wrong cell, not deleting rows to force the totals, is what makes a capital one bank statement to excel file you can reconcile against later: the closing balance of one month is the opening balance of the next, so a year of statements verifies itself in sequence. The method is written out on the [methodology](/methodology/) page."
+      "body": "Use the printed opening balance, add deposits and subtract withdrawals. Compare the answer with the closing amount. If these agree, check individual rows as well. A pair of errors of the same size on opposite sides can leave the closing amount unchanged. See the [methodology](/methodology/) page for how the check works.",
+      "items": [
+        {
+          "title": "Practise with a known file",
+          "body": "Before exporting your own Capital One statement to Excel, choose Try a sample. The demonstration uses a separate example account. You can download the sample CSV directly. It contains seven transactions plus a header. The first transaction is a salary deposit of 2,400.00. Its balance is 3,650.00, which puts the opening amount at 1,250.00."
+        },
+        {
+          "title": "Rebuild the total",
+          "body": "In a worksheet made from that sample, the movements occupy rows 2 through 8. Enter =SUM(C2:C8) in a spare cell. It should show 1,851.20 in debits. Use =SUM(D2:D8) for credits and check for 3,660.00. The opening amount plus credits less debits gives 3,058.80. Compare that figure with the balance on the transfer dated 26 Jun 2026."
+        },
+        {
+          "title": "Use one row as a second check",
+          "body": "Find the grocery purchase on June 3. The balance goes from 3,650.00 to 3,563.60 after an 86.40 debit. The rent payment then takes 1,150.00 from the account. You should see 2,413.60 next to Rent payment. If the figures differ, look at the first changed line and inspect the value under each heading."
+        },
+        {
+          "title": "Review before sharing",
+          "body": "Before handing over the worksheet, remove any personal notes that the recipient does not need. Confirm that you are sharing the correct period and account. If you corrected a transaction in the preview, save a new download and compare the edited field. The earlier copy on your computer remains unchanged."
+        }
+      ]
     },
     {
       "id": "faq-block",
       "title": "Common questions about Capital One files",
-      "body": "**Does it read scanned Capital One statements?** No — the converter needs a text layer. Statements downloaded from capitalone.com have one; photographed or scanned paper does not, and the converter says so rather than guessing. **What about password-protected PDFs?** Capital One statement downloads are not encrypted; an encrypted file cannot be parsed in the browser without its password, so export an unprotected copy from the bank's site first. **Do card statements convert too?** Yes — they carry an account summary instead of a per-row balance, and the check runs from previous balance plus movements equals new balance; the [credit card statement to Excel](/credit-card-statement-to-excel/) page covers that shape."
+      "body": "**Can I use a scan?** The reader needs selectable transaction text. If your PDF contains only photographs, look for an original statement with a text layer. **Can I open an encrypted file?** Use a copy you are authorized to open and that the reader can access without a password prompt. **What changes for a card account?** A card statement can show an amount owed rather than cash held. Review its summary separately. The [credit card statement to Excel](/credit-card-statement-to-excel/) page covers that layout.",
+      "items": [
+        {
+          "title": "Why does a date change when I open the CSV?",
+          "body": "A spreadsheet can interpret a short date according to the computer’s regional settings. Reopen the CSV in a text editor to see what was actually saved. If the text matches the PDF, import the date column as text. Use a separate column for any calendar values you need to sort."
+        },
+        {
+          "title": "Why is a small deposit hard to find?",
+          "body": "Check whether a filter is hiding credits or showing only one merchant. Clear the filter and search for the amount in the credit column. If the statement shows interest in a summary, find the dated entry that corresponds to it before counting it as a movement. Including both the total and the individual entry can double the amount."
+        }
+      ]
     },
     {
       "id": "start",

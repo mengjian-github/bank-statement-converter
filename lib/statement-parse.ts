@@ -55,7 +55,7 @@ export type ParseResult = {
   unread: string[];
   opening: number | null;
   closing: number | null;
-  /** true when opening − debits + credits equals closing (±0.05). */
+  /** true when opening − debits + credits equals closing to the cent. */
   agree: boolean | null;
   /** closing − (opening − debits + credits), when both balances are known. */
   diff: number | null;
@@ -122,7 +122,7 @@ export function findBadRows(rows: Row[], opening: number | null, agree: boolean 
     if (r.balance !== null) {
       if (prev !== null) {
         const expected = round2(prev + (r.credit ?? 0) - (r.debit ?? 0));
-        if (Math.abs(r.balance - expected) > 0.05) bad.push(i);
+        if (round2(r.balance - expected) !== 0) bad.push(i);
       }
       prev = r.balance;
     }
@@ -136,7 +136,7 @@ export function findBadRows(rows: Row[], opening: number | null, agree: boolean 
 }
 
 /** Turn a page's lines (several pages of lines, in order) into rows and the check. */
-export function parseStatement(lines: Line[]): ParseResult {
+export function parseStatement(lines: Line[], printedOnly = false): ParseResult {
   const rows: Row[] = [];
   const unread: string[] = [];
   let opening: number | null = null;
@@ -145,6 +145,8 @@ export function parseStatement(lines: Line[]): ParseResult {
   // Column layout: when the statement prints separate Debit and Credit
   // columns, the column a figure sits in decides its sign — never the sign
   // printed on the number (a debit of $25.00 is positive in the Debit column).
+  const amountHeader = printedOnly && lines.find(l => /^date description amount(?: balance)?$/i.test(l.text));
+  const hasBalance = amountHeader && /\bbalance$/i.test(amountHeader.text);
   let cols: Cols | null = null;
   for (const line of lines) {
     const h = headerColumns(line);
@@ -213,7 +215,23 @@ export function parseStatement(lines: Line[]): ParseResult {
       continue;
     }
 
-    if (cols) {
+    if (printedOnly && !cols && dateMatch) {
+      // Only the card route calls this path. The owner confirms the sign convention in the preview.
+      const figures = [...text.slice(dateMatch[0].length).matchAll(MONEY_RE)];
+      if (amountHeader && figures.length === (hasBalance ? 2 : 1)) {
+        const amount = moneyValue(figures[0][0]);
+        rows.push({
+          date: dateMatch[0],
+          description: text.slice(dateMatch[0].length, dateMatch[0].length + (figures[0].index ?? 0)).trim(),
+          debit: amount > 0 ? amount : null,
+          credit: amount < 0 ? -amount : null,
+          balance: hasBalance ? moneyValue(figures[1][0]) : null,
+          ok: true,
+        });
+        continue;
+      }
+    }
+    if (cols || printedOnly) {
       // A money-bearing line this layout cannot place (no date, wrapped text).
       unread.push(text);
       continue;
@@ -283,6 +301,9 @@ export function parseStatement(lines: Line[]): ParseResult {
     });
   }
 
+  // The card page requires actual columns and both printed totals before review.
+  if (printedOnly) return { rows, unread, opening, closing, agree: null, diff: null, badRows: [] };
+
   // Rows whose movement was only implied: recover it from the balance series.
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -307,12 +328,17 @@ export function parseStatement(lines: Line[]): ParseResult {
     closing = rows[rows.length - 1].balance;
   }
 
+  return { rows, unread, opening, closing, ...reconcileBalances(rows, opening, closing) };
+}
+
+/** Keep initial parsing and edits on the same cent-level check. */
+export function reconcileBalances(rows: Row[], opening: number | null, closing: number | null) {
   let agree: boolean | null = null;
   let diff: number | null = null;
   if (opening !== null && closing !== null) {
     const movements = rows.reduce((sum, r) => sum + (r.credit ?? 0) - (r.debit ?? 0), 0);
     diff = round2(closing - (opening + movements));
-    agree = Math.abs(diff) <= 0.05;
+    agree = diff === 0;
   } else {
     // Reconcile row by row: each printed balance must follow the one above.
     let ok = true;
@@ -322,7 +348,7 @@ export function parseStatement(lines: Line[]): ParseResult {
       if (prev !== null) {
         const delta = round2(r.balance - prev);
         const move = round2((r.credit ?? 0) - (r.debit ?? 0));
-        if (Math.abs(delta - move) > 0.05) ok = false;
+        if (delta !== move) ok = false;
       }
       prev = r.balance;
     }
@@ -330,7 +356,7 @@ export function parseStatement(lines: Line[]): ParseResult {
   }
 
   const badRows = findBadRows(rows, opening, agree);
-  return { rows, unread, opening, closing, agree, diff, badRows };
+  return { agree: badRows.length ? false : agree, diff, badRows };
 }
 
 export function formatMoney(n: number): string {

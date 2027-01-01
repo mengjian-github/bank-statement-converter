@@ -18,23 +18,51 @@
   "sections": [
     {
       "id": "converter",
-      "title": "The converter, preset for Excel",
-      "body": "The tool below is preset for XLSX. Drop a text-layer bank statement PDF, review and correct the rows, then download the workbook. Parsing stays in your browser; the statement is not uploaded to a server. Data handling is explained on the [privacy](/privacy/) page."
+      "title": "From the PDF to the workbook",
+      "body": "To convert a bank statement to Excel, click **Convert to Excel** and open the file picker. Select a PDF with selectable transaction text. The reader starts automatically. Compare the extracted rows with the PDF, correct any misread cells and choose **Download Excel (.xlsx)** when the checks agree. Try a sample lets you explore the preview first. See [privacy](/privacy/) for details on data handling."
     },
     {
       "id": "columns",
       "title": "What the workbook contains",
-      "body": "Each transaction becomes one row with five columns: the transaction date, the description as printed, the debit amount, the credit amount, and the running balance. Dates and amounts come out typed as real dates and numbers, so sorting and formulas work the moment the file opens."
+      "body": "When you export a bank statement to Excel, the first row lists five headings. Date and Description contain text. Debit, Credit and Balance hold numeric values where the statement has an amount. Each following row represents a movement. Keep a copy of the original download in print order so you can trace a value back to the PDF.",
+      "items": [
+        {
+          "title": "A and B hold the details you read",
+          "body": "A date such as 06/01/2026 can look exactly like a date you typed into a spreadsheet. In this workbook it is a string. The description beside it can contain accents, commas and quotation marks. Search for a distinctive reference from the PDF in column B and read the date in the same row before deciding which transaction you found."
+        },
+        {
+          "title": "C and D tell you the direction",
+          "body": "A purchase of 75.40 puts a number in C and leaves D blank. A refund of 15.40 leaves C blank and puts the number in D. If the sheet shows 75.4, two decimal places will display the trailing zero. Keep the unused cell empty so you can distinguish it from an amount of zero."
+        },
+        {
+          "title": "E records the balance after the movement",
+          "body": "Each value in E comes from the preview. It is a stored number. If you change an amount in a downloaded workbook, the balance beside it stays as exported. To compare the printed balance with a calculation, use a separate column in a working copy. That keeps both figures visible when they differ."
+        }
+      ]
     },
     {
       "id": "balance-check",
       "title": "The balance check before download",
-      "body": "Before you download, the converter adds up the movements it extracted and compares them with the opening and closing balances printed on the statement. If opening balance plus movements equals the closing balance, the check passes; if a row was dropped or misread, the mismatch is flagged on screen so you can fix it before the workbook leaves the page. Most converters hide reconciliation behind a paid tier — here it is on the first screen, free."
+      "body": "Consider a two-page practice statement with an opening balance of 1,200.00. Supply Store takes 75.40, a refund adds 15.40 and Transport takes 40.00. The closing figure is 1,100.00. This three-row file gives you a short way to investigate the message that can appear above the download buttons.",
+      "items": [
+        {
+          "title": "Start with the last matching line",
+          "body": "After Supply Store the running balance is 1,124.60. The refund should bring it to 1,140.00. If the credit is entered as 19.40, the expected balance becomes 1,144.00. The preview flags row two and reports a gap of −4.00 for the statement. In this state clicking Download Excel does not produce a new workbook."
+        },
+        {
+          "title": "Check the printed credit",
+          "body": "Go back to the refund line in the PDF. For this example, restore 15.40 in Credit and leave the printed 1,140.00 in Balance. The final debit of 40.00 now leads to 1,100.00 and the download works again. Check the new file in row three of the worksheet because row one contains the headings."
+        },
+        {
+          "title": "Inspect any skipped text separately",
+          "body": "The same PDF raised a warning about one line that could not be read into columns. That warning can remain even when the figures agree. Find the unrecognised line in the original and check for a missing movement or a continuation of a description. The arithmetic cannot tell you whether a merchant reference is complete."
+        }
+      ]
     },
     {
       "id": "checked-example",
-      "title": "A complete checked example",
-      "body": "This complete sample statement covers 01–30 Jun 2026 and keeps every transaction in print order. It opens at 100.00, receives 1,500.05 in credits, records 729.64 in debits, and closes at 870.41. The check is **100.00 + 1,500.05 − 729.64 = 870.41**, which matches the printed closing balance. The opening and closing lines are shown around the six transaction rows here so the whole check can be followed; the workbook contains the transaction rows.",
+      "title": "A six-transaction example for a worksheet",
+      "body": "This June illustration has six transactions. Try a sample in the tool opens a different file with seven. Here the opening and closing lines frame the table so you can follow the arithmetic. In a workbook with the six movements below, the first transaction would be on row two and the final one on row seven. Credits total 1,500.05 and debits total 729.64. Starting with 100.00 leaves 870.41 at the end of the month.",
       "table": {
         "head": [
           "Date",
@@ -101,68 +129,106 @@
             "870.41"
           ]
         ]
-      }
+      },
+      "items": [
+        {
+          "title": "Sum just the movements",
+          "body": "In a blank area of a working copy, enter **=SUM(C2:C7)** for the debits across six rows and **=SUM(D2:D7)** for the credits across those same rows. There are four populated debit cells and two populated credit cells. The five-cent refund on 20 June is easy to miss when a sheet displays whole numbers. Increase the decimal places to check it."
+        },
+        {
+          "title": "Trace the balance one row at a time",
+          "body": "For the first row use the opening figure in your calculation. The grocer leaves 54.70. For the next row enter **=E2+D3-C3** in F3. Adding the salary brings the expected balance to 1,554.70. Compare F3 with E3, then copy the formula down through F7. Keep the original order while comparing adjacent rows."
+        }
+      ]
     },
     {
       "id": "multi-page",
       "title": "Multi-page statements",
-      "body": "The PDF page count is the page count used. Transactions are extracted in print order across pages, so a statement that runs over several pages produces one continuous row sequence in the XLSX file. Page furniture is stripped: a bank's running header, the 'Page 3 of 9' line and the footer are not transactions and do not become rows. The balance check runs over the whole statement, not per page — the opening balance on page 1 is checked against the closing balance on the last page. A multi-page statement where one page is a scan and the rest have text will show a text-layer problem for that page; such mixed files are not supported. Statements with 20 or more pages take longer to parse: the progress bar tracks pages read, and the rows appear once the whole file is processed. There is no hard page cap on the tool itself — the page allowance of your plan applies (free allowance on the [pricing](/pricing/) page)."
+      "body": "When converting a multi-page bank statement to Excel, keep the pages in their original order. Look near the bottom of the first page for the last dated movement and its ending balance. Then find the next movement on the following page. A repeated opening line may carry the previous figure forward. Counting it as another deposit would inflate every balance that follows.",
+      "items": [
+        {
+          "title": "Check where a page turns",
+          "body": "Say the first page ends with Supply Store and the next begins with the refund. Look for 1,124.60 in the balance column, then check that the next movement adds 15.40. If you find the merchant name on page one and a reference on page two, compare both fragments with the description in the preview."
+        },
+        {
+          "title": "Test more than the page header",
+          "body": "Try selecting one description and one amount on each page. A scanned insert can appear between two pages containing readable text. Compare the count of movements on each page with the rows in the preview. The first and last dates alone cannot reveal an omitted middle page."
+        },
+        {
+          "title": "Separate overlapping periods",
+          "body": "Keep each statement in a separate file until you have checked its boundaries. If a second PDF includes some of the same dates, compare descriptions, amounts and the running balance around each overlap. Two purchases from the same store on the same day can be different transactions."
+        }
+      ]
     },
     {
       "id": "in-excel",
-      "title": "Working with the XLSX in Excel",
-      "body": "Open the downloaded workbook straight in Excel — no import step. Filter the transaction column by date to isolate a statement month, search the description column for a payee, or apply your bookkeeping template's number formats. Because the columns are already typed, pivot tables and SUM formulas over debits and credits work without cleanup."
+      "title": "How to check a date before sorting",
+      "body": "After you transfer a bank statement to Excel, save a working copy and number the rows before sorting. Include that position in every sort so that you can restore the statement order. A useful first check is to search for a transaction whose date has two possible readings.",
+      "items": [
+        {
+          "title": "Try an ambiguous date",
+          "body": "In a practice preview we changed the second date to 01/02/2026 and saved the workbook. Cell A3 contained exactly those ten characters. The arithmetic still agreed. A balance check has no way to distinguish 1 February from 2 January because both readings leave the credit unchanged."
+        },
+        {
+          "title": "Find a reliable date clue",
+          "body": "Compare the statement period and a printed date with a day greater than twelve. A value of 26/06/2026, for example, puts the day first. Keep column A intact and put any converted dates in a new column. If the PDF uses more than one convention, check the affected rows individually before applying a rule to the whole sheet."
+        },
+        {
+          "title": "Compare text with a calendar sort",
+          "body": "A text sort puts 01/02/2026 before 31/01/2026. In a day-first statement the January movement should come first. Once you have verified the date order, sort the complete table by your converted dates and use the original positions to break ties. Return to print order before checking a running balance."
+        }
+      ]
     },
     {
       "id": "excel-fixes",
-      "title": "Excel fixes, before you download",
-      "body": "The editable preview is where you resolve statement-specific problems before they reach the workbook. These fixes keep the export useful for sorting, filtering and reconciliation:",
+      "title": "Four problems to check before sharing a workbook",
+      "body": "Use the location of the first difference to decide where to correct a problem. If the PDF and preview already disagree, start with the preview. If the download only looks different after you have edited a copy, open the original workbook alongside it.",
       "steps": [
         {
-          "title": "Numbers stored as text",
-          "body": "If a cell shows a green triangle or a column will not sum, the value is text rather than a number. Select the column in Excel and choose Convert to Number. This exporter writes amount cells as numbers, so this should not occur in a downloaded file; it is common after a copy-and-paste from another source."
+          "title": "An amount seems to be missing",
+          "body": "Look across both movement columns. In the practice file the refund appears in D3 and C3 is empty. A sum over column C alone counts purchases and leaves the refund out. Check the range before entering the amount a second time."
         },
         {
-          "title": "Dates Excel will not sort",
-          "body": "Excel shows dates that it could not parse as left-aligned text. Use Data → Text to Columns → Finish, or DATEVALUE, to convert them. Dates from this tool are written as real date cells, so year-first and month-first sorts behave as expected."
+          "title": "A description lost its reference",
+          "body": "Compare the whole label with the PDF. Correct the existing description cell in the preview and download again. A useful practice label includes a comma, quotation marks around a word and an accented letter. Those characters should remain together in one cell in column B."
         },
         {
-          "title": "Money values",
-          "body": "1,284.59 must stay a number, not the text '$1,284.59'. The preview strips currency symbols and thousands separators, places a negative amount in Debit or Credit rather than relying on a symbol, and exports a numeric cell. A balance can still be negative when the statement prints it that way."
+          "title": "A balance jumps on one line",
+          "body": "Check the previous balance and the movement on this line before changing anything. If the following line also fails, compare the printed balance between the two movements. One incorrect middle balance can make both adjacent checks fail even when the final amount is right."
         },
         {
-          "title": "Wrong, missing or deleted rows",
-          "body": "Edit any cell directly in the preview, add a missing line, or delete a line that is not a transaction. The check must reconcile to the printed closing balance before you rely on the XLSX."
+          "title": "A transaction is absent or repeated",
+          "body": "You can change the cells on the existing rows. There is no insert or delete control in this preview. Check that you selected the complete PDF and that the transaction table contains selectable text. If the row count is still wrong, set the export aside for a separate review."
         }
       ]
     },
     {
       "id": "csv-or-excel",
       "title": "When CSV is the better export",
-      "body": "Pick Excel when you will work with the data inside Excel itself — formatting, formulas, reconciliation sheets. Pick CSV when the destination is elsewhere: a plain file for accounting-software imports or scripts. If that is your job, the same converter preset for CSV lives at the [CSV converter](/bank-statement-to-csv/)."
+      "body": "If you are moving a bank statement to Excel for filtering or formulas, choose XLSX to keep the amounts in numeric cells. If the destination requests a specific separator or text encoding, the [CSV converter](/bank-statement-to-csv/) guide explains the choices below the same preview. Keep the five headings when comparing the two formats so you can spot a shifted amount."
     },
     {
       "id": "who-uses",
-      "title": "Who converts statements to Excel",
-      "body": "Bookkeepers closing the month for several clients, small-business owners reconciling their own accounts, and freelancers whose tax preparation means turning a stack of statement PDFs into one sortable sheet — all of them want the statement as a table without retyping a single row. The layout rules differ by bank, so the per-bank guides go deeper: [chase bank statement to excel](/chase-bank-statement-to-excel/) covers the Chase statement's own column layout. Card statements read a little differently — payments and refunds arrive as credits — and the [credit card statement to excel](/credit-card-statement-to-excel/) converter is set up for exactly that layout."
+      "title": "Compare the layout with the original statement",
+      "body": "The layout of the table matters more than the name on the cover. Find the headings that describe the transaction date, the amount and the running balance. Compare the [chase bank statement to excel](/chase-bank-statement-to-excel/) example with your own PDF. For a card statement, use the [credit card statement to excel](/credit-card-statement-to-excel/) guide and check where the issuer places payments and refunds. Trace one of each through the preview before relying on the column labels."
     },
     {
       "id": "to-quickbooks",
-      "title": "The same rows in QuickBooks",
-      "body": "The converter keeps the debit and credit columns side by side, which is the layout a QuickBooks import maps one field at a time. The [bank statement to QBO](/bank-statement-to-quickbooks/) guide takes these rows the rest of the way: how the printed columns map to the import fields, and what the preview rows should show before you load them. The same export set up for QuickBooks Online has its own guide: [bank statement to quickbooks](/bank-statement-to-quickbooks/), step by step."
+      "title": "When a destination requests another format",
+      "body": "Keep the five-column workbook for checking amounts and look at the file layout requested by the destination. A template may combine the two movement fields or omit Balance. Compare the [bank statement to QBO](/bank-statement-to-quickbooks/) guide and the [bank statement to quickbooks](/bank-statement-to-quickbooks/) steps before preparing another file. The Excel button saves an XLSX workbook."
     },
     {
       "id": "limits",
-      "title": "What the converter reads — and what it doesn't",
-      "body": "The converter parses PDFs with a text layer — the kind your bank generates for download. Scanned paper statements and photos have no selectable text and are not read here.",
+      "title": "When the reader or the download stops",
+      "body": "Before converting a bank statement to Excel, select a transaction in the source PDF and copy it into a blank text field to check that the amount is readable. A photograph inside a PDF may show every number clearly while producing no rows. For layout examples, follow the links in the questions below.",
       "items": [
         {
-          "title": "Multi-page statements",
-          "body": "A statement running over several pages converts in one pass: drop the whole PDF and rows from every page come out in order."
+          "title": "The preview never appears",
+          "body": "Keep the page connected while the PDF reader loads. If it fails to start, reconnect and reopen the page before selecting the document again. Try a sample to see whether the reader can open a known file. Check the [pricing](/pricing/) page for current limits."
         },
         {
-          "title": "Free daily allowance",
-          "body": "The free tier covers a daily export allowance; heavier use moves to a paid plan, with both listed on the [pricing](/pricing/) page."
+          "title": "The rows appear but the workbook does not",
+          "body": "Read any balance warning first. The first Excel download may also need a connection to load the workbook component, even when CSV is available. If the preview still contains your edits, reconnect and try the Excel button again before refreshing. Check the saved file for your last correction."
         }
       ]
     },
@@ -179,7 +245,7 @@
     },
     {
       "question": "Which banks are covered?",
-      "answer": "Any bank that provides a downloadable PDF with a text layer, including Chase, Bank of America, Wells Fargo, Capital One and Citi. See the [supported banks](/supported-banks/) directory."
+      "answer": "Use the [supported banks](/supported-banks/) directory to compare layouts. A bank can issue several statement formats. Check the headings, selectable text and balance sequence on your own PDF."
     },
     {
       "question": "Do I need an account to convert a statement?",

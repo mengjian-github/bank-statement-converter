@@ -76,7 +76,7 @@ export default function ToolVariantPage({ content, route }: NativeRouteProps) {
             </>
           }
         >
-          <StatementConverter t={t} />
+          <StatementConverter t={t} cardPage={route.path === "/credit-card-statement-to-excel/"} />
         </HeroTool>
 
         {page.sections.filter((s) => s.id !== "tool" && s.id !== "start").map((section) => (

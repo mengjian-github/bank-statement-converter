@@ -18,7 +18,7 @@ const ENTRY_OFFER: PaywallOffer = {
 import {
   groupLines,
   parseStatement,
-  findBadRows,
+  reconcileBalances,
   formatMoney,
   round2,
   type Line,
@@ -48,7 +48,29 @@ type ExportAccount = {
   currency: string;
 };
 
+type CardBasis = "unsupported" | "confirm" | "owed";
+
+function checkCard(rows: Row[], opening: number | null, closing: number | null, basis: CardBasis) {
+  if (basis !== "owed" || opening === null || closing === null || !rows.length) {
+    return { agree: null, diff: null, badRows: [] as number[] };
+  }
+  const badRows: number[] = [];
+  let expected = opening;
+  for (const [i, r] of rows.entries()) {
+    const debit = r.debit ?? 0, credit = r.credit ?? 0;
+    expected = round2(expected + debit - credit);
+    if ((debit > 0) === (credit > 0) || debit < 0 || credit < 0 ||
+        round2(debit) !== debit || round2(credit) !== credit ||
+        (r.balance !== null && r.balance !== expected)) badRows.push(i);
+  }
+  const diff = round2(closing - expected);
+  return { agree: diff === 0 && !badRows.length, diff, badRows };
+}
+
 type Outcome = {
+  selection: number;
+  cardBasis?: CardBasis;
+  signedCard?: boolean;
   name: string;
   rows: Row[];
   unreadCount: number;
@@ -61,12 +83,14 @@ type Outcome = {
   badRows: number[];
 };
 
-export default function StatementConverter({ t }: { t: UiStrings }) {
+export default function StatementConverter({ t, cardPage = false }: { t: UiStrings; cardPage?: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
+  // Pick, drop, retry and sample share one generation, even before a sample fetch resolves.
+  const selection = useRef(0);
+  useEffect(() => () => { ++selection.current; }, []);
   const [dragOver, setDragOver] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [csvDelimiter, setCsvDelimiter] = useState<"comma" | "semicolon" | "tab">("comma");
@@ -215,8 +239,11 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
   }, []);
 
   const convert = useCallback(
-    async (file: File, sample = false) => {
-      setFileName(file.name);
+    async (file: File | null, sample = file === null) => {
+      const id = ++selection.current;
+      const current = () => id === selection.current;
+      setOutcome(null);
+      setShowExceptions(false);
       lastFileRef.current = file;
       sampleRef.current = sample;
       setShowLimit(false);
@@ -228,9 +255,20 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         // A new file clears the QBO/OFX account fields: what was typed for
         // the previous statement is never applied to this one.
         clearAccountFields();
+        if (!file) {
+          const response = await fetch("/sample-statement.pdf");
+          if (!current()) return;
+          if (!response.ok) throw new Error("sample_unavailable");
+          const blob = await response.blob();
+          if (!current()) return;
+          file = new File([blob], "sample-statement.pdf", { type: "application/pdf" });
+          lastFileRef.current = file;
+        }
         if (file.size > MAX_BYTES) throw new Error("too_large");
         const buf = await file.arrayBuffer();
+        if (!current()) return;
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
+        if (!current()) return;
         // One fresh browser module Worker per attempt, handed to pdf.js as an
         // explicit PDFWorker({ port }). A blocked worker load poisons pdf.js's
         // shared worker singleton (it caches the rejected promise and keeps
@@ -250,10 +288,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         worker.addEventListener("messageerror", onWorkerFailure);
         const raceRead = <T,>(p: Promise<T>): Promise<T> =>
           Promise.race([p, workerFailure]) as Promise<T>;
-        const doc = await raceRead<import("pdfjs-dist").PDFDocumentProxy>(
-          pdfjs.getDocument({ data: buf, worker: pdfWorker }).promise,
-        );
+        let doc: import("pdfjs-dist").PDFDocumentProxy | undefined;
         try {
+          doc = await raceRead<import("pdfjs-dist").PDFDocumentProxy>(
+            pdfjs.getDocument({ data: buf, worker: pdfWorker, cMapUrl: "/pdfjs/cmaps/", cMapPacked: true }).promise,
+          );
+          if (!current()) return;
           const totalPages = doc.numPages;
           const allowed = Math.min(
             totalPages,
@@ -264,7 +304,9 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           for (let i = 1; i <= allowed; i++) {
             setProgress({ done: i, total: allowed });
             const page = await raceRead(doc.getPage(i));
+            if (!current()) return;
             const content = await raceRead(page.getTextContent());
+            if (!current()) return;
             const words = content.items.map((item) => {
               const tr = "transform" in item ? item.transform : [0, 0, 0, 0, 0, 0];
               return {
@@ -278,9 +320,21 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             unreadCount += parsed.unread.length;
             lines.push(...pageLines);
           }
-          const result = parseStatement(lines);
+          const card = cardPage && !sample;
+          const result = parseStatement(lines, card);
+          const headers = card ? new Set(lines.filter(l => /^date description\b/i.test(l.text)).map(l => l.text.toLowerCase())) : new Set<string>();
+          const header = [...headers][0] ?? "";
+          const signedCard = /^date description amount(?: balance)?$/.test(header);
+          const reviewable = card && headers.size === 1 && (signedCard || /^date description debits? credits?(?: balance)?$/.test(header)) &&
+            allowed === totalPages && !result.unread.length &&
+            result.opening !== null && result.closing !== null && result.rows.length > 0 &&
+            lines.filter(l => /^previous balance\b/i.test(l.text)).length === 1 &&
+            lines.filter(l => /^new balance\b/i.test(l.text)).length === 1;
           setOutcome({
+            selection: id,
             name: file.name,
+            signedCard,
+            cardBasis: card ? (reviewable ? "confirm" : "unsupported") : undefined,
             rows: result.rows,
             unreadCount,
             totalPages,
@@ -305,18 +359,19 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
             })
             .catch(() => {});
           }
-          requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest" }));
+          requestAnimationFrame(() => { if (current()) resultRef.current?.scrollIntoView({ block: "nearest" }); });
         } finally {
           // Every attempt cleans up its own worker: listeners off, document
           // and PDFWorker destroyed, browser worker terminated. Nothing of
           // this attempt survives to poison the next one.
           worker.removeEventListener("error", onWorkerFailure);
           worker.removeEventListener("messageerror", onWorkerFailure);
-          try { await (doc as unknown as { destroy(): Promise<void> }).destroy(); } catch {}
+          try { if (doc) await (doc as unknown as { destroy(): Promise<void> }).destroy(); } catch {}
           try { pdfWorker.destroy(); } catch {}
           worker.terminate();
         }
       } catch (e) {
+        if (!current()) return;
         if (isNetworkError(e)) {
           // A failed download of the reader script is not a bad file: keep it
           // and offer the retry button. Usage is charged only on success.
@@ -337,7 +392,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
         if (!sample) track("task_error");
       }
     },
-    [remaining, t],
+    [remaining, t, cardPage, clearAccountFields],
   );
 
   // A cell edited in the preview updates the row and re-runs the balance check,
@@ -352,34 +407,29 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           const n = Number(raw.replace(/[,$\s]/g, ""));
           return { ...r, [field]: raw.trim() === "" || !Number.isFinite(n) ? null : n };
         });
-        let agree = prev.agree;
-        let diff = prev.diff;
-        if (prev.opening !== null && prev.closing !== null) {
-          const movements = rows.reduce((sum, r) => sum + (r.credit ?? 0) - (r.debit ?? 0), 0);
-          diff = round2(prev.closing - (prev.opening + movements));
-          agree = Math.abs(diff) <= 0.05;
-        }
-        const badRows = findBadRows(rows, prev.opening, agree);
-        return { ...prev, rows, agree, diff, badRows };
+        const check = prev.cardBasis ? checkCard(rows, prev.opening, prev.closing, prev.cardBasis)
+          : reconcileBalances(rows, prev.opening, prev.closing);
+        return { ...prev, rows, ...check };
       });
     },
     [],
   );
 
   const saveBlob = (blob: Blob, suffix: string) => {
+    if (!outcome || outcome.selection !== selection.current) return;
     if (!sampleRef.current) {
       track("export", { format: suffix.replace(/^\./, "").toLowerCase() });
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = (fileName ?? "statement").replace(/\.pdf$/i, "") + suffix;
+    a.download = outcome.name.replace(/\.pdf$/i, "") + suffix;
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
   // No export until the result reconciles: a wrong file is worse than none.
   const blocked =
-    outcome !== null && (outcome.agree === false || outcome.badRows.length > 0);
+    outcome !== null && (outcome.agree === false || outcome.badRows.length > 0 || (outcome.cardBasis !== undefined && outcome.agree !== true));
   const gateExport = () => {
     setShowExceptions(true);
     setShowPaidFormat(null);
@@ -410,9 +460,13 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       gateExport();
       return;
     }
+    const revision = seq.current;
+    const current = () => outcome.selection === selection.current && revision === seq.current;
+    if (!current()) return;
     setExportError(null);
     try {
       const XLSX = await import("xlsx");
+      if (!current()) return;
       const aoa: (string | number | null)[][] = [
         [t.colDate, t.colDescription, t.colDebit, t.colCredit, t.colBalance],
         ...outcome.rows.map((r) => [r.date, r.description, r.debit, r.credit, r.balance]),
@@ -423,6 +477,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
       saveBlob(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), ".xlsx");
     } catch (e) {
+      if (!current()) return;
       if (isNetworkError(e)) {
         // A failed download of the exporter chunk keeps the statement, the
         // table and every edit; pressing Download Excel again retries it.
@@ -606,27 +661,18 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
     saveBlob(new Blob([body], { type: "text/csv;charset=utf-8" }), ".csv");
   }, [outcome, t, csvDelimiter, csvBom, blocked]);
 
-  const loadSample = useCallback(async () => {
-    try {
-      const res = await fetch("/sample-statement.pdf");
-      const blob = await res.blob();
-      await convert(new File([blob], "sample-statement.pdf", { type: "application/pdf" }), true);
-    } catch {
-      setError(t.errorUnreadable);
-      setPhase("error");
-    }
-  }, [convert, t]);
+  const loadSample = useCallback(() => convert(null), [convert]);
 
   const exhausted = remaining !== null && remaining <= 0;
   const ready = phase !== "working";
   const limitHit = outcome !== null && outcome.totalPages > outcome.pagesShown;
   // The rows whose printed balance breaks opening + credits − debits = closing.
   const exceptionRows: { index: number; expected: number; balance: number | null }[] = [];
-  if (blocked && outcome !== null) {
+  if (blocked && outcome !== null && !outcome.cardBasis) {
     let prev = outcome.opening ?? 0;
     outcome.rows.forEach((r, i) => {
       const expected = round2(prev + (r.credit ?? 0) - (r.debit ?? 0));
-      if (r.balance !== null && Math.abs(r.balance - expected) > 0.05) {
+      if (r.balance !== null && round2(r.balance - expected) !== 0) {
         exceptionRows.push({ index: i, expected, balance: r.balance });
       }
       prev = r.balance ?? expected;
@@ -734,14 +780,14 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
           <button
             type="button"
             className="st-choose"
-            onClick={() => lastFileRef.current && convert(lastFileRef.current)}
+            onClick={() => lastFileRef.current && convert(lastFileRef.current, sampleRef.current)}
           >
             {t.retryConvert}
           </button>
         ) : null}
       </div>
 
-      {!outcome ? (
+      {phase === "idle" ? (
         <figure className="st-example" data-product-demo="public-sample" data-demo-result>
           {/* Counters, lanes and figures live after the run or on the pricing
               page, so only this caption is left above the tool's bottom. */}
@@ -788,7 +834,7 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
       {outcome ? (
         <div className="st-result" ref={resultRef} data-tool-output data-demo-result>
           {sampleRef.current ? (
-            <p className="st-status st-sample-note">Sample result — this is the site's own example file; it does not count toward your allowance. Upload your own PDF for a result you can export.</p>
+            <p className="st-status st-sample-note">Sample result — this is the site's own example file; it does not count toward your allowance. You can download the sample CSV. Choose your own PDF to check your transactions.</p>
           ) : null}
           <p className="st-status">
             {formatMessage(t.rowsLabel, { count: String(outcome.rows.length) })}
@@ -872,6 +918,15 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               </tbody>
             </table>
           </div>
+          {outcome.cardBasis && outcome.cardBasis !== "unsupported" ? (
+            <label className="st-status">
+              <input type="checkbox" checked={outcome.cardBasis === "owed"} onChange={event => {
+                ++seq.current;
+                const basis = event.currentTarget.checked ? "owed" : "confirm";
+                setOutcome(prev => prev ? { ...prev, cardBasis: basis, ...checkCard(prev.rows, prev.opening, prev.closing, basis) } : prev);
+              }} /> I checked my statement. {outcome.signedCard ? "Positive amounts are charges and negative amounts reduce the amount owed." : "Debits increase the amount owed and credits reduce it."}
+            </label>
+          ) : null}
           {outcome.unreadCount > 0 ? (
             <p className="st-unread">
               {formatMessage(t.unreadNote, { count: String(outcome.unreadCount) })}
@@ -883,8 +938,12 @@ export default function StatementConverter({ t }: { t: UiStrings }) {
               (outcome.agree === true ? " st-check-agree" : outcome.agree === false ? " st-check-gap" : "")
             }
           >
-            {outcome.agree === true ? t.checkAgree : outcome.agree === false
-              ? formatMessage(t.checkGap, { diff: formatMoney(outcome.diff ?? 0) })
+            {outcome.cardBasis === "unsupported" ? "Card check unavailable. Use a complete PDF with Date, Description, Debit and Credit or signed Amount, Previous balance and New balance. Exports are locked."
+              : outcome.cardBasis === "confirm" ? "Check the column direction before exporting."
+              : outcome.cardBasis === "owed" && outcome.agree ? "Card balance agrees. Previous balance plus debits minus credits equals new balance."
+              : outcome.cardBasis === "owed" && outcome.badRows.length ? "Check the highlighted rows against the PDF. Each needs one movement and any printed balance must agree."
+              : outcome.agree === true ? t.checkAgree : outcome.agree === false
+              ? (outcome.diff ? formatMessage(t.checkGap, { diff: formatMoney(outcome.diff) }) : t.exceptionsTitle)
               : t.checkUnknown}
           </div>
           {outcome.opening !== null && outcome.closing !== null ? (

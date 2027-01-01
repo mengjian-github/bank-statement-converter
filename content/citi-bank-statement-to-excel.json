@@ -17,8 +17,8 @@
     },
     {
       "id": "converter",
-      "title": "The converter, preset for Excel",
-      "body": "The converter on this page reads a Citi statement PDF's text layer and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page."
+      "title": "Convert the PDF and check the rows",
+      "body": "To convert a Citi statement to Excel, choose a statement PDF with selectable text. Check the date, payee and amount beside the original before downloading. You can use CSV to inspect field boundaries and Excel to work with numeric amounts. The [privacy](/privacy/) page explains where processing takes place."
     },
     {
       "id": "structure",
@@ -28,7 +28,21 @@
     {
       "id": "multi-currency",
       "title": "Multi-currency statements and foreign-transaction columns",
-      "body": "Citi is unusual in printing **foreign-currency transactions with two amounts**: the amount in the original currency and the US dollar equivalent after the exchange rate and the foreign transaction fee, on the same line or wrapped beneath it. Two columns of numbers on one row is exactly what a converter must not flatten into one cell. The rule this converter follows: the **USD amount is the transaction amount** — it is what the account was actually debited, and the only number that keeps the running balance consistent — while the original-currency figure stays in the description text, so nothing is lost. In the Excel workbook, keep that arrangement rather than inventing a currency column per row: a month with two foreign transactions does not need a multi-currency model, and a SUM over mixed currencies is meaningless anyway. If you do want the currency split out, search the description for the currency code and put it in its own formula column next to the amount."
+      "body": "A transaction made in another currency can show both the original purchase amount and the amount posted to the account. They may sit on the same line or one may appear beneath the merchant description. Before using a Citi statement to Excel export for totals, identify the currency of the account and the amount that actually changed its balance. Compare the two pieces of text with the preview rather than assuming that the first number is the one to sum.",
+      "items": [
+        {
+          "title": "Locate the posted amount",
+          "body": "Start with the transaction immediately before the purchase. If your checking account shows a running balance, compare that figure with the next printed balance. Check for other transactions between the two figures. A single purchase with no intervening movement should explain the change. Use the reference or merchant name to find the same line in the exported worksheet."
+        },
+        {
+          "title": "Preserve the original currency",
+          "body": "If you want to compare the original amount with a receipt, add separate columns for the original value and its currency in a working copy. Keep the posted debit or credit in the five-column table. A value copied from a receipt serves a different purpose from the movement in the account. Adding the two together would count part of the purchase twice."
+        },
+        {
+          "title": "Review a separate fee",
+          "body": "Look at the entries immediately after a foreign purchase. If the statement shows a fee as its own dated movement, compare that line separately against the worksheet. A fee mentioned only in the explanatory text should not be added again without a corresponding movement. Leave enough description in your working copy to connect the two entries later."
+        }
+      ]
     },
     {
       "id": "misalignments",
@@ -38,17 +52,63 @@
     {
       "id": "monthly-summary",
       "title": "Monthly summaries and categories in Excel",
-      "body": "With the Citi statement in Excel as typed columns, a month-end summary is three formulas. A **month column**: `=TEXT(A2,\"yyyy-mm\")`. A **category column** keyed on Citi's descriptions, which carry the merchant and often the city and state: `=IFS(ISNUMBER(SEARCH(\"FEE\",B2)),\"Fees\",ISNUMBER(SEARCH(\"RESTAURANT\",B2)),\"Dining\",ISNUMBER(SEARCH(\"UBER\",B2)),\"Transport\",TRUE,\"Other\")`. A **summary block** with `=SUMIFS(D:D,C:C,\"2026-03\")` per month for withdrawals and the same over the credit column for deposits. Because debit and credit land in separate numeric columns rather than one text cell, the sums work immediately; and because the balance check has already tied opening plus movements to the closing balance, the monthly totals reconcile against the statement without a second pass."
+      "body": "After you export a Citi statement to Excel, decide whether you want totals by statement period or by calendar month. The two can differ when a statement crosses a month boundary. Keep the original date text in column A and use a separate column for any calendar dates you create. Verify a date with an unambiguous day before relying on a month formula.",
+      "items": [
+        {
+          "title": "Start with the statement period",
+          "body": "For a single statement, note its start and end dates on a separate summary tab. Keep the account nickname and source file name beside them. In the transaction sheet, identify the first and last dated rows. Sum the debits in C and the credits in D over the same range. A zero sum in a column that visibly contains payments is a reason to inspect how your spreadsheet read the values."
+        },
+        {
+          "title": "Build a month key",
+          "body": "If your spreadsheet has converted the dates correctly in F, check one of them with =ISNUMBER(F2). A true result tells you it is numeric. Compare the displayed day and month with the statement as a separate check. Once both agree, enter =TEXT(F2,\"yyyy-mm\") in G2 to group by calendar month. Keep each formula outside the original five columns."
+        },
+        {
+          "title": "Compare by description",
+          "body": "Search column B for a merchant that appears more than once. Read each full description before assigning a category in a separate column. A refund can carry the same name as the original purchase. Review the direction of the movement as well as the merchant. When you clear the filter, confirm the row count is back to the original number."
+        },
+        {
+          "title": "Test an entry at the month boundary",
+          "body": "Find the last movement of one month and the first of the next. Read the posting dates in the original PDF. Compare each with the month key in G. If the two dates have swapped months, check whether a regional setting read the month as the day. Revisit the date conversion in F before relying on a monthly total."
+        }
+      ]
     },
     {
       "id": "balance-check",
       "title": "Balance check: opening, closing, and the per-page subtotals",
-      "body": "The converter compares the statement's **opening balance**, the movements it extracted, and the **closing balance**: opening + deposits − withdrawals = closing, to the cent. On a Citi statement the printed **per-page subtotals give you a second layer** of verification the balance check leans on: the rows extracted from each page should sum to that page's subtotal, so when the overall check fails, the page-level sums point at which page dropped a row. Use the same trick by hand after any manual cleanup — group the rows by page and compare each group to the subtotal Citi printed on it. A mismatch you cannot resolve in the preview is corrected there, before the workbook downloads. The method behind the check is on the [methodology](/methodology/) page."
+      "body": "Compare the opening balance plus deposits less withdrawals with the printed closing amount. Where the statement provides running balances, inspect the lines immediately before and after any difference. A statement may also provide subtotals for a particular page or category. Compare those with the corresponding group of rows in your worksheet. A matching final figure alone cannot confirm every description or rule out errors that cancel. See [methodology](/methodology/) for the check used by the converter.",
+      "items": [
+        {
+          "title": "Practise the sequence",
+          "body": "Before converting your own Citi statement to Excel, choose Try a sample and download the demonstration CSV. Find the client payment dated 09 Jun 2026. The earlier balance is 2,413.60 and the credit is 1,260.00. Adding them gives 3,673.60. The following utility debit of 96.20 should leave 3,577.40. That pair gives you a credit and a debit to check in neighboring rows."
+        },
+        {
+          "title": "Check a subtotal",
+          "body": "If your PDF prints a page subtotal, mark the first and last entries included in it. A transfer description may continue onto the next page while the amount stays on the earlier one. Use the page that carries the dated movement to choose the boundary. Add the movements in that range once and compare the total against the statement."
+        },
+        {
+          "title": "Investigate a difference",
+          "body": "Start with the earliest point where the two balances disagree. Work back to the last figure you can confirm on the PDF. Check for a repeated heading, an omitted transaction and a debit under Credit. When only the closing figure is available, compare the sum of withdrawals and the sum of deposits separately to narrow the search."
+        }
+      ]
     },
     {
       "id": "multi-account",
       "title": "Multiple accounts and prior years",
-      "body": "A Citi household often means a checking account, a savings account and a credit card, each with its own statement PDF. Convert each **as its own file**: the balance check runs per statement, so each file reconciles alone and a mismatch points at the account it came from. Prior years come from the same statement archive on citi.com and convert identically — the text layer does not age. Keep the workbooks as one sheet per account and month when you combine them; do not append rows from two accounts into one table, because the running balance column then alternates between accounts and every SUM over it is wrong."
+      "body": "Keep a separate file for each account and period. If you are comparing several years, collect the statements for one account first and check the beginning and ending dates on each PDF. The printed columns can change between earlier and later statements. Check one deposit and one withdrawal on each layout before combining their rows. Leave the original account balances in the separate worksheets so that you can resolve a difference against the correct document.",
+      "items": [
+        {
+          "title": "Match an account to its period",
+          "body": "Before adding another Citi statement to Excel, check that the account identifier and period belong to the worksheet you are extending. A household transfer can appear as a withdrawal in one account and a deposit in another. Keeping them in separate sheets lets you trace both sides without treating a combined household total as either account’s printed balance."
+        },
+        {
+          "title": "Save a reference copy",
+          "body": "Keep the first export with its original row order. Make a second copy for formulas, translated descriptions or additional currency fields. If you correct a cell in the browser, download a fresh copy and check the revised row before adding it to your month summary."
+        },
+        {
+          "title": "Review a transfer from both sides",
+          "body": "Locate the transfer on each account statement using the description and confirmation reference. Write down the posting date on each side. The dates can differ, so comparing dates alone may miss a matching entry. In your working copy, record the reference beside the transfer while keeping each balance attached to its original account."
+        }
+      ]
     },
     {
       "id": "faq-block",

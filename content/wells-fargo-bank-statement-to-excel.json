@@ -17,8 +17,22 @@
     },
     {
       "id": "converter",
-      "title": "The converter, preset for Excel",
-      "body": "The converter on this page reads the text layer of a Wells Fargo statement PDF and is preset to the .xlsx export: drop the file, preview the rows, correct any cell, and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page. The same run works on any bank's text-layer PDF: the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest — [Chase statement to Excel](/chase-bank-statement-to-excel/), [Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/) and [Citi statement to Excel](/citi-bank-statement-to-excel/)."
+      "title": "Check a sample before exporting your own statement",
+      "body": "The converter on this page reads the text layer of a Wells Fargo statement PDF and gives you a choice of Excel and CSV. Drop the file into the reader, preview the rows, correct any transcription errors and download the workbook. Before the download it runs the opening and closing balance check described below. Parsing runs on your device — the file is never uploaded. Data handling is on the [privacy](/privacy/) page. The same run works on any bank's text-layer PDF: the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest — [Chase statement to Excel](/chase-bank-statement-to-excel/), [Bank of America statement to Excel](/bank-of-america-bank-statement-to-excel/) and [Citi statement to Excel](/citi-bank-statement-to-excel/).",
+      "items": [
+        {
+          "title": "Try the download first",
+          "body": "Choose Try a sample and wait for the balance check. You can download the example CSV without choosing a personal PDF. The file has a header followed by seven transactions. This is a demonstration statement, so you should see the same amounts every time. When you are ready to convert a Wells Fargo statement to Excel, select your own PDF and compare the dates and amounts with the printed account statement before saving the output."
+        },
+        {
+          "title": "Find both deposits",
+          "body": "The first movement is a salary deposit of 2,400.00. Add it to the opening 1,250.00 and the balance becomes 3,650.00. The other deposit is the fourth transaction, identified by the reference INV-2026-001. Its credit of 1,260.00 takes the balance from 2,413.60 to 3,673.60. Search for that reference in your spreadsheet to check that the text and amount stayed together."
+        },
+        {
+          "title": "Trace the final transfer",
+          "body": "The utility payment and card purchase leave 3,558.80. A transfer of 500.00 on 26 Jun 2026 lowers that figure to 3,058.80. The CSV may display 3058.8. Set the spreadsheet to show two decimal places before comparing the lines visually. If the last line you see is the card purchase, check whether you imported all seven movements."
+        }
+      ]
     },
     {
       "id": "column-structure",
@@ -33,17 +47,49 @@
     {
       "id": "misalignments",
       "title": "Common Wells Fargo misparses, and the fix for each column",
-      "body": "Four misreads account for nearly every broken Wells Fargo export, and each breaks its own column. **Description column — wrapped lines**: Wells Fargo indents the second line of a long payee or memo, so plain extraction leaves it a rowless orphan; merge it into the row above before the amount is read. **Money columns — the summary block leaking in**: beginning balance, the deposits total and the withdrawals total read as transactions and double every sum; those totals belong to the balance check, not the rows. **Balance column — the break at a page turn**: a repeated page header read as a transaction carrying the page's opening balance snaps the running balance; delete the header row and the balance column realigns. **Date column — ATM detail lines**: Wells Fargo appends the ATM's location and reference number under the transaction, which extraction can split into an undated row; fold it back into the description. This converter applies all four during parsing, and the check catches what remains — the row that breaks the chain is flagged on screen before you download."
+      "body": "Check these four places if the exported rows differ from the PDF. **Description column — wrapped lines**: Wells Fargo indents the second line of a long payee or memo, so plain extraction leaves it a rowless orphan; merge it into the row above before the amount is read. **Money columns — the summary block leaking in**: beginning balance, the deposits total and the withdrawals total read as transactions and double every sum; those totals belong to the balance check, not the rows. **Balance column — the break at a page turn**: a repeated page header read as a transaction carrying the page's opening balance snaps the running balance; delete the header row and the balance column realigns. **Date column — ATM detail lines**: Wells Fargo appends the ATM's location and reference number under the transaction, which extraction can split into an undated row; fold it back into the description. A description can lose part of a reference without changing a single amount. Even if the figures agree, compare a few long descriptions with the original PDF.",
+      "items": [
+        {
+          "title": "Protect the original row order",
+          "body": "After exporting a Wells Fargo statement to Excel, save a copy in the order shown on the PDF. Two items on the same day can have different running balances. Sorting first by date and then by payee may put the second movement ahead of the first. To investigate a discrepancy, add a sequence number in a spare column on the copy. Start at 1 beside the first transaction and continue to the bottom. Sorting by that number restores the original order for your check."
+        },
+        {
+          "title": "Check where a description wraps",
+          "body": "Pick the longest merchant name on a page and find it in the worksheet. Read the rest of that printed line and the beginning of the next one. A transfer reference can appear below the payee even when the date and amount appear only once. Compare the text in column B with both lines. If the reference has leading zeroes, keep them as part of the description. A correct balance cannot recover a missing digit in a receipt number."
+        },
+        {
+          "title": "Follow a page break",
+          "body": "Put the final transaction on the first PDF page beside the first transaction on the next page. The second entry may start below a repeated heading or a subtotal. Check that the two descriptions appear in the same order in the export. Use the earlier balance as a starting point, apply the next debit or credit once and compare the answer with the next printed balance. If the PDF only shows a daily balance, include every intervening movement for that day before making the comparison."
+        }
+      ]
     },
     {
       "id": "balance-check",
       "title": "Checking Wells Fargo's monthly balance in Excel",
-      "body": "The converter adds up the movements it extracted and compares them with the statement's beginning and ending balances: beginning + credits − debits = ending, to the cent. A dropped or misread row shows as a mismatch on screen, and the running balance column makes the failure precise — the balance stops matching the printed figure exactly at the bad row. Once the workbook is open in Excel you can reproduce the check yourself: `=B1+SUM(E:E)-SUM(D:D)` against the ending balance cell confirms the ledger you build from the sheet still ties to the statement. Month by month the checks chain: Wells Fargo prints the ending balance of one statement as the beginning balance of the next, so a year of statements verifies in sequence, and a single bad month isolates itself. The method is on the [methodology](/methodology/) page."
+      "body": "Use the opening balance printed on your statement as the starting point. Add the credits and subtract the debits. Check that result against the printed closing balance, then trace the running total row by row. A matching final figure can hide two errors of equal size. The [methodology](/methodology/) page explains how to read the check.",
+      "items": [
+        {
+          "title": "Set up a separate check column",
+          "body": "After converting a Wells Fargo statement to Excel, verify the headings in row 1. In the five-column layout, A contains dates, B descriptions, C debits, D credits and E running balances. Leave the exported values untouched. In a spare cell such as H1, enter the opening balance shown on the statement. For the sample that value is 1250.00. In F2 enter =ROUND($H$1+SUM($D$2:D2)-SUM($C$2:C2),2) and fill it down to the last transaction. The ending reference in each sum advances one row at a time."
+        },
+        {
+          "title": "Compare the two balances",
+          "body": "For the seven-row example, compare F2 with E2 and continue through F8 and E8. Both cells in the last pair should show 3,058.80. The credit column totals 3,660.00 and the debit column totals 1,851.20. If the formula shows only the opening balance, select a debit and a credit to check that your spreadsheet recognized both as numbers. Inspect the decimal separator used during import before editing the amounts."
+        },
+        {
+          "title": "Find offsetting mistakes",
+          "body": "Practice on a duplicate of the sample sheet. Increase the grocery debit on 03 Jun from 86.40 to 87.40, then reduce the rent debit on 05 Jun from 1,150.00 to 1,149.00. The final figure still agrees. Look at the grocery line instead. Your check now gives 3,562.60 while the exported balance remains 3,563.60. Restore both values and verify that all seven lines agree again."
+        },
+        {
+          "title": "Keep a record of the period",
+          "body": "When you convert another Wells Fargo statement to Excel, keep each account and period in a separate working file. Include the statement end date in the file name and preserve your original PDF alongside it. Before combining periods, compare the closing figure of the earlier statement with the opening figure of the next one. If they differ, start by checking the account identifier and the dates covered by each file."
+        }
+      ]
     },
     {
       "id": "faq-block",
       "title": "Wells Fargo-specific questions",
-      "body": "**Combined checking-and-savings statements?** Wells Fargo prints each account's transactions under its own heading; this converter keeps the sections apart during parsing and runs the balance check against each account's own beginning and ending balance, so an interest line missed in savings flags savings, not checking. **Zelle transfers read as two rows?** The transfer prints once per side of the movement — a payment out is one debit row, money received is one credit row; the summary's Zelle note is not counted as a transaction. **Scanned statements?** Not read here — the converter needs a text layer, which statements downloaded from wellsfargo.com have. **Encrypted PDFs?** Wells Fargo downloads are not encrypted; a password-protected file cannot be parsed in the browser without its password, so export an unprotected copy from the bank first."
+      "body": "**Multiple accounts in one document?** Check the headings on each page before relying on a combined total. Use a separate statement for each account when available. **A transfer appears twice?** Look at the account number and direction of each movement. A transfer between your own accounts can appear as a debit in one account and a credit in the other. **The reader cannot find transactions?** Try selecting an amount in the original PDF. If the document contains only scanned images, look for a version with selectable text."
     },
     {
       "id": "start",

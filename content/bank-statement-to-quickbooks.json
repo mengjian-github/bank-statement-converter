@@ -2,7 +2,7 @@
   "title": "Bank Statement to QBO — Convert PDFs for QuickBooks Import",
   "description": "Bank statement to QBO: convert a statement PDF in your browser and import the rows into QuickBooks. CSV file upload works today; how native .qbo (OFX) files differ.",
   "h1": "Convert a Bank Statement PDF for QuickBooks",
-  "heroText": "Drop a text-layer bank statement PDF, download a three- or four-column CSV, and import it straight into QuickBooks Online. Parsing runs in your browser so the statement never leaves your device, and every result is checked against the statement's opening and closing balances before you download.",
+  "heroText": "Turn a bank statement PDF into a five-column CSV in your browser. Check the running balances against your statement, then prepare a separate copy that matches the fields in your QuickBooks import screen.",
   "ctas": [
     {
       "label": "See plans",
@@ -12,20 +12,20 @@
   "sections": [
     {
       "id": "converter",
-      "title": "The converter, preset for CSV",
-      "body": "The tool below is set to CSV export, the format the QuickBooks Online import accepts. A bank statement to QBO conversion — drop your statement PDF, preview the rows, correct any cell, and download — comes out in the three- or four-column layout QBO's mapping screen expects, with no plugin or accountant in the middle.",
+      "title": "Download the five-column CSV",
+      "body": "Select a PDF with readable text or choose Try a sample. The converter shows the transactions and checks their balances before you download the CSV. The file contains Date, Description, Debit, Credit and Balance. Keep that original as your reference while preparing the import copy.",
       "items": [
         {
           "title": "Runs on your device",
           "body": "Parsing runs on your device, which is what lets the free tier run without an account; the PDF is never uploaded to a server, and how your data is handled is written out on the [privacy](/privacy/) page."
         },
         {
-          "title": "One month or five years",
-          "body": "That also means it works the same whether you are converting one month or five years of statements — there is no batch queue and nothing to wait for from a remote service."
+          "title": "Working through several months",
+          "body": "Choose one PDF at a time. Check how many pages you have left before opening a long statement. Save each CSV with the account name and month so you can spot any missing periods before import."
         },
         {
           "title": "Which PDFs it reads",
-          "body": "It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert; multi-page statements convert in one pass, and the banks covered are listed on the [supported banks](/supported-banks/) page, with the Wells Fargo download walked through in the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide."
+          "body": "It reads PDFs with a text layer — the files banks generate for download from Chase, Bank of America, Wells Fargo, Citi, Capital One and the rest — including scanned-looking downloads that still carry selectable text underneath. True scans and photographed statements have no text to read, so they cannot convert. The converter reads up to your remaining page allowance. The banks covered are listed on the [supported banks](/supported-banks/) page, with the Wells Fargo download walked through in the [wells fargo bank statement to excel](/wells-fargo-bank-statement-to-excel/) guide."
         },
         {
           "title": "Credit card statements too",
@@ -35,16 +35,16 @@
     },
     {
       "id": "qbo-formats",
-      "title": "QBO's three import formats, and what they actually do",
-      "body": "QuickBooks Online gives you three ways to get bank transactions in, and they are not interchangeable. Picking the wrong one is the most common reason an import fails or lands in the wrong ledger. The differences below are the ones that actually change your result — where the rows go, what QBO checks, and what happens when the same statement arrives twice — not the marketing names for the features. Before you start, know which account in your chart of accounts the statement belongs to, because the import attaches to one account and cannot be split afterwards.",
+      "title": "Choosing a file for your QuickBooks import",
+      "body": "Start with the account where the transactions belong. In QuickBooks Online, check which file types the bank transaction upload screen accepts. If your bank offers a compatible download, compare its dates with the transactions already in the account. If you only have a PDF, save the five-column CSV from this converter as your reference. Prepare a separate upload copy and check the mapped fields before accepting the rows.",
       "items": [
         {
           "title": "Bank transaction (CSV) import",
-          "body": "Transactions → Banking → the account → File upload (also at Tools → Import data → Bank statements). It takes a plain CSV with one transaction per row, no merged or formatted cells, up to 1,000 rows and roughly 2 MB per file — a limit a full year of a busy account can hit, in which case split the statement range and upload two files. You map three fields — date, description, amount — or date, description, debit and credit if the file has separate columns. Rows land in the account's For review tab, not directly in the register, which is a feature: you categorise them in batches there, and QBO's duplicate detection flags rows that look like ones already in the books. This is the path the converter's CSV is built for, and the only one that works on a Simple Start plan."
-            },
+          "body": "Use your import screen to check the required headings and file limits. Download a reference copy first and keep it unchanged. If the template has a single Amount column, prepare the signed values in a separate file. If it has Debit and Credit, retain those columns separately. Leave out the balance when the template has no field for it. Preview the mapped transactions before accepting them."
+        },
         {
           "title": "OFX/QBO file import",
-          "body": "The native .qbo file is an OFX document with the bank's routing and account numbers inside, and QBO reads it without a mapping step. It is stricter, though: if the file's account details do not match the account you connected, QBO refuses it or creates a second feed, and duplicate detection keys on those identifiers rather than on the rows. A native QBO/OFX export from this converter is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page. Until then the CSV import above is the complete working path."
+          "body": "The converter checks your plan before opening the account form for QBO or OFX. Check the formats listed on the [pricing](/pricing/) page and compare them with the file types your import screen accepts. If your plan includes the format, enter the bank and account details for the statement and check the account type and currency before you save. If you use CSV instead, keep a copy of the five downloaded columns and prepare a separate import file as described above."
         },
         {
           "title": "IIF and journal-entry imports",
@@ -55,11 +55,11 @@
     {
       "id": "qbo-file-vs-csv",
       "title": "Bank statement to QBO: .qbo file vs QuickBooks CSV upload",
-      "body": "A .qbo file and a CSV reach the same account through different doors, and the one that gets you there fastest is usually not the one people search for. A .qbo file is an OFX document: it carries the bank's routing and account identifiers, a transaction ID (FITID) for every row and OFX balance tags for the statement's opening and closing amounts. QBO's CSV file upload, by contrast, takes plain columns — date, description, and either a signed amount or debit and credit — and learns what each column is from the mapping screen, not from anything inside the file. That difference decides which path is quicker.",
+      "body": "A .qbo file and a CSV reach the same account through different doors, and the one that gets you there fastest is usually not the one people search for. This converter writes bank and account identifiers and a transaction ID (FITID) for every row in a .qbo file. It includes a closing balance when available. Keep the original statement for the opening figure. QBO's CSV file upload, by contrast, takes plain columns — date, description, and either a signed amount or debit and credit — and learns what each column is from the mapping screen, not from anything inside the file. That difference decides which path is quicker.",
       "items": [
         {
           "title": "Why the CSV often wins, even for a 'convert to .qbo' search",
-          "body": "Most people searching [convert pdf bank statement to qbo](/bank-statement-to-quickbooks/) succeed faster with the 3- or 4-column CSV import: it works on Simple Start, it has no FITID or routing-ID to mismatch, so QBO cannot refuse the file over identifiers it thinks belong to another account, and every imported row lands in the For review tab where duplicates get flagged before they post. If you need the raw rows first, [bank statement to CSV](/bank-statement-to-csv/) covers the file format itself."
+          "body": "To [prepare a bank statement PDF for QuickBooks](/bank-statement-to-quickbooks/), begin with the five fields in the original download. Set up the separate import copy only after checking the template for the selected account. The [bank statement to CSV](/bank-statement-to-csv/) guide explains how to check the separator and preserve blank fields."
         },
         {
           "title": "When a native .qbo from the bank is the better choice",
@@ -69,24 +69,24 @@
     },
     {
       "id": "mapping",
-      "title": "Mapping the three-column CSV to QuickBooks fields",
-      "body": "The converter writes three columns — date, description and amount, signed: debits negative, credits positive — and an optional four-column variant with separate Debit and Credit columns. Here is how each column maps in QBO's import dialog. Getting the mapping right the first time matters more than it looks: QBO remembers the last mapping you used for that account, so a corrected second upload starts from the fixed version, but a first upload with a scrambled date format can reject every row and cost you a round of troubleshooting. To import bank statement into QuickBooks cleanly, read the mapping screen once against the list below before you confirm it.",
+      "title": "From five exported columns to the fields in your import",
+      "body": "Start with the header in the downloaded CSV. The last column shows the balance after each transaction. If your import screen asks for four fields, copy Date, Description, Debit and Credit into a new file in that order. Keep Balance in the original for your checks. If the template instead uses a single signed Amount, calculate it from the two movement columns in the copy. Check the result on one deposit and one payment before processing the rest of the statement.",
       "items": [
         {
           "title": "Date",
-          "body": "Pick the Date column, then set the format QBO shows in the dropdown to match the file. The converter writes ISO dates (2026-12-13), so choose the yyyy-MM-dd option; picking the wrong format here is the top cause of QBO rejecting a whole file or scrambling months. Two things to watch: a date like 03/04/2026 imports as March 4th under one format and April 3rd under another, and QBO will accept both without warning — the mistake only shows at reconciliation, months later. If the mapping preview's date column shows any year other than the statement's, stop and fix the format before confirming. QBO also refuses dates outside the accounting period some files lock, so an old statement from a closed fiscal year may need the period opened first."
+          "body": "Check dates against the statement before selecting a format. In our March example the export contains 03/04/2026, 03/08/2026, 03/18/2026 and 03/21/2026. The last two show that the month comes first, so the first row means March 4. That file uses MM/DD/YYYY. The built-in sample starts with 01 Jun 2026. Inspect the dates in your own download and use one consistent format in the import copy."
         },
         {
           "title": "Description",
-          "body": "Maps to Description and, after import, becomes the payee text QBO's categorisation starts from. Multi-line descriptions from the statement come out as one line with the wrap folded into a space, so nothing splits across rows mid-import. Two practical notes: very long descriptions are truncated at QBO's field limit — the tail is cut, not the row dropped, so counts stay right — and reference numbers the statement prints beside the description survive in the text, which is what makes matching an imported row back to the printed statement possible during the reconciliation step below."
+          "body": "Keep the payee and reference together. If a description contains a comma, inspect the exported row in a CSV reader. A quoted description such as “Cafe, Main Street” should occupy one field. Check that the debit still sits under Debit after saving your import copy."
         },
         {
-          "title": "Amount (three-column) or Debit and Credit (four-column)",
-          "body": "With one Amount column, QBO reads negative as money out and positive as money in. With separate columns, choose Debit and Credit in the mapping and QBO adds each side itself. Either layout imports identically; use the four-column file when you want the sheet itself to show the two sides the way the statement prints them."
+          "title": "Keep Debit and Credit or calculate Amount",
+          "body": "For a four-field copy, preserve the blank side of each row. In a three-field copy with positive deposits and negative payments, subtract Debit from Credit, treating a blank as zero. A deposit of 1,450.00 becomes 1450.00. A purchase of 42.15 becomes -42.15. Compare both rows with the mapping preview."
         },
         {
           "title": "Balance",
-          "body": "QBO's import has no balance field — it computes running balances itself after the rows land. The converter's balance column is therefore for your check, not QBO's: it is what lets you verify the file before uploading instead of after."
+          "body": "Use Balance to verify the running total in your reference file. Leave it out of a template that takes only the transaction fields. Adding the balance as another amount would count money already included in earlier rows."
         }
       ]
     },
@@ -135,7 +135,7 @@
       "items": [
         {
           "title": "The file is rejected outright",
-          "body": "A rejection with no rows imported is almost always format, not content: the wrong date format in the mapping, a header row QBO could not skip, special characters, or a file over the size or row limit. QBO shows which rows it refused when it refuses only some — sort the For review tab by date and the missing stretch shows where the gap is. Fix the mapping or re-download the CSV and try again — nothing to undo, because nothing landed. One rejection that looks like content but is not: a description containing a comma can shift the columns if the file was opened and re-saved in Excel with the wrong delimiter, so if a saved-and-edited CSV misbehaves, go back to the converter's original download rather than repairing the edited copy."
+          "body": "If a file is rejected, read the message and compare the first row with the account’s import template. Return to the original five-column CSV to check dates, payee names and amounts. Rebuild the working copy if a spreadsheet has shifted any columns. Check whether any rows were accepted before trying again."
         },
         {
           "title": "Duplicate transactions after a repeat import",
@@ -169,19 +169,19 @@
     {
       "id": "desktop-online",
       "title": "Import steps in QuickBooks Online and QuickBooks Desktop",
-      "body": "To convert pdf bank statement to qbo you upload the CSV through QuickBooks Online's file import; QuickBooks Desktop has its own dialog with its own formats, and a file built for one does not drop into the other.",
+      "body": "Match your working copy to the import screen for the product you use. Preserve the downloaded five-column CSV separately. A CSV file and a native .qbo file have different structures, even when they describe the same transactions.",
       "items": [
         {
           "title": "Which one is your case",
-          "body": "If your subscription says Simple Start, Essentials, Plus or Advanced, it is QuickBooks Online and the CSV path below is the complete working route. Self-Employed has no bank transaction file import at all — the CSV has nowhere to go there, so keep the spreadsheet for your records instead."
+          "body": "Check the product name on your account before you prepare the import file. QuickBooks Online has a bank transaction upload screen. In QuickBooks Self-Employed, look for Imports in your profile to add transactions from a CSV. Check the dates already covered by a connected feed to avoid importing the same transactions twice."
         },
         {
           "title": "QuickBooks Online, step by step",
-          "body": "1. Transactions → Banking, open the account the statement belongs to (or Tools → Import data → Bank statements). 2. Choose File upload and drop the CSV the converter produced. 3. Confirm the account, then map the three or four columns — Date, Description, and Amount, or Debit and Credit — setting the date format to yyyy-MM-dd to match the file. 4. Read the mapping preview's date column against the statement before confirming; a wrong year here means the format is wrong. 5. Let the import run and write down the accepted-row count it reports. The rows land in For review, where you categorise them in batches — the import itself never posts to the register directly."
+          "body": "Select the prepared file and compare each mapped heading with its source. Check the first and last dates against the statement. Confirm that a deposit increases the account balance and a purchase reduces it. Review the transaction count before confirming the import."
         },
         {
           "title": "QuickBooks Desktop, step by step",
-          "body": "Desktop does not take QBO's three-column CSV. Its Bank Feed / Import dialog reads its own formats — .qbo (OFX) and IIF — so the path is either a native .qbo export from your bank's portal, or the converter's spreadsheet used as a staging sheet you enter or import through Desktop's own Excel import for lists, which does not cover bank transactions. Follow the dialog in your Desktop version rather than any guide written for Online; a CSV imported through the wrong screen is the most common way Desktop books end up with scrambled columns."
+          "body": "Check the file types listed in your Desktop import dialog. If it requests a native bank file, look for that format in your bank’s download options. Renaming the exported CSV does not change the structure of its contents."
         }
       ]
     },
@@ -210,24 +210,56 @@
     },
     {
       "id": "sample-fields",
-      "title": "Field by field: a real sample statement",
-      "body": "Here is one month of a typical checking statement — a $1,000.00 opening balance, eight transactions, a $1,182.50 closing balance — followed through the whole chain, from the lines the bank prints to the fields QBO's mapping screen asks for.",
+      "title": "Check a five-transaction example against the original statement",
+      "body": "This fictional November statement is a separate exercise from the seven-row sample in the converter. It starts at $1,000.00 and lists five transactions. The middle column shows the five fields you would use to check the CSV. The last column shows the signed movement for a separate three-field import copy.",
       "table": {
-        "head": ["As the statement prints it", "Converter column (CSV)", "QBO import mapping"],
+        "head": [
+          "Statement entry",
+          "Date, Description, Debit, Credit, Balance",
+          "Signed amount in a working copy"
+        ],
         "rows": [
-          ["Statement period 11/01–11/30, Beginning balance $1,000.00", "Opening balance — used for the balance check, not written as a row", "Not imported; QBO computes balances after the rows land"],
-          ["11/03 DEPOSIT PAYROLL +$1,450.00", "2026-11-03, DEPOSIT PAYROLL, +1450.00", "Date 2026-11-03 · Description DEPOSIT PAYROLL · Amount +1450.00"],
-          ["11/05 CARD PURCHASE OFFICE SUPPLY -$42.15", "2026-11-05, CARD PURCHASE OFFICE SUPPLY, -42.15", "Date 2026-11-05 · Description CARD PURCHASE OFFICE SUPPLY · Amount -42.15"],
-          ["11/12 ACH DEBIT RENT -$1,200.00", "2026-11-12, ACH DEBIT RENT, -1200.00", "Debit 1200.00 (four-column variant)"],
-          ["11/18 WIRE IN INVOICE 2291 +$860.00", "2026-11-18, WIRE IN INVOICE 2291, +860.00", "Credit 860.00 (four-column variant)"],
-          ["11/22 SERVICE CHARGE -$15.00", "2026-11-22, SERVICE CHARGE, -15.00", "Date 2026-11-22 · Description SERVICE CHARGE · Amount -15.00"],
-          ["Ending balance $1,182.50", "Closing balance — the target of the balance check", "Compared against the account balance after the last row, then entered at reconciliation"]
+          [
+            "Opening balance $1,000.00",
+            "Use this as the starting point",
+            "No transaction"
+          ],
+          [
+            "Payroll deposit",
+            "11/03/2026,DEPOSIT PAYROLL,,1450,2450",
+            "1450.00"
+          ],
+          [
+            "Office supplies",
+            "11/05/2026,CARD PURCHASE OFFICE SUPPLY,42.15,,2407.85",
+            "-42.15"
+          ],
+          [
+            "Rent",
+            "11/12/2026,ACH DEBIT RENT,1200,,1207.85",
+            "-1200.00"
+          ],
+          [
+            "Invoice payment",
+            "11/18/2026,WIRE IN INVOICE 2291,,860,2067.85",
+            "860.00"
+          ],
+          [
+            "Service charge",
+            "11/22/2026,SERVICE CHARGE,15,,2052.85",
+            "-15.00"
+          ],
+          [
+            "Closing balance $2,052.85",
+            "Compare with the last balance",
+            "No transaction"
+          ]
         ]
       },
       "items": [
         {
           "title": "What the sample shows",
-          "body": "Money out keeps the minus the statement prints, money in keeps its positive amount, and the balance column exists only for the converter's check — QBO's import has no balance field. The eight rows sum to +$182.50 of movement, and $1,000.00 + $182.50 = $1,182.50, which is exactly the equality the converter verifies before you download. In QBO the rows arrive in For review in statement order, the categorisation happens there in batches, and the month reconciles clean because every figure above already agreed on your side of the import."
+          "body": "The two deposits add $2,310.00. The three payments total $1,257.15, so the balance rises by $1,052.85. Add that movement to the opening $1,000.00 to get $2,052.85. Only the five dated transactions belong in the import file. The opening and closing amounts are checks."
         }
       ]
     },
@@ -238,15 +270,15 @@
       "items": [
         {
           "title": "Whole file rejected: the date format",
-          "body": "The converter writes ISO dates (2026-11-03); QBO's mapping must be told yyyy-MM-dd to match. With the wrong format chosen, QBO can reject every row or silently scramble month and day — 03/04/2026 reads as both March 4th and April 3rd depending on the format, with no warning. If the mapping preview shows any year other than the statement's, stop and fix the format before confirming."
+          "body": "Compare the date in the import preview with the statement. A date such as 03/04/2026 can mean March 4 or April 3. Check a second date with a day above twelve, or use the printed statement period to resolve the ambiguity. If you change the format, apply it consistently to the entire working copy."
         },
         {
           "title": "Amounts landing on the wrong side",
-          "body": "Debits negative, credits positive is the three-column convention; if outflows appear as income after import, the Amount mapping was set with the sign flipped, or a four-column file was mapped as a single Amount. Re-run the import with the correct mapping — while the rows are still in For review this is an exclude-and-retry, not an editing job."
+          "body": "If a payment appears as income in the preview, check how the import copy was prepared. For a split layout, make sure Debit and Credit point to separate columns. For a single Amount, verify the required sign against one known payment and one known deposit before continuing."
         },
         {
           "title": "Descriptions cut or split",
-          "body": "Very long descriptions are truncated at QBO's field limit — the tail is cut, not the row dropped, so counts stay right. A description containing a comma only breaks if the file was opened and re-saved in Excel with the wrong delimiter; always import the converter's original download, not a copy that passed through a spreadsheet."
+          "body": "Compare the description in your working copy with the original export. A comma inside a quoted description should stay in that field. If it creates an extra column, restore the original row and check the separator and quotation settings in your spreadsheet."
         },
         {
           "title": "Some rows refused, some accepted",
@@ -257,22 +289,22 @@
     {
       "id": "entry",
       "title": "Where to turn your statement into an importable file",
-      "body": "The converter at the top of this page is the whole entry point: a bank statement to qbo converter that reads the PDF on your device, shows the rows as a table, checks opening balance + movements against the closing balance, and writes the CSV QuickBooks Online's file import takes. Converting to CSV and importing it yourself is free today. A native QBO/OFX export is part of the paid capability set — it is not on sale yet; when it launches it will appear on the [pricing](/pricing/) page, and until then the CSV route above is the complete working path."
+      "body": "Keep the original CSV and your prepared import copy in separate files. The original lets you compare every balance with the PDF. The copy holds the fields required by your import template. Check the [pricing](/pricing/) page for available formats before starting a larger conversion."
     },
     {
       "id": "start",
       "title": "Convert your statement now",
-      "body": "Scroll back to the converter, drop your bank statement PDF, and download the CSV your import is waiting for."
+      "body": "Choose a statement PDF, check the five exported fields and prepare your import copy."
     }
   ],
   "faq": [
     {
       "question": "Which QuickBooks versions does the CSV import work with?",
-      "answer": "QuickBooks Online's file upload. QuickBooks Desktop imports differ; check its own banking import dialog for the accepted layout."
+      "answer": "QuickBooks Online accepts CSV uploads for bank transactions. QuickBooks Self-Employed also supports manual CSV imports. The sample file or field list in your account shows how to prepare your upload copy. For QuickBooks Desktop, check the formats listed for your edition."
     },
     {
       "question": "How far back can I upload bank transactions to QuickBooks from statements?",
-      "answer": "As far as the statements you can get. QBO's file import accepts any date range — the limit people hit is not QBO's but the bank's: download every PDF the online banking portal offers before it is archived, since banks often keep only a year or two downloadable. Each PDF converts to its own CSV and imports to the same account in date order; reconcile each month as you go so a problem in one statement does not hide inside a year's worth of rows."
+      "answer": "Check the oldest transaction already in the account, then find statements for the missing dates. QuickBooks Online limits file size and the number of transactions in each upload. For a long history, prepare smaller files with separate date ranges. Compare each month with the original statement before you move on to the next."
     },
     {
       "question": "Do I need to categorise transactions before or after import?",
@@ -280,7 +312,7 @@
     },
     {
       "question": "What is the difference between older QuickBooks versions and Self-Employed?",
-      "answer": "QuickBooks Self-Employed has no bank transaction file import at all — it connects feeds directly or takes manual entry, so a CSV has nowhere to go; convert and keep the spreadsheet for your records instead. QuickBooks Online on Simple Start and up takes the file upload this guide describes. QuickBooks Desktop (Pro, Premier, Enterprise) uses its own Bank Feed / Import dialog and its own formats such as IIF and .qbo, so follow the steps in its dialog rather than QBO's screens."
+      "answer": "QuickBooks Self-Employed supports manual CSV imports from the Imports screen in your profile. If you already use a bank feed, check which dates it covers before adding older transactions. QuickBooks Online has a separate bank transaction upload screen. In QuickBooks Desktop, check the formats listed in the import dialog for your edition."
     },
     {
       "question": "Can I import a credit card statement the same way?",
@@ -288,11 +320,11 @@
     },
     {
       "question": "Is the QBO/OFX export available now?",
-      "answer": "Not yet. It is a planned paid capability, and this page will say so when it goes on sale."
+      "answer": "QBO and OFX are paid export formats. Select the format to check your access. If your plan includes it, the converter asks for account details before saving the file. The free plan includes CSV and Excel."
     },
     {
       "question": "Is converting a statement PDF for QuickBooks safe for sensitive data?",
-      "answer": "The converter runs entirely in your browser: the PDF is read on your device, nothing is uploaded, and no copy of the statement or the CSV is stored anywhere. You can disconnect from the network after the page loads and it still works — that is the test of the claim. What you do with the downloaded file (sending it to an accountant, storing it in cloud storage) is then under your own controls, the same as any spreadsheet."
+      "answer": "The converter reads your PDF in your browser and keeps the statement on your device. It uses a network connection to load resources, record the number of pages read and check access to paid exports. Keep downloaded files in a secure folder and check who can open them before sharing them."
     }
   ]
 }
