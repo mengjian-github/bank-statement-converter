@@ -245,7 +245,7 @@
     },
     {
       "question": "Is a credit card statement handled differently from a bank statement?",
-      "answer": "Yes. This card check uses the amount owed. Charges increase it, and payments and refunds reduce it. Confirm the column direction against your statement before downloading."
+      "answer": "Yes. The check also compares the printed running Balance column when your statement fills it, so a single mismatched row can stand out before you trust the closing total. When no running balance is printed, the Previous balance and New balance figures alone decide the check."
     },
     {
       "question": "My card PDF opens with a password. What do I put in?",
