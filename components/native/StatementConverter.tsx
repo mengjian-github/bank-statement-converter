@@ -122,6 +122,24 @@ export default function StatementConverter({ t, cardPage = false }: { t: UiStrin
   const seq=useRef(0), reads=useRef(0);
   const bankIdRef = useRef<HTMLInputElement | null>(null);
   const acctIdRef = useRef<HTMLInputElement>(null);
+  // Paywall visibility: report each card once per visible episode, never on re-renders.
+  const paywallSeen = useRef<{ export: boolean; limit: boolean }>({ export: false, limit: false });
+  const exportPaywallOpen = showPaidFormat !== null;
+  const limitPaywallOpen = remaining !== null && remaining <= 0 && !showPaidFormat && (showLimit || phase === "done");
+  useEffect(() => {
+    if (exportPaywallOpen && !paywallSeen.current.export) {
+      paywallSeen.current.export = true;
+      track("paywall_shown", { moment: "export", offer_id: ENTRY_OFFER.id });
+    } else if (!exportPaywallOpen) {
+      paywallSeen.current.export = false;
+    }
+    if (limitPaywallOpen && !paywallSeen.current.limit) {
+      paywallSeen.current.limit = true;
+      track("paywall_shown", { moment: "limit", offer_id: ENTRY_OFFER.id });
+    } else if (!limitPaywallOpen) {
+      paywallSeen.current.limit = false;
+    }
+  }, [exportPaywallOpen, limitPaywallOpen]);
 
   const clearAccountFields = useCallback(() => {
     setBankId("");
@@ -1159,7 +1177,7 @@ export default function StatementConverter({ t, cardPage = false }: { t: UiStrin
 
       {exhausted && !showPaidFormat && (showLimit || phase === "done") ? (
         <OfferCard
-          moment="result"
+          moment="limit"
           offer={ENTRY_OFFER}
           title={
             outcome
