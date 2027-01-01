@@ -210,7 +210,7 @@
     {
       "id": "who-uses",
       "title": "Compare the layout with the original statement",
-      "body": "The layout of the table matters more than the name on the cover. Find the headings that describe the transaction date, the amount and the running balance. Compare the [chase bank statement to excel](/chase-bank-statement-to-excel/) example with your own PDF. For a Bank of America statement, follow the [bank of america statement to excel](/bank-of-america-bank-statement-to-excel/) check on its layout. For a card statement, use the [credit card statement to excel](/credit-card-statement-to-excel/) guide and check where the issuer places payments and refunds. Trace one of each through the preview before relying on the column labels."
+      "body": "The layout of the table matters more than the name on the cover. Find the headings that describe the transaction date, the amount and the running balance. Compare the [chase bank statement to excel](/chase-bank-statement-to-excel/) example with your own PDF. The Chase layout keeps withdrawals and deposits in separate columns, and the [chase statement to excel](/chase-bank-statement-to-excel/) walkthrough shows them landing in debit and credit beside the running balance. For a Bank of America statement, follow the [bank of america statement to excel](/bank-of-america-bank-statement-to-excel/) check on its layout. For a card statement, use the [credit card statement to excel](/credit-card-statement-to-excel/) guide and check where the issuer places payments and refunds. Trace one of each through the preview before relying on the column labels."
     },
     {
       "id": "to-quickbooks",

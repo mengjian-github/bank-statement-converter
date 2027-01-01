@@ -133,7 +133,7 @@
     {
       "id": "supported-banks",
       "title": "Banks and statements it reads",
-      "body": "Chase, Bank of America ([bank of america statement to excel](/bank-of-america-bank-statement-to-excel/)), Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/).",
+      "body": "Chase, Bank of America ([bank of america statement to excel](/bank-of-america-bank-statement-to-excel/)), Wells Fargo, Capital One, Citi, credit cards from the same issuers ([credit card statement to excel](/credit-card-statement-to-excel/)), and online banks and credit unions. The only requirement: the PDF's text must be selectable. See [supported banks and statements](/supported-banks/). The [chase statement to excel](/chase-bank-statement-to-excel/) example shows how a Chase statement's columns land in the workbook and clear the balance check before download.",
       "table": {
         "head": [
           "Source",
