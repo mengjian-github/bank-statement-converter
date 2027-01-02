@@ -134,7 +134,7 @@
     {
       "id": "other-banks",
       "title": "Other banks, same workbook",
-      "body": "The converter is bank-agnostic: the same three steps work on any text-layer statement. If your accounts sit at more than one bank, the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest: [Chase statement to Excel](/chase-bank-statement-to-excel/), [Citi statement to Excel](/citi-bank-statement-to-excel/), [Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/) and [Capital One statement to Excel](/capital-one-bank-statement-to-excel/)."
+      "body": "The converter is bank-agnostic: the same three steps work on any text-layer statement. If your accounts sit at more than one bank, the general [convert bank statement to Excel](/bank-statement-to-excel/) guide covers the shared rules, and the per-bank pages cover the rest: [Chase statement to Excel](/chase-bank-statement-to-excel/), [Citi statement to Excel](/citi-bank-statement-to-excel/), [Wells Fargo statement to Excel](/wells-fargo-bank-statement-to-excel/) and [Capital One statement to Excel](/capital-one-bank-statement-to-excel/). The [chase bank statement to excel](/chase-bank-statement-to-excel/) page details Chase's statement download and column layout."
     },
     {
       "id": "faq-block",
